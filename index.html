@@ -875,11 +875,65 @@
 
     .pdf-modal-grid {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 1rem;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.9rem;
     }
-    @media (max-width: 720px) {
+    @media (max-width: 860px) {
       .pdf-modal-grid { grid-template-columns: 1fr; }
+    }
+    .welcome-banner {
+      background: linear-gradient(90deg, var(--gold-bright), var(--gold));
+      color: var(--navy-dark);
+      border-bottom: 2px solid var(--navy);
+      padding: 0.62rem 0;
+      font-size: 0.88rem;
+    }
+    .welcome-banner-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.7rem;
+      flex-wrap: wrap;
+    }
+    .sms-textarea {
+      width: 100%;
+      min-height: 92px;
+      padding: 0.6rem 0.75rem;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.86rem;
+      line-height: 1.45;
+      color: var(--ink);
+      background: #fff;
+      resize: vertical;
+    }
+    .sms-textarea:focus { outline: none; border-color: var(--navy); }
+    .sms-toggle-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.65rem;
+      padding: 0.72rem 0.85rem;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-alt);
+      cursor: pointer;
+    }
+    .sms-toggle-card.is-on {
+      border-color: var(--gold);
+      background: var(--gold-soft);
+    }
+    .sms-toggle-card.is-disabled {
+      opacity: 0.58;
+      cursor: not-allowed;
+    }
+    .sms-privacy-note {
+      font-size: 0.75rem;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      margin-top: 0.25rem;
     }
     .pdf-option-card {
       background: #fff;
@@ -956,6 +1010,7 @@
         </div>
         <div class="masthead-actions">
           <button type="button" class="btn btn-gold btn-sm hidden" id="installPwaBtn">&#128242; Install App</button>
+          <button type="button" class="btn btn-gold btn-sm" id="openSmsModalBtn">&#128241; Text Link</button>
           <button type="button" class="btn btn-gold btn-sm" id="openPdfModalBtn">&#128196; Print / PDF</button>
           <button type="button" class="btn btn-ghost-light btn-sm" id="refreshBtn">&#128260; Refresh Live Scores</button>
         </div>
@@ -977,6 +1032,20 @@
       </nav>
     </div>
   </header>
+
+  <!-- Personalized Deep-Link Welcome Banner -->
+  <div class="welcome-banner hidden no-print" id="welcomePlayerBanner">
+    <div class="container welcome-banner-inner">
+      <div id="welcomePlayerText" style="font-weight:800;">
+        &#128075; Welcome! Your 1-Page Bracket PDF is ready.
+      </div>
+      <div style="display:flex;gap:0.45rem;flex-wrap:wrap;align-items:center;">
+        <button type="button" class="btn btn-navy btn-sm" id="welcomeDownloadPdfBtn">&#11015;&#65039; Download 1-Page Bracket PDF</button>
+        <button type="button" class="btn btn-outline btn-sm" id="welcomePrintPdfBtn">&#128424;&#65039; Print Now</button>
+        <button type="button" class="btn btn-outline btn-sm" id="welcomeDismissBtn" aria-label="Dismiss welcome banner">&times;</button>
+      </div>
+    </div>
+  </div>
 
   <!-- View-Only Shared Link Banner -->
   <div class="shared-banner hidden" id="sharedBanner">
@@ -1006,6 +1075,7 @@
           <h2>&#127942; Live Family Standings</h2>
           <div style="display:flex;gap:0.45rem;flex-wrap:wrap;" class="no-print">
             <button type="button" class="btn btn-ghost-light btn-sm" id="lbGamesPdfBtn">&#128196; Games of Day PDF</button>
+            <button type="button" class="btn btn-ghost-light btn-sm" id="lbDownloadPdfBtn">&#128196; Leaderboard PDF</button>
             <button type="button" class="btn btn-gold btn-sm" id="printStandingsBtn">&#128424;&#65039; Print Standings</button>
           </div>
         </div>
@@ -1021,7 +1091,7 @@
                 <th>Status</th>
                 <th>Champion Pick</th>
                 <th>Tiebreaker</th>
-                <th class="no-print" style="text-align:right;">1-Page PDF</th>
+                <th class="no-print" style="text-align:right;">Share / PDF</th>
               </tr>
             </thead>
             <tbody id="leaderboardBody"></tbody>
@@ -1089,9 +1159,14 @@
           </p>
           <div id="shareMetaText" style="margin-top:0.4rem;font-size:0.78rem;color:var(--gold-bright);font-weight:700;"></div>
         </div>
-        <button type="button" class="btn btn-gold" id="copyShareLinkBtn" style="min-height:50px;padding:0.7rem 1.3rem;font-size:0.96rem;">
-          &#128241; Copy Family Share Link
-        </button>
+        <div style="display:flex;gap:0.55rem;flex-wrap:wrap;">
+          <button type="button" class="btn btn-gold" id="copyShareLinkBtn" style="min-height:50px;padding:0.7rem 1.2rem;font-size:0.94rem;">
+            &#128241; Copy Family Share Link
+          </button>
+          <button type="button" class="btn btn-ghost-light" id="commTextLinkBtn" style="min-height:50px;padding:0.7rem 1.2rem;font-size:0.94rem;border-color:var(--gold);">
+            &#128172; Text Link / Bracket
+          </button>
+        </div>
       </div>
 
       <div id="sharedModeCommNotice" class="card hidden" style="border:2px solid var(--gold);background:var(--gold-soft);">
@@ -1181,9 +1256,9 @@
     </section>
   </main>
 
-  <!-- PRINT / EXPORT 1-PAGE PDF MODAL -->
+  <!-- PRINT / EXPORT 1-PAGE PDF MODAL (3 STRICT 1-PAGE SHEETS) -->
   <div class="modal-backdrop hidden" id="pdfModal" role="dialog" aria-modal="true" aria-labelledby="pdfModalTitle">
-    <div class="modal-dialog" style="width:min(820px, 100%);">
+    <div class="modal-dialog" style="width:min(1040px, 100%);">
       <div class="modal-header">
         <h2 id="pdfModalTitle">&#128196; Print &amp; Export 1-Page PDF Sheets</h2>
         <button type="button" class="btn btn-ghost-light btn-sm" id="closePdfModalBtn">&times; Close</button>
@@ -1192,41 +1267,111 @@
         <div class="pdf-modal-grid">
           <!-- Sheet 1: Games of the Day -->
           <div class="pdf-option-card">
-            <span class="pdf-guarantee-pill">&#10003; STRICT 1-PAGE US LETTER LANDSCAPE</span>
-            <h3>&#128197; Games of the Day Sheet</h3>
+            <span class="pdf-guarantee-pill">&#10003; STRICT 1-PAGE LANDSCAPE</span>
+            <h3>&#128197; Games of the Day</h3>
             <p>
-              Shows every game scheduled on the chosen date with kickoff time, TV network, stadium, live/final scores, pick split, and <strong>who picked who</strong> for every player in the pool.
+              Every game on the chosen date with kickoff time, TV network, stadium, live/final scores, pick split, and <strong>who picked who</strong>.
             </p>
             <div class="field-group">
               <label for="pdfDateSelect">Select Game Date</label>
               <select id="pdfDateSelect" class="field-input"></select>
             </div>
             <div class="pdf-btn-row">
-              <button type="button" class="btn btn-gold" id="downloadDayPdfBtn" style="flex:1;">&#11015;&#65039; Download 1-Page PDF</button>
-              <button type="button" class="btn btn-navy" id="printDayPdfBtn">&#128424;&#65039; Print Now</button>
+              <button type="button" class="btn btn-gold" id="downloadDayPdfBtn" style="flex:1;">&#11015;&#65039; Download PDF</button>
+              <button type="button" class="btn btn-navy" id="printDayPdfBtn">&#128424;&#65039; Print</button>
             </div>
           </div>
 
-          <!-- Sheet 2: Full Player Bracket & 37 Bowls -->
+          <!-- Sheet 2: User Leaderboard -->
           <div class="pdf-option-card">
-            <span class="pdf-guarantee-pill">&#10003; STRICT 1-PAGE US LETTER LANDSCAPE</span>
-            <h3>&#127942; Full Player Bracket &amp; 37 Bowls</h3>
+            <span class="pdf-guarantee-pill">&#10003; STRICT 1-PAGE LANDSCAPE</span>
+            <h3>&#127941; User Leaderboard</h3>
             <p>
-              Complete single-page entry sheet with Rank, Points, W&ndash;L, Max Possible, Tiebreaker, <strong>all 37 non-CFP bowl picks</strong>, and the <strong>full visual 12-team CFP bracket</strong>.
+              Full family standings with Rank, Points, W&ndash;L, Win %, Max Possible, Champion Pick status, Tiebreaker, Games Behind, Champion Consensus &amp; Next Up!
+            </p>
+            <div style="font-size:0.78rem;color:var(--navy);background:var(--surface-alt);border:1px solid var(--border);border-radius:8px;padding:0.55rem 0.7rem;" id="pdfLeaderboardMeta">
+              Auto-scales cleanly for 1 to 30+ players on 1 page.
+            </div>
+            <div class="pdf-btn-row">
+              <button type="button" class="btn btn-gold" id="downloadLeaderboardPdfBtn" style="flex:1;">&#11015;&#65039; Download PDF</button>
+              <button type="button" class="btn btn-navy" id="printLeaderboardPdfBtn">&#128424;&#65039; Print</button>
+            </div>
+          </div>
+
+          <!-- Sheet 3: Full Player Bracket & 37 Bowls -->
+          <div class="pdf-option-card">
+            <span class="pdf-guarantee-pill">&#10003; STRICT 1-PAGE LANDSCAPE</span>
+            <h3>&#127942; Player Bracket &amp; 37 Bowls</h3>
+            <p>
+              Complete single-page entry sheet with KPI stats, <strong>all 37 non-CFP bowl picks</strong>, and the <strong>full visual 12-team CFP bracket</strong>.
             </p>
             <div class="field-group">
               <label for="pdfPlayerSelect">Select Player</label>
               <select id="pdfPlayerSelect" class="field-input"></select>
             </div>
             <div class="pdf-btn-row">
-              <button type="button" class="btn btn-gold" id="downloadBracketPdfBtn" style="flex:1;">&#11015;&#65039; Download 1-Page PDF</button>
-              <button type="button" class="btn btn-navy" id="printBracketPdfBtn">&#128424;&#65039; Print Now</button>
+              <button type="button" class="btn btn-gold" id="downloadBracketPdfBtn" style="flex:1;">&#11015;&#65039; Download PDF</button>
+              <button type="button" class="btn btn-navy" id="printBracketPdfBtn">&#128424;&#65039; Print</button>
             </div>
           </div>
         </div>
         <p style="margin:0.85rem 0 0;font-size:0.78rem;color:var(--muted);text-align:center;">
           100% vector PDF generated directly on your device (works completely offline on Windows, Mac, iPhone &amp; Android) &mdash; guaranteed <strong>1 page max</strong>!
         </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- TEXT LINK / BRACKET PDF MODAL -->
+  <div class="modal-backdrop hidden" id="smsModal" role="dialog" aria-modal="true" aria-labelledby="smsModalTitle">
+    <div class="modal-dialog" style="width:min(620px, 100%);">
+      <div class="modal-header">
+        <h2 id="smsModalTitle">&#128241; Text Pool Link &amp; Bracket PDF</h2>
+        <button type="button" class="btn btn-ghost-light btn-sm" id="closeSmsModalBtn">&times; Close</button>
+      </div>
+      <div class="modal-body" style="display:flex;flex-direction:column;gap:0.85rem;">
+        <div class="field-group">
+          <label for="smsPhoneInput">Recipient Phone Number (Optional)</label>
+          <input type="tel" id="smsPhoneInput" class="field-input" placeholder="(555) 123-4567" autocomplete="off" inputmode="tel" maxlength="20" />
+          <div class="sms-privacy-note">&#128274; Phone numbers are never stored or shared in links.</div>
+        </div>
+
+        <div class="field-group">
+          <label for="smsPlayerSelect">What Are You Sending?</label>
+          <select id="smsPlayerSelect" class="field-input"></select>
+        </div>
+
+        <label class="sms-toggle-card" id="smsIncludePdfCard">
+          <input type="checkbox" id="smsIncludePdfCheck" style="width:20px;height:20px;margin-top:2px;accent-color:#0B1F3A;flex-shrink:0;" />
+          <div>
+            <strong style="display:block;font-size:0.9rem;color:var(--navy);">&#128206; Include Player's 1-Page Bracket PDF</strong>
+            <span id="smsIncludePdfHelp" style="font-size:0.78rem;color:var(--muted);">
+              Attaches the player's strict 1-page vector Bracket PDF via native phone Share Sheet (or downloads it + opens SMS on desktop).
+            </span>
+          </div>
+        </label>
+
+        <div class="field-group">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;">
+            <label for="smsMessagePreview">Message Preview (Editable)</label>
+            <button type="button" class="btn btn-outline btn-sm" id="smsResetMsgBtn" style="min-height:28px;padding:0.15rem 0.5rem;font-size:0.74rem;">Reset Text</button>
+          </div>
+          <textarea id="smsMessagePreview" class="sms-textarea" spellcheck="true"></textarea>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:0.55rem;" id="smsActionButtons">
+          <button type="button" class="btn btn-gold" id="smsPrimarySendBtn" style="min-height:48px;font-size:0.95rem;">
+            &#128241; Open Text Message (SMS)
+          </button>
+          <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+            <button type="button" class="btn btn-navy hidden" id="smsLinkOnlyBtn" style="flex:1;">
+              &#128172; Send SMS Link Only (With 1-Tap PDF Button)
+            </button>
+            <button type="button" class="btn btn-outline" id="smsCopyMsgBtn" style="flex:1;">
+              &#128203; Copy Message
+            </button>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -1729,9 +1874,27 @@
       return "#p=u." + bytesToBase64Url(rawBytes);
     }
 
+    function parseHashParams(hashStr) {
+      const out = { p: "", player: "", dl: false };
+      if (!hashStr || hashStr.length < 2) return out;
+      const raw = hashStr.startsWith("#") ? hashStr.slice(1) : hashStr;
+      raw.split("&").forEach(pair => {
+        const eq = pair.indexOf("=");
+        if (eq < 0) return;
+        const k = pair.slice(0, eq);
+        const v = pair.slice(eq + 1);
+        if (k === "p") out.p = v;
+        else if (k === "player") {
+          try { out.player = decodeURIComponent(v.replace(/\+/g, " ")); } catch (_e) { out.player = v; }
+        } else if (k === "dl") out.dl = (v === "1" || v === "true");
+      });
+      return out;
+    }
+
     async function decodePoolFromHash(hashStr) {
-      if (!hashStr || !hashStr.startsWith("#p=")) return null;
-      const payload = hashStr.slice(3);
+      const hp = parseHashParams(hashStr);
+      const payload = hp.p;
+      if (!payload) return null;
       try {
         if (payload.startsWith("z.") && typeof DecompressionStream === "function") {
           const bytes = base64UrlToBytes(payload.slice(2));
@@ -2200,7 +2363,10 @@
             '<td><span class="status-pill ' + r.statusClass + '">' + r.status + '</span></td>' +
             '<td><span class="champ-chip ' + champCls + '">' + champIcon + esc(champTxt) + '</span></td>' +
             '<td>' + (r.player.tiebreaker ? esc(r.player.tiebreaker) : "—") + '</td>' +
-            '<td class="no-print" style="text-align:right;"><button type="button" class="btn btn-outline btn-sm" data-dl-player-pdf="' + esc(r.player.id) + '" title="Download 1-Page Bracket PDF">&#128196; PDF</button></td>' +
+            '<td class="no-print" style="text-align:right;white-space:nowrap;">' +
+              '<button type="button" class="btn btn-outline btn-sm" data-sms-player="' + esc(r.player.id) + '" title="Text Link or Bracket PDF">&#128241; Text</button> ' +
+              '<button type="button" class="btn btn-outline btn-sm" data-dl-player-pdf="' + esc(r.player.id) + '" title="Download 1-Page Bracket PDF">&#128196; PDF</button>' +
+            '</td>' +
           '</tr>';
         }).join("");
       }
@@ -2697,11 +2863,17 @@
       // Refresh ESPN
       document.getElementById("refreshBtn").addEventListener("click", () => syncEspnScores(true));
 
-      // Print standings
-      document.getElementById("printStandingsBtn").addEventListener("click", () => window.print());
+      // Print standings -> strict 1-page Leaderboard PDF; Leaderboard PDF button -> download
+      document.getElementById("printStandingsBtn").addEventListener("click", () => triggerLeaderboardPdf(true));
+      document.getElementById("lbDownloadPdfBtn").addEventListener("click", () => triggerLeaderboardPdf(false));
 
-      // Leaderboard jump to bracket OR 1-click 1-Page Player PDF download
+      // Leaderboard jump to bracket OR 1-click Text / 1-Page Player PDF
       document.getElementById("leaderboardBody").addEventListener("click", e => {
+        const smsBtn = e.target.closest("[data-sms-player]");
+        if (smsBtn) {
+          openSmsModal(smsBtn.dataset.smsPlayer);
+          return;
+        }
         const pdfBtn = e.target.closest("[data-dl-player-pdf]");
         if (pdfBtn) {
           triggerPlayerPdf(pdfBtn.dataset.dlPlayerPdf, false);
@@ -2941,6 +3113,12 @@
         const d = document.getElementById("pdfDateSelect").value;
         triggerDayPdf(d, true);
       });
+      document.getElementById("downloadLeaderboardPdfBtn").addEventListener("click", () => {
+        triggerLeaderboardPdf(false);
+      });
+      document.getElementById("printLeaderboardPdfBtn").addEventListener("click", () => {
+        triggerLeaderboardPdf(true);
+      });
       document.getElementById("downloadBracketPdfBtn").addEventListener("click", () => {
         const pid = document.getElementById("pdfPlayerSelect").value;
         triggerPlayerPdf(pid, false);
@@ -2948,6 +3126,49 @@
       document.getElementById("printBracketPdfBtn").addEventListener("click", () => {
         const pid = document.getElementById("pdfPlayerSelect").value;
         triggerPlayerPdf(pid, true);
+      });
+
+      // Text Link / Bracket PDF Modal Controls
+      document.getElementById("openSmsModalBtn").addEventListener("click", () => openSmsModal("general"));
+      document.getElementById("commTextLinkBtn").addEventListener("click", () => openSmsModal("general"));
+      document.getElementById("closeSmsModalBtn").addEventListener("click", closeSmsModal);
+      document.getElementById("smsModal").addEventListener("click", e => {
+        if (e.target.id === "smsModal") closeSmsModal();
+      });
+      document.getElementById("smsPhoneInput").addEventListener("input", e => {
+        e.target.value = formatUsPhoneInput(e.target.value);
+      });
+      document.getElementById("smsPlayerSelect").addEventListener("change", () => {
+        smsMessageDirty = false;
+        refreshSmsModalUi();
+      });
+      document.getElementById("smsIncludePdfCheck").addEventListener("change", () => {
+        refreshSmsModalUi();
+      });
+      document.getElementById("smsMessagePreview").addEventListener("input", () => {
+        smsMessageDirty = true;
+      });
+      document.getElementById("smsResetMsgBtn").addEventListener("click", () => {
+        smsMessageDirty = false;
+        refreshSmsModalUi();
+      });
+      document.getElementById("smsPrimarySendBtn").addEventListener("click", () => handleSmsPrimarySend());
+      document.getElementById("smsLinkOnlyBtn").addEventListener("click", () => launchSmsComposer());
+      document.getElementById("smsCopyMsgBtn").addEventListener("click", async () => {
+        const txt = document.getElementById("smsMessagePreview").value;
+        await copyTextReliable(txt);
+        showToast("Copied text message to clipboard!");
+      });
+
+      // Welcome Personalized Deep-Link Banner Controls
+      document.getElementById("welcomeDownloadPdfBtn").addEventListener("click", () => {
+        if (welcomePlayerId) triggerPlayerPdf(welcomePlayerId, false);
+      });
+      document.getElementById("welcomePrintPdfBtn").addEventListener("click", () => {
+        if (welcomePlayerId) triggerPlayerPdf(welcomePlayerId, true);
+      });
+      document.getElementById("welcomeDismissBtn").addEventListener("click", () => {
+        document.getElementById("welcomePlayerBanner").classList.add("hidden");
       });
 
       function resolveBracketTargetPlayerId() {
@@ -3782,6 +4003,240 @@
       return pdf.buildBytes();
     }
 
+    // -------------------------------------------------------------------------
+    // PDF #3: USER LEADERBOARD / STANDINGS (STRICT 1-PAGE 792 x 612 pt)
+    // -------------------------------------------------------------------------
+    function buildLeaderboardPdf() {
+      const { rows, official } = computeStandings();
+      const pool = activePool();
+      const sc = pool.scoring || DEFAULT_POOL.scoring;
+      const maxPoolPts = 37 * sc.bowl + 4 * sc.r1 + 4 * sc.qf + 2 * sc.sf + 1 * sc.champ;
+      const isFlat = sc.bowl === 1 && sc.r1 === 1 && sc.qf === 1 && sc.sf === 1 && sc.champ === 1;
+      const scoringLabel = isFlat ? "1 pt / Game" : ("Esc " + sc.bowl + "/" + sc.r1 + "/" + sc.qf + "/" + sc.sf + "/" + sc.champ);
+      const syncStamp = lastSyncTime ? lastSyncTime.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : "Schedule";
+
+      const W = 792, H = 612;
+      const pdf = createSinglePagePdf(W, H, "Dapper Dan 2026 - Live User Leaderboard");
+
+      // Background
+      pdf.fillRect(0, 0, W, H, "#F4F7FB");
+
+      // ================= MASTHEAD (y = 556..612, 56 pt) =================
+      pdf.fillRect(0, 556, W, 56, "#0B1F3A");
+      pdf.poly([[W - 240, 556], [W - 218, 612], [W, 612], [W, 556]], "#143056", null);
+      pdf.fillRect(0, 608.5, W, 3.5, "#D4AF37");
+      pdf.fillRect(0, 556, W, 2.5, "#D4AF37");
+      pdf.drawTrophy(34, 584, 1.05);
+
+      pdf.fitText("6th Annual Dapper Dan 2026-2027 - LIVE USER LEADERBOARD", 56, 588, 505, "B", 16.0, 11.0, "#FFFFFF", "left");
+      pdf.fitText("Official Family Standings  |  37 Non-CFP Bowls + 12-Team College Football Playoff", 56, 571, 505, "B", 8.6, 6.8, "#F2C94C", "left");
+      pdf.fitText("Sorted by Total Points -> Correct Picks -> Tiebreaker -> Max Possible Points", 56, 561, 505, "R", 7.1, 6.0, "#C8D8EC", "left");
+
+      pdf.roundRect(W - 94, 591, 74, 13.5, 6.5, "#D4AF37", null);
+      pdf.fitText("PAGE 1 OF 1", W - 94, 595, 74, "B", 7.2, 6.0, "#08172C", "center");
+
+      pdf.roundRect(W - 216, 564, 196, 22, 4, "#08172C", "#D4AF37", 1.0);
+      pdf.fitText("Max Pool Score: " + maxPoolPts + " pts  |  Synced " + syncStamp, W - 212, 572, 188, "B", 7.8, 6.2, "#F2C94C", "center");
+
+      // ================= KPI SUMMARY STRIP (y = 508..548, 40 pt) =================
+      const marginX = 18;
+      const fullW = W - marginX * 2; // 756
+      const leaderRow = rows.length ? rows[0] : null;
+      const kpiCards = [
+        { lbl: "TOTAL PLAYERS", val: String(rows.length), sub: "Active entries", gold: false },
+        { lbl: "GAMES DECIDED", val: official.decidedCount + " / 48", sub: (48 - official.decidedCount) + " remaining", gold: false },
+        { lbl: "CURRENT LEADER", val: leaderRow ? leaderRow.player.name : "-", sub: leaderRow ? (leaderRow.points + " pts (" + leaderRow.correct + "-" + leaderRow.wrong + ")") : "No entries", gold: true },
+        { lbl: "SCORING MODE", val: scoringLabel, sub: maxPoolPts + " pts max", gold: false },
+        { lbl: "LIVE STATUS", val: official.liveCount ? (official.liveCount + " LIVE NOW") : "Synced", sub: "Updated " + syncStamp, gold: false }
+      ];
+      const kGap = 7;
+      const kW = (fullW - kGap * (kpiCards.length - 1)) / kpiCards.length;
+      kpiCards.forEach((k, i) => {
+        const kx = marginX + i * (kW + kGap);
+        pdf.roundRect(kx, 508, kW, 40, 4, k.gold ? "#FDF6DC" : "#FFFFFF", k.gold ? "#D4AF37" : "#CFD9E6", k.gold ? 1.15 : 0.8);
+        pdf.fillRect(kx + 0.5, 545.2, kW - 1, 2.5, k.gold ? "#D4AF37" : "#0B1F3A");
+        pdf.fitText(k.lbl, kx + 6, 536.5, kW - 12, "B", 6.2, 5.4, "#56687E", "left");
+        pdf.fitText(k.val, kx + 6, 522.5, kW - 12, "B", 11.2, 7.6, k.gold ? "#08172C" : "#0B1F3A", "left");
+        pdf.fitText(k.sub, kx + 6, 512.5, kW - 12, "R", 6.7, 5.5, "#56687E", "left");
+      });
+
+      // ================= FULL-WIDTH STANDINGS TABLE (y = 66..500) =================
+      const tblTop = 500;
+      const tblHdrH = 18;
+      const tblBot = 66;
+      const bodyH = tblTop - tblHdrH - tblBot; // 416 pt!
+
+      // Column widths summing strictly to 756 pt
+      const cols = [
+        { lbl: "RANK",              w: 46,  align: "center" },
+        { lbl: "PLAYER",            w: 152, align: "left" },
+        { lbl: "PTS",               w: 52,  align: "center" },
+        { lbl: "RECORD (W-L)",      w: 74,  align: "center" },
+        { lbl: "WIN %",             w: 58,  align: "center" },
+        { lbl: "MAX PTS",           w: 64,  align: "center" },
+        { lbl: "CFP CHAMPION PICK", w: 146, align: "left" },
+        { lbl: "TIEBREAK",          w: 66,  align: "center" },
+        { lbl: "BEHIND",            w: 98,  align: "center" }
+      ];
+
+      // Table Header Bar
+      pdf.fillRect(marginX, tblTop - tblHdrH, fullW, tblHdrH, "#0B1F3A");
+      pdf.fillRect(marginX, tblTop - tblHdrH, fullW, 1.8, "#D4AF37");
+      let cx = marginX;
+      cols.forEach(c => {
+        pdf.fitText(c.lbl, cx + 4, tblTop - tblHdrH + 5.8, c.w - 8, "B", 7.1, 5.8, "#F2C94C", c.align);
+        cx += c.w;
+      });
+
+      const nPlayers = rows.length;
+      if (!nPlayers) {
+        pdf.fillRect(marginX, tblBot, fullW, bodyH, "#FFFFFF");
+        pdf.fitText("No players in pool yet. Add players in the Commissioner tab!", marginX + 20, tblBot + bodyH / 2, fullW - 40, "B", 12, 8, "#56687E", "center");
+      } else {
+        const topScore = rows[0].points;
+        const rowH = Math.min(25, bodyH / nPlayers);
+        const usedH = rowH * nPlayers;
+        const dense = rowH < 17;
+        const baseFs = rowH >= 22 ? 9.0 : rowH >= 17 ? 8.0 : rowH >= 13.5 ? 7.1 : 6.2;
+        const ptsFs = rowH >= 22 ? 10.2 : rowH >= 17 ? 9.0 : rowH >= 13.5 ? 7.9 : 6.8;
+        const pillPadY = rowH < 15 ? 1.4 : 2.6;
+
+        // Clean background below used rows if < 16 players
+        if (usedH < bodyH) {
+          pdf.fillRect(marginX, tblBot, fullW, bodyH - usedH, "#FFFFFF");
+        }
+
+        rows.forEach((r, idx) => {
+          const ry = tblTop - tblHdrH - (idx + 1) * rowH;
+          const isLeaderRow = r.rank === 1;
+          const rowBg = isLeaderRow ? "#FFFDF2" : (idx % 2 === 0 ? "#FFFFFF" : "#EFF4FA");
+          pdf.fillRect(marginX, ry, fullW, rowH, rowBg);
+          pdf.line(marginX, ry, marginX + fullW, ry, "#D5E0EC", 0.5);
+
+          const ty = ry + (rowH - baseFs * 0.78) / 2;
+          let x = marginX;
+
+          // 1. RANK
+          const rkBg = r.rank === 1 ? "#D4AF37" : r.rank === 2 ? "#CBD5E1" : r.rank === 3 ? "#E6B88A" : "#E8EFF7";
+          const rkFg = r.rank === 1 ? "#08172C" : "#0B1F3A";
+          pdf.roundRect(x + 8, ry + pillPadY, cols[0].w - 16, rowH - pillPadY * 2, 3, rkBg, null);
+          pdf.fitText("#" + r.rank, x + 8, ty, cols[0].w - 16, "B", baseFs * 0.92, 5.4, rkFg, "center");
+          x += cols[0].w;
+
+          // 2. PLAYER
+          pdf.fitText(r.player.name, x + 5, ty, cols[1].w - 10, "B", baseFs, 5.6, "#0B1F3A", "left");
+          x += cols[1].w;
+
+          // 3. PTS
+          pdf.fitText(String(r.points), x + 2, ry + (rowH - ptsFs * 0.78) / 2, cols[2].w - 4, "B", ptsFs, 6.0, "#0B1F3A", "center");
+          x += cols[2].w;
+
+          // 4. RECORD (W-L)
+          pdf.fitText(r.correct + "-" + r.wrong, x + 2, ty, cols[3].w - 4, "B", baseFs * 0.94, 5.4, "#0F1E33", "center");
+          x += cols[3].w;
+
+          // 5. WIN %
+          const decidedP = r.correct + r.wrong;
+          const winPct = decidedP > 0 ? ((r.correct / decidedP) * 100).toFixed(1) + "%" : "-";
+          pdf.fitText(winPct, x + 2, ty, cols[4].w - 4, "R", baseFs * 0.92, 5.4, "#56687E", "center");
+          x += cols[4].w;
+
+          // 6. MAX PTS
+          pdf.fitText(String(r.maxPossible), x + 2, ty, cols[5].w - 4, "B", baseFs * 0.94, 5.4, "#143056", "center");
+          x += cols[5].w;
+
+          // 7. CFP CHAMPION PICK (Green alive/won, Red [ELIM] if eliminated)
+          const chTxt = r.champPick ? formatCfpTeam(r.champPick) : "No pick";
+          const chBg = r.champState === "lost" ? "#FEE2E2" : r.champPick ? "#DCFCE7" : "#F1F5F9";
+          const chBd = r.champState === "lost" ? "#B91C1C" : r.champPick ? "#15803D" : "#CBD5E1";
+          const chFg = r.champState === "lost" ? "#991B1B" : r.champPick ? "#166534" : "#64748B";
+          const chDisplay = r.champState === "lost" ? ("[ELIM] " + chTxt) : r.champState === "won" ? ("[CHAMP] " + chTxt) : chTxt;
+          pdf.roundRect(x + 4, ry + pillPadY, cols[6].w - 8, rowH - pillPadY * 2, 3, chBg, chBd, 0.55);
+          pdf.fitText(chDisplay, x + 8, ty, cols[6].w - 16, "B", baseFs * 0.88, 5.2, chFg, "left");
+          x += cols[6].w;
+
+          // 8. TIEBREAKER
+          pdf.fitText(r.player.tiebreaker ? String(r.player.tiebreaker) : "-", x + 2, ty, cols[7].w - 4, "R", baseFs * 0.92, 5.4, "#0F1E33", "center");
+          x += cols[7].w;
+
+          // 9. BEHIND / STATUS
+          const diff = topScore - r.points;
+          let bhTxt = "LEADER", bhBg = "#FDF6DC", bhBd = "#D4AF37", bhFg = "#7A5800";
+          if (diff > 0) {
+            if (r.status === "Eliminated") {
+              bhTxt = "-" + diff + " pts [ELIM]";
+              bhBg = "#FEE2E2"; bhBd = "#B91C1C"; bhFg = "#991B1B";
+            } else {
+              bhTxt = "-" + diff + " pt" + (diff === 1 ? "" : "s");
+              bhBg = "#EFF6FF"; bhBd = "#93C5FD"; bhFg = "#1E3A8A";
+            }
+          }
+          pdf.roundRect(x + 5, ry + pillPadY, cols[8].w - 10, rowH - pillPadY * 2, 3, bhBg, bhBd, 0.55);
+          pdf.fitText(bhTxt, x + 7, ty, cols[8].w - 14, "B", dense ? baseFs * 0.85 : baseFs * 0.88, 5.0, bhFg, "center");
+        });
+      }
+
+      // Crisp outer table border
+      pdf.strokeRect(marginX, tblBot, fullW, tblTop - tblBot, "#143056", 0.9);
+
+      // ================= POOL CONSENSUS & NEXT UP BAR (y = 28..58, 30 pt) =================
+      const champCounts = {};
+      (pool.players || []).forEach(p => {
+        const ch = p.cfp && p.cfp.champion;
+        if (ch) champCounts[ch] = (champCounts[ch] || 0) + 1;
+      });
+      const top3 = Object.keys(champCounts)
+        .sort((a, b) => champCounts[b] - champCounts[a] || a.localeCompare(b))
+        .slice(0, 3)
+        .map(k => k + " (" + champCounts[k] + ")");
+      const consensusTxt = top3.length ? top3.join(", ") : "No champion picks yet";
+
+      // Find live game or next upcoming game
+      let nextUpLabel = "NEXT UP";
+      let nextUpTxt = "All 48 games complete!";
+      const allOrdered = BOWL_GAMES.map(g => ({
+        isCfp: false, id: g.id, date: g.date,
+        state: official.bowlWinners[g.id] ? "post" : ((liveResults[g.id] && liveResults[g.id].state) || "pre"),
+        title: "#" + g.num + " " + g.name + ": " + stripRank(g.t1) + " vs " + stripRank(g.t2) + " (" + g.dt.replace("·", "") + " ET | " + g.tv + ")"
+      })).concat(CFP_GAMES.map(g => ({
+        isCfp: true, id: g.id, date: g.date,
+        state: official.cfpMatchups[g.id].winner ? "post" : official.cfpMatchups[g.id].state,
+        title: g.shortName + " (" + g.dt.replace("·", "") + " ET | " + g.tv + ")"
+      }))).sort((a, b) => a.date.localeCompare(b.date));
+
+      const liveGame = allOrdered.find(g => g.state === "in");
+      const upGame = allOrdered.find(g => g.state === "pre");
+      if (liveGame) { nextUpLabel = "LIVE NOW"; nextUpTxt = liveGame.title; }
+      else if (upGame) { nextUpLabel = "NEXT UP"; nextUpTxt = upGame.title; }
+
+      pdf.roundRect(marginX, 28, fullW, 30, 4, "#0B1F3A", "#D4AF37", 0.9);
+      pdf.line(marginX + 345, 32, marginX + 345, 54, "#325684", 0.75);
+      pdf.fitText("POOL CHAMPION CONSENSUS (TOP 3)", marginX + 10, 47.5, 328, "B", 6.5, 5.5, "#F2C94C", "left");
+      pdf.fitText(consensusTxt, marginX + 10, 34.5, 328, "B", 8.6, 6.2, "#FFFFFF", "left");
+
+      pdf.fitText(nextUpLabel, marginX + 355, 47.5, 390, "B", 6.5, 5.5, liveGame ? "#FCA5A5" : "#F2C94C", "left");
+      pdf.fitText(nextUpTxt, marginX + 355, 34.5, 390, "R", 8.0, 5.8, "#E2ECF8", "left");
+
+      // Footer (y = 8..22)
+      pdf.line(marginX, 21, W - marginX, 21, "#D4AF37", 0.8);
+      pdf.fitText("6th Annual Dapper Dan 2026-2027 Bowl Pick'em  |  Live User Leaderboard  |  Scores via ESPN", marginX, 10, 520, "R", 6.9, 5.8, "#56687E", "left");
+      pdf.fitText("Strict 1-Page Leaderboard  |  Page 1 of 1", W - marginX - 180, 10, 180, "B", 6.9, 5.8, "#143056", "right");
+
+      return pdf.buildBytes();
+    }
+
+    function triggerLeaderboardPdf(printNow) {
+      const bytes = buildLeaderboardPdf();
+      const fname = "Dapper_Dan_2026_Leaderboard.pdf";
+      if (printNow) {
+        printPdfBytes(bytes, fname);
+        showToast("Opened 1-Page Leaderboard PDF for printing!");
+      } else {
+        downloadPdfBytes(bytes, fname);
+        showToast("Downloaded " + fname + " (1 Page)!");
+      }
+    }
+
     function downloadPdfBytes(bytes, filename) {
       const blob = new Blob([bytes], { type: "application/pdf" });
       const url = URL.createObjectURL(blob);
@@ -3853,6 +4308,11 @@
         pSel.value = bracketView;
       }
 
+      const lbMeta = document.getElementById("pdfLeaderboardMeta");
+      if (lbMeta) {
+        lbMeta.textContent = players.length + " player" + (players.length === 1 ? "" : "s") + " in pool · Auto-scales cleanly for 1 to 30+ players on 1 page.";
+      }
+
       document.getElementById("pdfModal").classList.remove("hidden");
       document.body.style.overflow = "hidden";
       if (focusKind === "games") dateSel.focus();
@@ -3863,12 +4323,207 @@
       document.body.style.overflow = "";
     }
 
+    // =========================================================================
+    // 9C. TEXT LINK & 1-PAGE BRACKET PDF SHARE MODAL (EPHEMERAL PHONE — ZERO STORAGE)
+    // =========================================================================
+    let smsMessageDirty = false;
+    let smsCurrentUrl = "";
+    let welcomePlayerId = null;
+
+    function formatUsPhoneInput(raw) {
+      const digits = String(raw || "").replace(/\D/g, "");
+      if (!digits) return "";
+      if (digits.length === 11 && digits.startsWith("1")) {
+        return "+1 (" + digits.slice(1, 4) + ") " + digits.slice(4, 7) + "-" + digits.slice(7, 11);
+      }
+      const d = digits.slice(0, 10);
+      if (d.length <= 3) return "(" + d;
+      if (d.length <= 6) return "(" + d.slice(0, 3) + ") " + d.slice(3);
+      return "(" + d.slice(0, 3) + ") " + d.slice(3, 6) + "-" + d.slice(6, 10);
+    }
+
+    function cleanPhoneDigits(raw) {
+      const s = String(raw || "").trim();
+      const digits = s.replace(/\D/g, "");
+      if (!digits) return "";
+      if (s.startsWith("+")) return "+" + digits;
+      return digits;
+    }
+
+    async function copyTextReliable(text) {
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(text);
+          return true;
+        }
+      } catch (_e) {}
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      let ok = false;
+      try { ok = document.execCommand("copy"); } catch (_e) {}
+      document.body.removeChild(ta);
+      return ok;
+    }
+
+    function getBaseShareOriginUrl() {
+      return (window.location.origin && window.location.origin !== "null")
+        ? (window.location.origin + window.location.pathname)
+        : "https://illusorybias.github.io/dapper-dan-2026/";
+    }
+
+    async function buildSmsTargetUrl(playerId) {
+      const pool = activePool();
+      const hash = await encodePoolToHash(pool);
+      const base = getBaseShareOriginUrl();
+      if (!playerId || playerId === "general") return base + hash;
+      const p = (pool.players || []).find(x => x.id === playerId);
+      if (!p) return base + hash;
+      return base + hash + "&player=" + encodeURIComponent(p.name) + "&dl=1";
+    }
+
+    async function refreshSmsModalUi() {
+      const selVal = document.getElementById("smsPlayerSelect").value;
+      const isPlayer = Boolean(selVal && selVal !== "general");
+      const check = document.getElementById("smsIncludePdfCheck");
+      const card = document.getElementById("smsIncludePdfCard");
+      const help = document.getElementById("smsIncludePdfHelp");
+      const primaryBtn = document.getElementById("smsPrimarySendBtn");
+      const linkOnlyBtn = document.getElementById("smsLinkOnlyBtn");
+
+      check.disabled = !isPlayer;
+      if (!isPlayer) check.checked = false;
+      card.classList.toggle("is-disabled", !isPlayer);
+      card.classList.toggle("is-on", isPlayer && check.checked);
+
+      const pool = activePool();
+      const p = isPlayer ? (pool.players || []).find(x => x.id === selVal) : null;
+      smsCurrentUrl = await buildSmsTargetUrl(selVal);
+
+      if (!isPlayer) {
+        help.textContent = "Select a specific player above to enable attaching their 1-Page Bracket PDF.";
+      } else {
+        help.textContent = "Generates " + p.name + "'s strict 1-page Bracket PDF & attaches via native phone Share Sheet (or downloads + opens SMS on desktop).";
+      }
+
+      if (isPlayer && check.checked) {
+        primaryBtn.innerHTML = "&#128241; Send Text + 1-Page Bracket PDF";
+        linkOnlyBtn.classList.remove("hidden");
+      } else {
+        primaryBtn.innerHTML = "&#128241; Open Text Message (SMS)";
+        linkOnlyBtn.classList.add("hidden");
+      }
+
+      if (!smsMessageDirty) {
+        const msg = isPlayer && p
+          ? ("Hey " + p.name + "! Here's your live 6th Annual Dapper Dan 2026 Bowl Pick'em & 1-Page Bracket link (scores update live from ESPN): " + smsCurrentUrl)
+          : ("6th Annual Dapper Dan 2026 Bowl Pick'em & CFP Live Leaderboard (auto-updates from ESPN): " + smsCurrentUrl);
+        document.getElementById("smsMessagePreview").value = msg;
+      }
+    }
+
+    function openSmsModal(preselectPlayerId) {
+      const pSel = document.getElementById("smsPlayerSelect");
+      const players = activePool().players || [];
+      pSel.innerHTML = '<option value="general">&#127942; General Pool Link (Leaderboard)</option>' +
+        players.map(p => '<option value="' + esc(p.id) + '">&#127919; ' + esc(p.name) + ' (Bracket + 1-Page PDF)</option>').join("");
+
+      if (preselectPlayerId && preselectPlayerId !== "general" && players.some(p => p.id === preselectPlayerId)) {
+        pSel.value = preselectPlayerId;
+      } else {
+        pSel.value = "general";
+      }
+
+      // Ephemeral phone field — intentionally cleared / never persisted
+      document.getElementById("smsIncludePdfCheck").checked = (pSel.value !== "general");
+      smsMessageDirty = false;
+      document.getElementById("smsModal").classList.remove("hidden");
+      document.body.style.overflow = "hidden";
+      refreshSmsModalUi();
+    }
+
+    function closeSmsModal() {
+      document.getElementById("smsModal").classList.add("hidden");
+      document.body.style.overflow = "";
+    }
+
+    function isAppleDevice() {
+      const ua = navigator.userAgent || "";
+      return /iPhone|iPad|iPod|Macintosh/i.test(ua);
+    }
+
+    function launchSmsComposer() {
+      const digits = cleanPhoneDigits(document.getElementById("smsPhoneInput").value);
+      const body = document.getElementById("smsMessagePreview").value.trim();
+      const sep = isAppleDevice() ? "&body=" : "?body=";
+      const uri = "sms:" + digits + (body ? (sep + encodeURIComponent(body)) : "");
+      window.location.href = uri;
+      showToast("Opening your text message app!");
+    }
+
+    async function handleSmsPrimarySend() {
+      const selVal = document.getElementById("smsPlayerSelect").value;
+      const includePdf = document.getElementById("smsIncludePdfCheck").checked && selVal && selVal !== "general";
+      if (!includePdf) {
+        launchSmsComposer();
+        return;
+      }
+
+      const pool = activePool();
+      const p = (pool.players || []).find(x => x.id === selVal);
+      if (!p) { launchSmsComposer(); return; }
+
+      const bytes = buildPlayerBracketPdf(p.id);
+      const safeName = sanitizePdfText(p.name).replace(/[^A-Za-z0-9]+/g, "_").replace(/^_|_$/g, "") || "Player";
+      const filename = "Dapper_Dan_2026_Bracket_" + safeName + ".pdf";
+      const bodyText = document.getElementById("smsMessagePreview").value.trim();
+      const phoneFormatted = document.getElementById("smsPhoneInput").value.trim();
+
+      // 1. Mobile / Modern Native Share Sheet with real PDF file attachment!
+      let canNativeFileShare = false;
+      let pdfFile = null;
+      try {
+        if (typeof File === "function" && navigator.share && navigator.canShare) {
+          pdfFile = new File([bytes], filename, { type: "application/pdf" });
+          canNativeFileShare = Boolean(navigator.canShare({ files: [pdfFile] }));
+        }
+      } catch (_e) { canNativeFileShare = false; }
+
+      if (canNativeFileShare && pdfFile) {
+        if (phoneFormatted) {
+          await copyTextReliable(phoneFormatted);
+          showToast("Phone copied — pick Messages in Share Sheet & paste recipient!");
+        }
+        try {
+          await navigator.share({
+            files: [pdfFile],
+            title: "Dapper Dan 2026 - " + p.name + "'s Bracket",
+            text: bodyText
+          });
+          return;
+        } catch (err) {
+          if (err && err.name === "AbortError") return;
+        }
+      }
+
+      // 2. Desktop / Fallback: download PDF, copy message, and launch pre-addressed SMS!
+      downloadPdfBytes(bytes, filename);
+      await copyTextReliable(bodyText);
+      launchSmsComposer();
+      showToast("1-Page Bracket PDF downloaded — attach it to your open text message and hit Send!");
+    }
+
     if (typeof window !== "undefined") {
       window.__DapperDanPdf = {
         buildGamesOfDayPdf,
+        buildLeaderboardPdf,
         buildPlayerBracketPdf,
         getScheduleDateOptions,
-        getDefaultScheduleDate
+        getDefaultScheduleDate,
+        parseHashParams
       };
     }
 
@@ -3878,8 +4533,9 @@
     async function init() {
       wireEvents();
 
-      // Load shared pool from URL hash if present (view-only protection!)
-      if (window.location.hash && window.location.hash.startsWith("#p=")) {
+      // Load shared pool & optional personalized player deep-link from URL hash
+      const hashParams = parseHashParams(window.location.hash || "");
+      if (hashParams.p) {
         const decoded = await decodePoolFromHash(window.location.hash);
         if (decoded) {
           sharedPool = decoded;
@@ -3888,6 +4544,22 @@
       }
 
       renderAll();
+
+      // Personalized texted deep-link (#p=...&player=<Name>&dl=1)
+      if (hashParams.player) {
+        const targetKey = cleanKey(hashParams.player);
+        const match = (activePool().players || []).find(p => cleanKey(p.name) === targetKey);
+        if (match) {
+          welcomePlayerId = match.id;
+          bracketView = match.id;
+          renderBracket();
+          switchTab("bracket");
+          document.getElementById("welcomePlayerText").textContent =
+            "Welcome " + match.name + "! Tap here to download or print your 1-Page Bracket PDF:";
+          document.getElementById("welcomePlayerBanner").classList.remove("hidden");
+        }
+      }
+
       syncEspnScores(false);
 
       // Auto-refresh every 90s when games are live
