@@ -182,8 +182,12 @@ create table if not exists public.player_secrets (
   player_id uuid primary key references public.players(id) on delete cascade,
   claim_code text unique,
   pin_hash text,
+  phone text,
+  email text,
   updated_at timestamptz not null default now()
 );
+alter table public.player_secrets add column if not exists phone text;
+alter table public.player_secrets add column if not exists email text;
 
 alter table public.player_secrets enable row level security;
 -- No direct public SELECT/INSERT/UPDATE/DELETE policies.
@@ -250,17 +254,62 @@ begin
 end;
 $$;
 
+create or replace function public._normalize_us_phone(raw text)
+returns text
+language plpgsql
+immutable
+security definer
+set search_path = public, extensions
+as $$
+declare
+  digits text := regexp_replace(coalesce(raw, ''), '\D', '', 'g');
+begin
+  if length(digits) = 11 and left(digits, 1) = '1' then
+    digits := substr(digits, 2);
+  end if;
+  if length(digits) <> 10 then
+    raise exception 'Valid 10-digit cell phone number is required';
+  end if;
+  return digits;
+end;
+$$;
+
+create or replace function public._normalize_optional_email(raw text)
+returns text
+language plpgsql
+immutable
+security definer
+set search_path = public, extensions
+as $$
+declare
+  clean text := lower(btrim(coalesce(raw, '')));
+begin
+  if clean = '' then
+    return null;
+  end if;
+  if clean !~ '^[^@\s]+@[^@\s]+\.[^@\s]+$' or length(clean) > 120 then
+    raise exception 'Please enter a valid email address (or leave blank)';
+  end if;
+  return clean;
+end;
+$$;
+
 -- -----------------------------------------------------------------------------
 -- 7. HARDENED SERVER-SIDE RPC FUNCTIONS (SECURITY DEFINER)
 -- -----------------------------------------------------------------------------
+drop function if exists public.commissioner_upsert_player(uuid, text, integer, jsonb, boolean);
+drop function if exists public.submit_new_player_bracket(text, integer, jsonb, text);
+drop function if exists public.claim_player_bracket(text, text);
 
--- RPC 1: Commissioner Upsert Player (creates or updates player + returns claim_code)
+-- RPC 1: Commissioner Upsert Player (creates/updates player + private phone/email + claim_code)
 create or replace function public.commissioner_upsert_player(
   p_id uuid,
   p_name text,
   p_tiebreaker integer,
   p_picks jsonb,
-  p_approved boolean default true
+  p_approved boolean default true,
+  p_phone text default null,
+  p_email text default null
 )
 returns jsonb
 language plpgsql
@@ -272,6 +321,9 @@ declare
   clean_picks jsonb := coalesce(p_picks, '{"bowls":{},"cfp":{}}'::jsonb);
   row_player public.players;
   v_code text;
+  v_phone text;
+  v_email text;
+  cur_sec public.player_secrets;
 begin
   if not public.is_commissioner() then
     raise exception 'Unauthorized: Commissioner access required';
@@ -300,17 +352,46 @@ begin
     returning * into row_player;
   end if;
 
-  select claim_code into v_code from public.player_secrets where player_id = row_player.id;
-  if not found then
-    v_code := case when row_player.is_claimed then null else public._generate_claim_code() end;
-    insert into public.player_secrets (player_id, claim_code)
-    values (row_player.id, v_code);
-  elsif not row_player.is_claimed and v_code is null then
-    v_code := public._generate_claim_code();
-    update public.player_secrets set claim_code = v_code, updated_at = now() where player_id = row_player.id;
+  select * into cur_sec from public.player_secrets where player_id = row_player.id;
+
+  if p_phone is null then
+    v_phone := cur_sec.phone;
+  elsif btrim(p_phone) = '' then
+    v_phone := null;
+  else
+    v_phone := public._normalize_us_phone(p_phone);
   end if;
 
-  return to_jsonb(row_player) || jsonb_build_object('claim_code', v_code);
+  if p_email is null then
+    v_email := cur_sec.email;
+  elsif btrim(p_email) = '' then
+    v_email := null;
+  else
+    v_email := public._normalize_optional_email(p_email);
+  end if;
+
+  if not found then
+    v_code := case when row_player.is_claimed then null else public._generate_claim_code() end;
+    insert into public.player_secrets (player_id, claim_code, phone, email, updated_at)
+    values (row_player.id, v_code, v_phone, v_email, now());
+  else
+    v_code := cur_sec.claim_code;
+    if not row_player.is_claimed and v_code is null then
+      v_code := public._generate_claim_code();
+    end if;
+    update public.player_secrets
+       set claim_code = v_code,
+           phone = v_phone,
+           email = v_email,
+           updated_at = now()
+     where player_id = row_player.id;
+  end if;
+
+  return to_jsonb(row_player) || jsonb_build_object(
+    'claim_code', v_code,
+    'phone', v_phone,
+    'email', v_email
+  );
 end;
 $$;
 
@@ -382,17 +463,41 @@ begin
 end;
 $$;
 
--- RPC 5: Claim Pre-Entered Bracket (One-Time Claim Code + 4-to-6-Digit PIN)
-create or replace function public.claim_player_bracket(p_claim_code text, p_pin text)
+-- RPC 4B: Commissioner List Player Contacts (claim_code + phone + email; NEVER pin_hash!)
+create or replace function public.commissioner_list_player_contacts()
+returns table(player_id uuid, claim_code text, phone text, email text)
+language plpgsql
+security definer
+set search_path = public, extensions
+as $$
+begin
+  if not public.is_commissioner() then
+    raise exception 'Unauthorized: Commissioner access required';
+  end if;
+  return query
+    select ps.player_id, ps.claim_code, ps.phone, ps.email
+    from public.player_secrets ps;
+end;
+$$;
+
+-- RPC 5: Claim Pre-Entered Bracket (One-Time Claim Code + PIN + Required Cell Phone + Optional Email)
+create or replace function public.claim_player_bracket(
+  p_claim_code text,
+  p_pin text,
+  p_phone text,
+  p_email text default null
+)
 returns jsonb
 language plpgsql
 security definer
 set search_path = public, extensions
 as $$
 declare
-  v_code text := upper(btrim(coalesce(p_claim_code, '')));
-  v_pin  text := btrim(coalesce(p_pin, ''));
-  v_pid  uuid;
+  v_code  text := upper(btrim(coalesce(p_claim_code, '')));
+  v_pin   text := btrim(coalesce(p_pin, ''));
+  v_phone text := public._normalize_us_phone(p_phone);
+  v_email text := public._normalize_optional_email(p_email);
+  v_pid   uuid;
   row_player public.players;
 begin
   if v_code = '' then
@@ -422,6 +527,8 @@ begin
   update public.player_secrets
      set pin_hash = crypt(v_pin, gen_salt('bf')),
          claim_code = null,
+         phone = v_phone,
+         email = coalesce(v_email, email),
          updated_at = now()
    where player_id = v_pid;
 
@@ -429,12 +536,14 @@ begin
 end;
 $$;
 
--- RPC 6: Self-Entry New Player Bracket (Server-Enforced Kickoff Lock + PIN)
+-- RPC 6: Self-Entry New Player Bracket (Server-Enforced Kickoff Lock + PIN + Required Cell Phone + Optional Email)
 create or replace function public.submit_new_player_bracket(
   p_name text,
   p_tiebreaker integer,
   p_picks jsonb,
-  p_pin text
+  p_pin text,
+  p_phone text,
+  p_email text default null
 )
 returns jsonb
 language plpgsql
@@ -444,7 +553,9 @@ as $$
 declare
   cfg public.pool_settings;
   clean_name text := btrim(coalesce(p_name, ''));
-  v_pin text := btrim(coalesce(p_pin, ''));
+  v_pin   text := btrim(coalesce(p_pin, ''));
+  v_phone text := public._normalize_us_phone(p_phone);
+  v_email text := public._normalize_optional_email(p_email);
   filtered_picks jsonb;
   row_player public.players;
 begin
@@ -476,8 +587,8 @@ begin
   )
   returning * into row_player;
 
-  insert into public.player_secrets (player_id, claim_code, pin_hash)
-  values (row_player.id, null, crypt(v_pin, gen_salt('bf')));
+  insert into public.player_secrets (player_id, claim_code, pin_hash, phone, email, updated_at)
+  values (row_player.id, null, crypt(v_pin, gen_salt('bf')), v_phone, v_email, now());
 
   return to_jsonb(row_player);
 end;
@@ -541,13 +652,16 @@ $$;
 -- Explicit RPC Execute Grants & Internal Helper Hardening
 revoke execute on function public._generate_claim_code() from public, anon, authenticated;
 revoke execute on function public._merge_unlocked_picks(jsonb, jsonb) from public, anon, authenticated;
+revoke execute on function public._normalize_us_phone(text) from public, anon, authenticated;
+revoke execute on function public._normalize_optional_email(text) from public, anon, authenticated;
 grant execute on function public.is_commissioner() to anon, authenticated;
-grant execute on function public.commissioner_upsert_player(uuid, text, integer, jsonb, boolean) to authenticated;
+grant execute on function public.commissioner_upsert_player(uuid, text, integer, jsonb, boolean, text, text) to authenticated;
 grant execute on function public.commissioner_delete_player(uuid) to authenticated;
 grant execute on function public.commissioner_reset_claim(uuid) to authenticated;
 grant execute on function public.commissioner_list_claim_codes() to authenticated;
-grant execute on function public.claim_player_bracket(text, text) to anon, authenticated;
-grant execute on function public.submit_new_player_bracket(text, integer, jsonb, text) to anon, authenticated;
+grant execute on function public.commissioner_list_player_contacts() to authenticated;
+grant execute on function public.claim_player_bracket(text, text, text, text) to anon, authenticated;
+grant execute on function public.submit_new_player_bracket(text, integer, jsonb, text, text, text) to anon, authenticated;
 grant execute on function public.player_update_own_picks(uuid, text, integer, jsonb) to anon, authenticated;
 
 -- -----------------------------------------------------------------------------

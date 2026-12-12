@@ -1686,9 +1686,19 @@
             <input type="text" id="claimCodeInput" class="field-input" placeholder="e.g., K7M9P2Q4" maxlength="12" style="text-transform:uppercase;letter-spacing:0.15em;" autocomplete="off" />
           </div>
           <div class="field-group">
+            <label for="claimPhoneInput">Cell Phone Number <span style="color:var(--red);">*</span> (Required)</label>
+            <input type="tel" id="claimPhoneInput" class="field-input" placeholder="(555) 123-4567" inputmode="tel" maxlength="20" autocomplete="tel" />
+          </div>
+          <div class="field-group">
+            <label for="claimEmailInput">Email Address (Optional)</label>
+            <input type="email" id="claimEmailInput" class="field-input" placeholder="you@example.com" inputmode="email" maxlength="120" autocomplete="email" />
+            <span style="font-size:0.74rem;color:var(--muted);">Optional &mdash; lets Commissioners email your 1-Page Bracket PDF &amp; link.</span>
+          </div>
+          <div class="field-group">
             <label for="claimNewPinInput">Create Your Personal 4–6 Digit PIN</label>
             <input type="password" id="claimNewPinInput" class="field-input" placeholder="4–6 digits (e.g., 1234)" inputmode="numeric" maxlength="6" autocomplete="new-password" />
           </div>
+          <div class="sms-privacy-note">&#128274; Your phone &amp; email are strictly private &mdash; visible only to Commissioners, never shown on the public leaderboard.</div>
           <button type="button" class="btn btn-gold" id="submitClaimBtn" style="min-height:46px;">
             &#128273; Claim My Bracket
           </button>
@@ -1738,6 +1748,21 @@
             <label for="editPlayerPin" id="editPlayerPinLabel">Create 4–6 Digit PIN (to edit before kickoff)</label>
             <input type="password" id="editPlayerPin" class="field-input" placeholder="e.g., 2468" inputmode="numeric" maxlength="6" autocomplete="new-password" />
           </div>
+        </div>
+
+        <div id="editPlayerContactSection" style="margin-top:0.55rem;padding:0.72rem 0.85rem;border-radius:10px;background:#fff;border:1.5px solid var(--border);">
+          <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(210px, 1fr));gap:0.7rem;">
+            <div class="field-group">
+              <label for="editPlayerPhone" id="editPlayerPhoneLabel">Private Cell Phone (Optional)</label>
+              <input type="tel" id="editPlayerPhone" class="field-input" placeholder="(555) 123-4567" inputmode="tel" maxlength="20" autocomplete="tel" />
+            </div>
+            <div class="field-group">
+              <label for="editPlayerEmail">Email Address (Optional)</label>
+              <input type="email" id="editPlayerEmail" class="field-input" placeholder="you@example.com" inputmode="email" maxlength="120" autocomplete="email" />
+              <span style="font-size:0.73rem;color:var(--muted);">Optional &mdash; lets Commissioners email your 1-Page Bracket PDF &amp; link.</span>
+            </div>
+          </div>
+          <div class="sms-privacy-note" style="margin-top:0.45rem;">&#128274; Your phone &amp; email are strictly private &mdash; visible only to Commissioners, never shown on the public leaderboard.</div>
         </div>
 
         <div class="editor-section-title">
@@ -2105,6 +2130,7 @@
     let authUser = null;
     let isCommAuthed = false;
     let claimCodesMap = {}; // playerId -> claim_code (Commissioners only)
+    let playerContactsMap = {}; // playerId -> { claim_code, phone, email } (Commissioners only — NEVER public!)
     let cloudSettings = { scoring_mode: "standard", allow_self_entry: true, require_approval: false };
     let sharedPool = null;
     let isViewingShared = false;
@@ -3201,6 +3227,10 @@
           const cCount = CFP_KEYS.filter(k => p.cfp && p.cfp[k]).length;
           const tbVal = normalizeTiebreakerTotal(p.tiebreaker);
           const code = claimCodesMap[p.id] || "";
+          const cInfo = playerContactsMap[p.id] || {};
+          const contactIcons = inCloud
+            ? ((cInfo.phone ? ' <span title="Private cell phone saved">&#128241;</span>' : '') + (cInfo.email ? ' <span title="Private email saved">&#9993;&#65039;</span>' : ''))
+            : "";
           const claimPill = inCloud
             ? (p.is_claimed
                 ? '<span class="claim-badge claimed">&#10003; Claimed</span>'
@@ -3213,7 +3243,7 @@
             : "";
           return '<div class="player-manage-row">' +
             '<div class="pm-info">' +
-              '<strong>' + esc(p.name) + claimPill + '</strong>' +
+              '<strong>' + esc(p.name) + claimPill + contactIcons + '</strong>' +
               '<span>Bowls: ' + bCount + '/37 · CFP: ' + cCount + '/11 · Champ: ' + esc((p.cfp && p.cfp.champion) || "—") + ' · TB: ' + (tbVal != null ? esc(tbVal) : "—") + '</span>' +
             '</div>' +
             '<div class="pm-actions">' +
@@ -3280,6 +3310,10 @@
       const pinLabel = document.getElementById("editPlayerPinLabel");
       const pinInput = document.getElementById("editPlayerPin");
       const notice = document.getElementById("playerModeNotice");
+      const contactSec = document.getElementById("editPlayerContactSection");
+      const phoneLabel = document.getElementById("editPlayerPhoneLabel");
+      const phoneInput = document.getElementById("editPlayerPhone");
+      const emailInput = document.getElementById("editPlayerEmail");
 
       nameInput.value = draftPlayer.name || "";
       nameInput.disabled = (playerModalMode === "player_edit");
@@ -3291,6 +3325,10 @@
         titleEl.textContent = "Submit My Bracket (2026-2027)";
         pinWrap.classList.remove("hidden");
         pinLabel.textContent = "Create 4–6 Digit PIN (to edit before kickoff)";
+        contactSec.classList.remove("hidden");
+        phoneLabel.innerHTML = 'Cell Phone Number <span style="color:var(--red);">*</span> (Required)';
+        phoneInput.value = "";
+        emailInput.value = "";
         notice.classList.remove("hidden");
         notice.innerHTML = "<strong>&#128274; Kickoff Lock Active:</strong> Any game that has already kicked off is locked. Your PIN lets you edit upcoming games anytime before kickoff!";
         document.getElementById("savePlayerBtn").innerHTML = "&#10003; Submit My Bracket";
@@ -3298,6 +3336,7 @@
         titleEl.textContent = "Edit My Picks: " + draftPlayer.name;
         pinWrap.classList.remove("hidden");
         pinLabel.textContent = "Confirm Your 4–6 Digit PIN";
+        contactSec.classList.add("hidden");
         notice.classList.remove("hidden");
         notice.innerHTML = "<strong>&#128274; Pre-Kickoff Edit Mode:</strong> Started games are locked and preserved automatically. You can update any upcoming game below!";
         document.getElementById("savePlayerBtn").innerHTML = "&#10003; Save Updated Picks";
@@ -3305,6 +3344,11 @@
         titleEl.textContent = draftPlayer.name ? ("Edit Player: " + draftPlayer.name) : "Add New Player";
         pinWrap.classList.add("hidden");
         notice.classList.add("hidden");
+        contactSec.classList.toggle("hidden", !cloudEnabled);
+        phoneLabel.textContent = "Private Cell Phone (Optional)";
+        const existingContact = (draftPlayer.id && playerContactsMap[draftPlayer.id]) || {};
+        phoneInput.value = existingContact.phone ? formatUsPhoneInput(existingContact.phone) : "";
+        emailInput.value = existingContact.email || "";
         document.getElementById("savePlayerBtn").innerHTML = "&#10003; Save Player Picks";
       }
 
@@ -3661,6 +3705,18 @@
 
         if (playerModalMode === "self_entry") {
           const pin = document.getElementById("editPlayerPin").value.trim();
+          const phone10 = normalizeUsPhone10(document.getElementById("editPlayerPhone").value);
+          const emailVal = document.getElementById("editPlayerEmail").value.trim().toLowerCase();
+          if (!phone10) {
+            showToast("Please enter a valid 10-digit cell phone number (required).");
+            document.getElementById("editPlayerPhone").focus();
+            return;
+          }
+          if (emailVal && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(emailVal)) {
+            showToast("Please enter a valid email address (or leave it blank).");
+            document.getElementById("editPlayerEmail").focus();
+            return;
+          }
           if (!/^\d{4,6}$/.test(pin)) {
             showToast("Please create a 4 to 6 digit PIN so you can edit before kickoff!");
             document.getElementById("editPlayerPin").focus();
@@ -3672,7 +3728,9 @@
                 p_name: name,
                 p_tiebreaker: tbNormSave,
                 p_picks: picksPayload,
-                p_pin: pin
+                p_pin: pin,
+                p_phone: phone10,
+                p_email: emailVal || null
               });
               if (error) throw error;
               await refreshCloudState();
@@ -3730,8 +3788,25 @@
 
         // Commissioner Mode Save
         if (cloudEnabled) {
+          const rawPhone = document.getElementById("editPlayerPhone").value.trim();
+          const rawEmail = document.getElementById("editPlayerEmail").value.trim().toLowerCase();
+          let phoneArg = "";
+          if (rawPhone) {
+            const p10 = normalizeUsPhone10(rawPhone);
+            if (!p10) {
+              showToast("Enter a valid 10-digit cell phone number (or leave blank).");
+              document.getElementById("editPlayerPhone").focus();
+              return;
+            }
+            phoneArg = p10;
+          }
+          if (rawEmail && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(rawEmail)) {
+            showToast("Enter a valid email address (or leave blank).");
+            document.getElementById("editPlayerEmail").focus();
+            return;
+          }
           try {
-            await cloudUpsertPlayer(draftPlayer.id, name, tbNormSave, picksPayload, draftPlayer.approved !== false);
+            await cloudUpsertPlayer(draftPlayer.id, name, tbNormSave, picksPayload, draftPlayer.approved !== false, phoneArg, rawEmail);
             await refreshCloudState();
             closePlayerModal();
             showToast("Saved " + name + "'s picks to Live Cloud!");
@@ -3834,6 +3909,7 @@
         authUser = null;
         isCommAuthed = false;
         claimCodesMap = {};
+        playerContactsMap = {};
         renderAll();
         showToast("Signed out of Commissioner Mode.");
       }
@@ -3856,17 +3932,40 @@
       document.querySelectorAll("[data-claim-mode]").forEach(btn => {
         btn.addEventListener("click", () => switchClaimModalMode(btn.dataset.claimMode));
       });
+      document.getElementById("claimPhoneInput").addEventListener("input", e => {
+        e.target.value = formatUsPhoneInput(e.target.value);
+      });
+      document.getElementById("editPlayerPhone").addEventListener("input", e => {
+        e.target.value = formatUsPhoneInput(e.target.value);
+      });
       document.getElementById("submitClaimBtn").addEventListener("click", async () => {
         const code = document.getElementById("claimCodeInput").value.trim().toUpperCase();
+        const phone10 = normalizeUsPhone10(document.getElementById("claimPhoneInput").value);
+        const emailVal = document.getElementById("claimEmailInput").value.trim().toLowerCase();
         const pin = document.getElementById("claimNewPinInput").value.trim();
         if (!code) { showToast("Enter your 8-character Claim Code."); return; }
+        if (!phone10) {
+          showToast("Please enter a valid 10-digit cell phone number (required).");
+          document.getElementById("claimPhoneInput").focus();
+          return;
+        }
+        if (emailVal && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(emailVal)) {
+          showToast("Please enter a valid email address (or leave it blank).");
+          document.getElementById("claimEmailInput").focus();
+          return;
+        }
         if (!/^\d{4,6}$/.test(pin)) { showToast("Choose a 4 to 6 digit PIN."); return; }
         if (!cloudEnabled || !sbClient) {
           showToast("Claim codes activate once Live Cloud is connected!");
           return;
         }
         try {
-          const { data, error } = await sbClient.rpc("claim_player_bracket", { p_claim_code: code, p_pin: pin });
+          const { data, error } = await sbClient.rpc("claim_player_bracket", {
+            p_claim_code: code,
+            p_pin: pin,
+            p_phone: phone10,
+            p_email: emailVal || null
+          });
           if (error) throw error;
           await refreshCloudState();
           closeClaimModal();
@@ -4010,6 +4109,7 @@
       });
       document.getElementById("smsPlayerSelect").addEventListener("change", () => {
         smsMessageDirty = false;
+        autofillCommissionerContactForPlayer(document.getElementById("smsPlayerSelect").value, "sms");
         refreshSmsModalUi();
       });
       document.getElementById("smsIncludePdfCheck").addEventListener("change", () => {
@@ -4040,6 +4140,7 @@
         document.getElementById("emailIncBracketCheck").checked = val.startsWith("player:");
         document.getElementById("emailIncDayCheck").checked = (val === "day");
         document.getElementById("emailIncLbCheck").checked = (val === "general");
+        autofillCommissionerContactForPlayer(val.startsWith("player:") ? val.slice(7) : null, "email");
         emailDraftDirty = false;
         refreshEmailModalUi();
       });
@@ -5272,6 +5373,23 @@
       return digits;
     }
 
+    function normalizeUsPhone10(raw) {
+      let digits = String(raw || "").replace(/\D/g, "");
+      if (digits.length === 11 && digits.startsWith("1")) digits = digits.slice(1);
+      return digits.length === 10 ? digits : null;
+    }
+
+    function autofillCommissionerContactForPlayer(playerId, channel) {
+      if (!cloudEnabled || !isCommAuthed) return;
+      const info = (playerId && playerId !== "general" && playerContactsMap[playerId]) || null;
+      if (!channel || channel === "sms") {
+        document.getElementById("smsPhoneInput").value = (info && info.phone) ? formatUsPhoneInput(info.phone) : "";
+      }
+      if (!channel || channel === "email") {
+        document.getElementById("emailToInput").value = (info && info.email) ? info.email : "";
+      }
+    }
+
     async function copyTextReliable(text) {
       try {
         if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -5481,6 +5599,10 @@
 
       smsMessageDirty = false;
       emailDraftDirty = false;
+      autofillCommissionerContactForPlayer(
+        (preselectPlayerId && preselectPlayerId !== "general") ? preselectPlayerId : null,
+        null
+      );
       switchShareModalMode(initialMode || "sms");
       document.getElementById("smsModal").classList.remove("hidden");
       document.body.style.overflow = "hidden";
@@ -5651,6 +5773,8 @@
         ? players.map(p => '<option value="' + esc(p.id) + '">' + esc(p.name) + '</option>').join("")
         : '<option value="">No players in pool yet</option>';
       document.getElementById("claimCodeInput").value = (prefillCode || "").toUpperCase();
+      document.getElementById("claimPhoneInput").value = "";
+      document.getElementById("claimEmailInput").value = "";
       document.getElementById("claimNewPinInput").value = "";
       document.getElementById("editOwnPinInput").value = "";
       switchClaimModalMode(mode || "claim");
@@ -5729,12 +5853,27 @@
         };
 
         if (isCommAuthed) {
-          const { data: codes } = await sbClient.rpc("commissioner_list_claim_codes");
-          const map = {};
-          (codes || []).forEach(c => { if (c.player_id && c.claim_code) map[c.player_id] = c.claim_code; });
-          claimCodesMap = map;
+          let contactsRes = await sbClient.rpc("commissioner_list_player_contacts");
+          if (contactsRes.error) {
+            // Graceful fallback if migration_v6_1.sql has not been executed yet
+            contactsRes = await sbClient.rpc("commissioner_list_claim_codes");
+          }
+          const codeMap = {};
+          const contactMap = {};
+          (contactsRes.data || []).forEach(c => {
+            if (!c.player_id) return;
+            if (c.claim_code) codeMap[c.player_id] = c.claim_code;
+            contactMap[c.player_id] = {
+              claim_code: c.claim_code || "",
+              phone: c.phone || "",
+              email: c.email || ""
+            };
+          });
+          claimCodesMap = codeMap;
+          playerContactsMap = contactMap;
         } else {
           claimCodesMap = {};
+          playerContactsMap = {};
         }
 
         renderAll();
@@ -5743,7 +5882,7 @@
       }
     }
 
-    async function cloudUpsertPlayer(idOrNull, name, tiebreakerInt, picksObj, approvedBool) {
+    async function cloudUpsertPlayer(idOrNull, name, tiebreakerInt, picksObj, approvedBool, phoneArg, emailArg) {
       const uuidRe = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
       const validUuid = (idOrNull && uuidRe.test(String(idOrNull))) ? idOrNull : null;
       const { data, error } = await sbClient.rpc("commissioner_upsert_player", {
@@ -5751,7 +5890,9 @@
         p_name: name,
         p_tiebreaker: tiebreakerInt,
         p_picks: picksObj,
-        p_approved: approvedBool !== false
+        p_approved: approvedBool !== false,
+        p_phone: phoneArg === undefined ? null : phoneArg,
+        p_email: emailArg === undefined ? null : emailArg
       });
       if (error) throw error;
       return data;
