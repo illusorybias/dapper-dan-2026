@@ -1,4 +1,4 @@
-const CACHE_NAME = 'dapper-dan-2026-v5';
+const CACHE_NAME = 'dapper-dan-2026-v6';
 const APP_SHELL = [
   './',
   './index.html',
@@ -30,8 +30,8 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
 
-  // Always fetch live ESPN scores network-first with zero stale cache override
-  if (url.hostname.includes('espn.com')) {
+  // Always fetch live ESPN scores and Supabase cloud requests network-first (zero stale cache)
+  if (url.hostname.includes('espn.com') || url.hostname.includes('supabase.co') || url.hostname.includes('supabase.in')) {
     event.respondWith(
       fetch(event.request, { cache: 'no-store' }).catch(() =>
         new Response(JSON.stringify({ events: [], offline: true }), {
