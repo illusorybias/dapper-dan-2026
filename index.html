@@ -1262,6 +1262,24 @@
       flex-shrink: 0;
     }
 
+    .date-filter-select {
+      min-height: 40px;
+      padding: 0.42rem 0.72rem;
+      border-radius: 9px;
+      border: 1.5px solid var(--navy);
+      background: #fff;
+      color: var(--navy);
+      font-size: 0.84rem;
+      font-weight: 800;
+      max-width: 100%;
+      cursor: pointer;
+    }
+    .date-filter-select.is-filtered {
+      background: var(--gold-soft);
+      border-color: var(--gold);
+      color: var(--navy-dark);
+    }
+
     /* ================= CLEAN PRINT STANDINGS ================= */
     @media print {
       body { background: #fff !important; color: #000 !important; }
@@ -1417,6 +1435,9 @@
           <button type="button" class="pill-btn" data-filter="cfp">CFP Only (11)</button>
         </div>
         <div style="display:flex;gap:0.5rem;align-items:center;flex-wrap:wrap;">
+          <select id="gamesDateFilter" class="date-filter-select" aria-label="Filter games by date">
+            <option value="all">&#128197; All Dates (48 games)</option>
+          </select>
           <input type="search" id="gameSearchInput" class="search-input" placeholder="Search team or bowl..." aria-label="Search team or bowl" />
           <button type="button" class="btn btn-gold btn-sm" id="gamesDayPdfBtn">&#128196; Games of the Day (1-Page PDF)</button>
           <label id="inlineOverrideWrap" style="display:inline-flex;align-items:center;gap:0.35rem;font-size:0.82rem;font-weight:700;color:var(--navy);cursor:pointer;">
@@ -2526,6 +2547,7 @@
     let syncError = null;
     let activeTab = "leaderboard";
     let gameFilter = "all";
+    let gameDateFilter = "all"; // 'all' | '__next__' | 'YYYY-MM-DD'
     let gameSearch = "";
     let showInlineOverrides = false;
     let bracketView = "official";
@@ -3355,7 +3377,11 @@
         });
       });
 
+      const activeDateIso = resolveSelectedGameDateIso();
+      updateGamesDayPdfBtnLabel();
+
       const filtered = allGames.filter(g => {
+        if (activeDateIso && g.date !== activeDateIso) return false;
         if (gameFilter === "live" && !(g.state === "in" || g.date === todayIso)) return false;
         if (gameFilter === "final" && g.state !== "post") return false;
         if (gameFilter === "upcoming" && g.state !== "pre") return false;
@@ -4230,12 +4256,29 @@
         switchTab("bracket");
       });
 
-      // Game filters & search
+      // Game filters, Date/Calendar dropdown & search
+      populateGamesDateFilter();
       document.getElementById("gameFilterPills").addEventListener("click", e => {
         const btn = e.target.closest("[data-filter]");
         if (!btn) return;
         gameFilter = btn.dataset.filter;
+        gameDateFilter = "all";
+        const dateSel = document.getElementById("gamesDateFilter");
+        if (dateSel) {
+          dateSel.value = "all";
+          dateSel.classList.remove("is-filtered");
+        }
         document.querySelectorAll("#gameFilterPills .pill-btn").forEach(b => b.classList.toggle("active", b === btn));
+        renderGames();
+      });
+      document.getElementById("gamesDateFilter").addEventListener("change", e => {
+        gameDateFilter = e.target.value || "all";
+        e.target.classList.toggle("is-filtered", gameDateFilter !== "all");
+        // When selecting a specific date, reset conflicting status filters so that day's games always show cleanly
+        if (gameDateFilter !== "all" && (gameFilter === "live" || gameFilter === "final" || gameFilter === "upcoming")) {
+          gameFilter = "all";
+          document.querySelectorAll("#gameFilterPills .pill-btn").forEach(b => b.classList.toggle("active", b.dataset.filter === "all"));
+        }
         renderGames();
       });
       document.getElementById("gameSearchInput").addEventListener("input", e => {
@@ -5000,7 +5043,7 @@
       // Print / Export 1-Page PDF Modal & Quick Buttons
       document.getElementById("openPdfModalBtn").addEventListener("click", () => openPdfModal());
       document.getElementById("lbGamesPdfBtn").addEventListener("click", () => openPdfModal("games"));
-      document.getElementById("gamesDayPdfBtn").addEventListener("click", () => openPdfModal("games"));
+      document.getElementById("gamesDayPdfBtn").addEventListener("click", () => openPdfModal("games", resolveSelectedGameDateIso()));
       document.getElementById("closePdfModalBtn").addEventListener("click", closePdfModal);
       document.getElementById("pdfModal").addEventListener("click", e => {
         if (e.target.id === "pdfModal") closePdfModal();
@@ -6308,10 +6351,48 @@
       }
     }
 
-    function openPdfModal(focusKind) {
+    function resolveSelectedGameDateIso() {
+      if (!gameDateFilter || gameDateFilter === "all") return null;
+      if (gameDateFilter === "__next__") return getDefaultScheduleDate();
+      return gameDateFilter;
+    }
+
+    function populateGamesDateFilter() {
+      const sel = document.getElementById("gamesDateFilter");
+      if (!sel) return;
+      const opts = getScheduleDateOptions();
+      const nextIso = getDefaultScheduleDate();
+      const nextOpt = opts.find(o => o.date === nextIso) || opts[0];
+      sel.innerHTML =
+        '<option value="all">&#128197; All Dates (48 games)</option>' +
+        (nextOpt ? ('<option value="__next__">&#9197;&#65039; Next Game Day (' + esc(nextOpt.label) + ')</option>') : '') +
+        opts.map(o => '<option value="' + esc(o.date) + '">' + esc(o.label) + '</option>').join("");
+      sel.value = gameDateFilter || "all";
+      sel.classList.toggle("is-filtered", gameDateFilter !== "all");
+      updateGamesDayPdfBtnLabel();
+    }
+
+    function updateGamesDayPdfBtnLabel() {
+      const btn = document.getElementById("gamesDayPdfBtn");
+      if (!btn) return;
+      const activeIso = resolveSelectedGameDateIso();
+      if (!activeIso) {
+        btn.innerHTML = "&#128196; Games of the Day (1-Page PDF)";
+        return;
+      }
+      const opt = getScheduleDateOptions().find(o => o.date === activeIso);
+      const compactDate = opt
+        ? opt.shortDate.replace(/^[A-Za-z]+,\s*/, "").replace(/,\s*\d{4}$/, "")
+        : activeIso;
+      btn.innerHTML = "&#128196; " + esc(compactDate) + " PDF (1-Page)";
+    }
+
+    function openPdfModal(focusKind, preselectDateIso) {
       const dateSel = document.getElementById("pdfDateSelect");
       const opts = getScheduleDateOptions();
-      const defDate = getDefaultScheduleDate();
+      const defDate = (preselectDateIso && opts.some(o => o.date === preselectDateIso))
+        ? preselectDateIso
+        : getDefaultScheduleDate();
       dateSel.innerHTML = opts.map(o => '<option value="' + esc(o.date) + '">' + esc(o.label) + '</option>').join("");
       dateSel.value = defDate;
 

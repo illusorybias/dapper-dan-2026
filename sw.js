@@ -1,4 +1,4 @@
-const CACHE_NAME = 'dapper-dan-2026-v6-6';
+const CACHE_NAME = 'dapper-dan-2026-v6-7';
 const APP_SHELL = [
   './',
   './index.html',
