@@ -935,6 +935,40 @@
       gap: 0.35rem;
       margin-top: 0.25rem;
     }
+    .share-mode-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.45rem;
+      padding: 0.3rem;
+      border-radius: 11px;
+      background: var(--surface-alt);
+      border: 1.5px solid var(--border);
+    }
+    .share-mode-tab {
+      min-height: 42px;
+      border: 1.5px solid transparent;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--navy);
+      font-weight: 800;
+      font-size: 0.88rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+    }
+    .share-mode-tab.active {
+      background: var(--navy);
+      color: var(--gold-bright);
+      border-color: var(--gold);
+      box-shadow: 0 2px 8px rgba(11, 31, 58, 0.2);
+    }
+    .email-pdf-checks {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
     .pdf-option-card {
       background: #fff;
       border: 1.5px solid var(--border);
@@ -1010,7 +1044,7 @@
         </div>
         <div class="masthead-actions">
           <button type="button" class="btn btn-gold btn-sm hidden" id="installPwaBtn">&#128242; Install App</button>
-          <button type="button" class="btn btn-gold btn-sm" id="openSmsModalBtn">&#128241; Text Link</button>
+          <button type="button" class="btn btn-gold btn-sm" id="openSmsModalBtn">&#128228; Text / Email</button>
           <button type="button" class="btn btn-gold btn-sm" id="openPdfModalBtn">&#128196; Print / PDF</button>
           <button type="button" class="btn btn-ghost-light btn-sm" id="refreshBtn">&#128260; Refresh Live Scores</button>
         </div>
@@ -1090,7 +1124,7 @@
                 <th>Max Possible</th>
                 <th>Status</th>
                 <th>Champion Pick</th>
-                <th>Tiebreaker</th>
+                <th>Champ Score</th>
                 <th class="no-print" style="text-align:right;">Share / PDF</th>
               </tr>
             </thead>
@@ -1164,7 +1198,7 @@
             &#128241; Copy Family Share Link
           </button>
           <button type="button" class="btn btn-ghost-light" id="commTextLinkBtn" style="min-height:50px;padding:0.7rem 1.2rem;font-size:0.94rem;border-color:var(--gold);">
-            &#128172; Text Link / Bracket
+            &#128228; Text / Email Link
           </button>
         </div>
       </div>
@@ -1287,7 +1321,7 @@
             <span class="pdf-guarantee-pill">&#10003; STRICT 1-PAGE LANDSCAPE</span>
             <h3>&#127941; User Leaderboard</h3>
             <p>
-              Full family standings with Rank, Points, W&ndash;L, Win %, Max Possible, Champion Pick status, Tiebreaker, Games Behind, Champion Consensus &amp; Next Up!
+              Full family standings with Rank, Points, W&ndash;L, Win %, Max Possible, Champion Pick status, Champ Score Tiebreaker, Games Behind, Champion Consensus &amp; Next Up!
             </p>
             <div style="font-size:0.78rem;color:var(--navy);background:var(--surface-alt);border:1px solid var(--border);border-radius:8px;padding:0.55rem 0.7rem;" id="pdfLeaderboardMeta">
               Auto-scales cleanly for 1 to 30+ players on 1 page.
@@ -1322,54 +1356,136 @@
     </div>
   </div>
 
-  <!-- TEXT LINK / BRACKET PDF MODAL -->
+  <!-- UNIFIED TEXT (SMS) / EMAIL SHARE MODAL -->
   <div class="modal-backdrop hidden" id="smsModal" role="dialog" aria-modal="true" aria-labelledby="smsModalTitle">
-    <div class="modal-dialog" style="width:min(620px, 100%);">
+    <div class="modal-dialog" style="width:min(650px, 100%);">
       <div class="modal-header">
-        <h2 id="smsModalTitle">&#128241; Text Pool Link &amp; Bracket PDF</h2>
+        <h2 id="smsModalTitle">&#128228; Text / Email Pool Link &amp; 1-Page PDFs</h2>
         <button type="button" class="btn btn-ghost-light btn-sm" id="closeSmsModalBtn">&times; Close</button>
       </div>
       <div class="modal-body" style="display:flex;flex-direction:column;gap:0.85rem;">
-        <div class="field-group">
-          <label for="smsPhoneInput">Recipient Phone Number (Optional)</label>
-          <input type="tel" id="smsPhoneInput" class="field-input" placeholder="(555) 123-4567" autocomplete="off" inputmode="tel" maxlength="20" />
-          <div class="sms-privacy-note">&#128274; Phone numbers are never stored or shared in links.</div>
-        </div>
-
-        <div class="field-group">
-          <label for="smsPlayerSelect">What Are You Sending?</label>
-          <select id="smsPlayerSelect" class="field-input"></select>
-        </div>
-
-        <label class="sms-toggle-card" id="smsIncludePdfCard">
-          <input type="checkbox" id="smsIncludePdfCheck" style="width:20px;height:20px;margin-top:2px;accent-color:#0B1F3A;flex-shrink:0;" />
-          <div>
-            <strong style="display:block;font-size:0.9rem;color:var(--navy);">&#128206; Include Player's 1-Page Bracket PDF</strong>
-            <span id="smsIncludePdfHelp" style="font-size:0.78rem;color:var(--muted);">
-              Attaches the player's strict 1-page vector Bracket PDF via native phone Share Sheet (or downloads it + opens SMS on desktop).
-            </span>
-          </div>
-        </label>
-
-        <div class="field-group">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;">
-            <label for="smsMessagePreview">Message Preview (Editable)</label>
-            <button type="button" class="btn btn-outline btn-sm" id="smsResetMsgBtn" style="min-height:28px;padding:0.15rem 0.5rem;font-size:0.74rem;">Reset Text</button>
-          </div>
-          <textarea id="smsMessagePreview" class="sms-textarea" spellcheck="true"></textarea>
-        </div>
-
-        <div style="display:flex;flex-direction:column;gap:0.55rem;" id="smsActionButtons">
-          <button type="button" class="btn btn-gold" id="smsPrimarySendBtn" style="min-height:48px;font-size:0.95rem;">
-            &#128241; Open Text Message (SMS)
+        <div class="share-mode-tabs" role="tablist" aria-label="Share method">
+          <button type="button" class="share-mode-tab active" role="tab" id="shareTabSms" data-share-mode="sms" aria-selected="true">
+            &#128241; Text (SMS)
           </button>
-          <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
-            <button type="button" class="btn btn-navy hidden" id="smsLinkOnlyBtn" style="flex:1;">
-              &#128172; Send SMS Link Only (With 1-Tap PDF Button)
+          <button type="button" class="share-mode-tab" role="tab" id="shareTabEmail" data-share-mode="email" aria-selected="false">
+            &#9993;&#65039; Email
+          </button>
+        </div>
+
+        <!-- PANEL A: TEXT (SMS) -->
+        <div id="sharePanelSms" style="display:flex;flex-direction:column;gap:0.8rem;">
+          <div class="field-group">
+            <label for="smsPhoneInput">Recipient Phone Number (Optional)</label>
+            <input type="tel" id="smsPhoneInput" class="field-input" placeholder="(555) 123-4567" autocomplete="off" inputmode="tel" maxlength="20" />
+            <div class="sms-privacy-note">&#128274; Phone numbers are strictly private &mdash; never stored or embedded in links.</div>
+          </div>
+
+          <div class="field-group">
+            <label for="smsPlayerSelect">What Are You Sending?</label>
+            <select id="smsPlayerSelect" class="field-input"></select>
+          </div>
+
+          <label class="sms-toggle-card" id="smsIncludePdfCard">
+            <input type="checkbox" id="smsIncludePdfCheck" style="width:20px;height:20px;margin-top:2px;accent-color:#0B1F3A;flex-shrink:0;" />
+            <div>
+              <strong style="display:block;font-size:0.9rem;color:var(--navy);">&#128206; Include Player's 1-Page Bracket PDF</strong>
+              <span id="smsIncludePdfHelp" style="font-size:0.78rem;color:var(--muted);">
+                Attaches the player's strict 1-page vector Bracket PDF via native phone Share Sheet (or downloads it + opens SMS on desktop).
+              </span>
+            </div>
+          </label>
+
+          <div class="field-group">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;">
+              <label for="smsMessagePreview">Message Preview (Editable)</label>
+              <button type="button" class="btn btn-outline btn-sm" id="smsResetMsgBtn" style="min-height:28px;padding:0.15rem 0.5rem;font-size:0.74rem;">Reset Text</button>
+            </div>
+            <textarea id="smsMessagePreview" class="sms-textarea" spellcheck="true"></textarea>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:0.55rem;">
+            <button type="button" class="btn btn-gold" id="smsPrimarySendBtn" style="min-height:48px;font-size:0.95rem;">
+              &#128241; Open Text Message (SMS)
             </button>
-            <button type="button" class="btn btn-outline" id="smsCopyMsgBtn" style="flex:1;">
-              &#128203; Copy Message
+            <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+              <button type="button" class="btn btn-navy hidden" id="smsLinkOnlyBtn" style="flex:1;">
+                &#128172; Send SMS Link Only (With 1-Tap PDF Button)
+              </button>
+              <button type="button" class="btn btn-outline" id="smsCopyMsgBtn" style="flex:1;">
+                &#128203; Copy Message
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- PANEL B: EMAIL -->
+        <div id="sharePanelEmail" class="hidden" style="display:flex;flex-direction:column;gap:0.8rem;">
+          <div class="field-group">
+            <label for="emailToInput">Recipient Email Address (Optional)</label>
+            <input type="email" id="emailToInput" class="field-input" placeholder="family@example.com" autocomplete="off" inputmode="email" maxlength="100" />
+            <div class="sms-privacy-note">&#128274; Email addresses are strictly private &mdash; never stored or embedded in links.</div>
+          </div>
+
+          <div class="field-group">
+            <label for="emailTargetSelect">What Are You Sending?</label>
+            <select id="emailTargetSelect" class="field-input"></select>
+          </div>
+
+          <div class="field-group hidden" id="emailDateGroup">
+            <label for="emailDateSelect">Select Games of the Day Date</label>
+            <select id="emailDateSelect" class="field-input"></select>
+          </div>
+
+          <div class="email-pdf-checks">
+            <label class="sms-toggle-card" id="emailIncBracketCard">
+              <input type="checkbox" id="emailIncBracketCheck" style="width:20px;height:20px;margin-top:2px;accent-color:#0B1F3A;flex-shrink:0;" />
+              <div>
+                <strong style="display:block;font-size:0.88rem;color:var(--navy);">&#128206; Include Player's 1-Page Bracket PDF</strong>
+                <span id="emailIncBracketHelp" style="font-size:0.76rem;color:var(--muted);">Select a player above to attach their 37-bowl + CFP Bracket PDF.</span>
+              </div>
+            </label>
+            <label class="sms-toggle-card" id="emailIncLbCard">
+              <input type="checkbox" id="emailIncLbCheck" style="width:20px;height:20px;margin-top:2px;accent-color:#0B1F3A;flex-shrink:0;" />
+              <div>
+                <strong style="display:block;font-size:0.88rem;color:var(--navy);">&#128206; Include 1-Page User Leaderboard PDF</strong>
+                <span style="font-size:0.76rem;color:var(--muted);">Attaches the full family standings sheet (`Dapper_Dan_2026_Leaderboard.pdf`).</span>
+              </div>
+            </label>
+            <label class="sms-toggle-card" id="emailIncDayCard">
+              <input type="checkbox" id="emailIncDayCheck" style="width:20px;height:20px;margin-top:2px;accent-color:#0B1F3A;flex-shrink:0;" />
+              <div>
+                <strong style="display:block;font-size:0.88rem;color:var(--navy);">&#128206; Include 1-Page Games of the Day PDF</strong>
+                <span style="font-size:0.76rem;color:var(--muted);">Attaches the Who-Picked-Who sheet for the chosen game date.</span>
+              </div>
+            </label>
+          </div>
+
+          <div class="field-group">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;">
+              <label for="emailSubjectInput">Email Subject (Editable)</label>
+              <button type="button" class="btn btn-outline btn-sm" id="emailResetBtn" style="min-height:28px;padding:0.15rem 0.5rem;font-size:0.74rem;">Reset Email</button>
+            </div>
+            <input type="text" id="emailSubjectInput" class="field-input" maxlength="160" />
+          </div>
+
+          <div class="field-group">
+            <label for="emailBodyPreview">Email Body Preview (Editable)</label>
+            <textarea id="emailBodyPreview" class="sms-textarea" style="min-height:112px;" spellcheck="true"></textarea>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:0.55rem;">
+            <button type="button" class="btn btn-gold" id="emailPrimarySendBtn" style="min-height:48px;font-size:0.95rem;">
+              &#9993;&#65039; Open Email App
             </button>
+            <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+              <button type="button" class="btn btn-navy hidden" id="emailLinkOnlyBtn" style="flex:1;">
+                &#9993;&#65039; Send Email Link Only
+              </button>
+              <button type="button" class="btn btn-outline" id="emailCopyBtn" style="flex:1;">
+                &#128203; Copy Subject &amp; Body
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -1384,14 +1500,19 @@
         <button type="button" class="btn btn-ghost-light btn-sm" id="closeModalBtn">&times; Close</button>
       </div>
       <div class="modal-body">
-        <div style="display:grid;grid-template-columns:2fr 1fr;gap:0.75rem;margin-bottom:0.5rem;">
+        <div style="display:grid;grid-template-columns:1.25fr 1.75fr;gap:0.75rem;margin-bottom:0.5rem;">
           <div class="field-group">
             <label for="editPlayerName">Player Name</label>
             <input type="text" id="editPlayerName" class="field-input" placeholder="e.g., Alan" maxlength="40" />
           </div>
           <div class="field-group">
-            <label for="editPlayerTb">Tiebreaker (Total Champ Pts)</label>
-            <input type="number" id="editPlayerTb" class="field-input" placeholder="e.g., 48" min="0" max="200" />
+            <label id="editPlayerTbLabel">Championship Final Score Tiebreaker (Winner &ndash; Loser)</label>
+            <div style="display:flex;align-items:center;gap:0.45rem;">
+              <input type="number" id="editPlayerTbW" class="field-input" placeholder="27" min="0" max="150" aria-label="Championship winner score" style="width:92px;text-align:center;" />
+              <span style="font-weight:900;font-size:1.1rem;color:var(--navy);">&ndash;</span>
+              <input type="number" id="editPlayerTbL" class="field-input" placeholder="21" min="0" max="150" aria-label="Championship loser score" style="width:92px;text-align:center;" />
+              <span id="editPlayerTbTeams" style="font-size:0.78rem;font-weight:700;color:var(--muted);">Winner &ndash; Loser</span>
+            </div>
           </div>
         </div>
 
@@ -1509,7 +1630,7 @@
         {
           id: "p_jeremy",
           name: "Jeremy",
-          tiebreaker: "48",
+          tiebreaker: "27-21",
           bowls: {
             b1: 1, b2: 2, b3: 1, b4: 2, b5: 2, b6: 2, b7: 1, b8: 2, b9: 1, b10: 2,
             b11: 2, b12: 1, b13: 2, b14: 2, b15: 1, b16: 2, b17: 2, b18: 2, b19: 1, b20: 2,
@@ -2173,9 +2294,16 @@
         };
       });
 
-      // Actual Championship combined total points (for tiebreaker sorting once Final)
+      // Actual Championship Final Score (Winner - Loser) & combined total for tiebreaker sorting once Final
       const ch = cfpMatchups.champion;
-      const actualChampTotal = (ch && ch.state === "post" && ch.s1 != null && ch.s2 != null) ? (ch.s1 + ch.s2) : null;
+      let actualChampWin = null;
+      let actualChampLose = null;
+      let actualChampTotal = null;
+      if (ch && ch.state === "post" && ch.s1 != null && ch.s2 != null) {
+        actualChampWin = Math.max(ch.s1, ch.s2);
+        actualChampLose = Math.min(ch.s1, ch.s2);
+        actualChampTotal = ch.s1 + ch.s2;
+      }
 
       let decidedCount = 0;
       let liveCount = 0;
@@ -2188,7 +2316,23 @@
         else if (cfpMatchups[g.id].state === "in") liveCount++;
       });
 
-      return { bowlWinners, cfpMatchups, eliminatedCfp, decidedCount, liveCount, actualChampTotal };
+      return { bowlWinners, cfpMatchups, eliminatedCfp, decidedCount, liveCount, actualChampWin, actualChampLose, actualChampTotal };
+    }
+
+    function parseTiebreakerScore(raw) {
+      const s = String(raw == null ? "" : raw).trim();
+      if (!s) return { w: null, l: null, total: null, display: "" };
+      const m = s.match(/^(\d{1,3})\s*[-–—:]\s*(\d{1,3})$/);
+      if (m) {
+        const a = Number(m[1]), b = Number(m[2]);
+        const w = Math.max(a, b), l = Math.min(a, b);
+        return { w, l, total: w + l, display: a + "-" + b };
+      }
+      if (/^\d{1,3}$/.test(s)) {
+        const tot = Number(s);
+        return { w: null, l: null, total: tot, display: s };
+      }
+      return { w: null, l: null, total: null, display: s };
     }
 
     function computeStandings() {
@@ -2242,8 +2386,13 @@
           champState = "lost";
         }
 
-        const tbNum = player.tiebreaker !== "" && !isNaN(Number(player.tiebreaker)) ? Number(player.tiebreaker) : null;
-        const tbDiff = (official.actualChampTotal != null && tbNum != null) ? Math.abs(tbNum - official.actualChampTotal) : 9999;
+        const tb = parseTiebreakerScore(player.tiebreaker);
+        const tbScoreDiff = (official.actualChampWin != null && tb.w != null && tb.l != null)
+          ? (Math.abs(tb.w - official.actualChampWin) + Math.abs(tb.l - official.actualChampLose))
+          : 9999;
+        const tbTotalDiff = (official.actualChampTotal != null && tb.total != null)
+          ? Math.abs(tb.total - official.actualChampTotal)
+          : 9999;
 
         return {
           player,
@@ -2253,15 +2402,17 @@
           wrong,
           champPick,
           champState,
-          tbNum,
-          tbDiff
+          tbDisplay: tb.display,
+          tbScoreDiff,
+          tbTotalDiff
         };
       });
 
       rows.sort((a, b) => {
         if (b.points !== a.points) return b.points - a.points;
         if (b.correct !== a.correct) return b.correct - a.correct;
-        if (official.actualChampTotal != null && a.tbDiff !== b.tbDiff) return a.tbDiff - b.tbDiff;
+        if (official.actualChampWin != null && a.tbScoreDiff !== b.tbScoreDiff) return a.tbScoreDiff - b.tbScoreDiff;
+        if (official.actualChampTotal != null && a.tbTotalDiff !== b.tbTotalDiff) return a.tbTotalDiff - b.tbTotalDiff;
         if (b.maxPossible !== a.maxPossible) return b.maxPossible - a.maxPossible;
         return a.player.name.localeCompare(b.player.name);
       });
@@ -2362,9 +2513,10 @@
             '<td>' + r.maxPossible + ' pts</td>' +
             '<td><span class="status-pill ' + r.statusClass + '">' + r.status + '</span></td>' +
             '<td><span class="champ-chip ' + champCls + '">' + champIcon + esc(champTxt) + '</span></td>' +
-            '<td>' + (r.player.tiebreaker ? esc(r.player.tiebreaker) : "—") + '</td>' +
+            '<td><strong>' + (r.tbDisplay ? esc(r.tbDisplay) : "—") + '</strong></td>' +
             '<td class="no-print" style="text-align:right;white-space:nowrap;">' +
               '<button type="button" class="btn btn-outline btn-sm" data-sms-player="' + esc(r.player.id) + '" title="Text Link or Bracket PDF">&#128241; Text</button> ' +
+              '<button type="button" class="btn btn-outline btn-sm" data-email-player="' + esc(r.player.id) + '" title="Email Link or 1-Page PDF">&#9993;&#65039; Email</button> ' +
               '<button type="button" class="btn btn-outline btn-sm" data-dl-player-pdf="' + esc(r.player.id) + '" title="Download 1-Page Bracket PDF">&#128196; PDF</button>' +
             '</td>' +
           '</tr>';
@@ -2616,8 +2768,8 @@
       const champOff = official.cfpMatchups.champion;
       const champTeam = selectedPlayer ? (selectedPlayer.cfp && selectedPlayer.cfp.champion) : champOff.winner;
       const tbText = selectedPlayer
-        ? ("Tiebreaker Prediction: " + (selectedPlayer.tiebreaker || "—") + " pts")
-        : (official.actualChampTotal != null ? ("Final Combined Score: " + official.actualChampTotal + " pts") : "Jan. 25, 2027 · 7:30 PM ET");
+        ? ("Tiebreaker Score: " + (parseTiebreakerScore(selectedPlayer.tiebreaker).display || "—"))
+        : (official.actualChampWin != null ? ("Final Score: " + official.actualChampWin + "-" + official.actualChampLose) : "Jan. 25, 2027 · 7:30 PM ET");
 
       document.getElementById("bracketBoard").innerHTML =
         '<div class="bracket-col"><div class="bracket-col-hdr"><strong>FIRST ROUND</strong><span>Dec. 18–19 · Campus Sites</span></div><div class="bracket-slots">' + r1Cards + '</div></div>' +
@@ -2699,7 +2851,9 @@
       };
       document.getElementById("modalTitle").textContent = existing ? ("Edit Player: " + existing.name) : "Add New Player";
       document.getElementById("editPlayerName").value = draftPlayer.name;
-      document.getElementById("editPlayerTb").value = draftPlayer.tiebreaker;
+      const tbParsed = parseTiebreakerScore(draftPlayer.tiebreaker);
+      document.getElementById("editPlayerTbW").value = tbParsed.w != null ? String(tbParsed.w) : "";
+      document.getElementById("editPlayerTbL").value = tbParsed.l != null ? String(tbParsed.l) : "";
       renderPlayerEditorBody();
       document.getElementById("playerModal").classList.remove("hidden");
       document.body.style.overflow = "hidden";
@@ -2793,6 +2947,14 @@
       cBadge.classList.toggle("done", cPicked === 11);
 
       document.getElementById("editFooterSummary").textContent = (bPicked + cPicked) + " / 48 total picks selected";
+
+      // Update dynamic Champion vs Runner-Up label beside score tiebreaker inputs
+      const tbTeamsEl = document.getElementById("editPlayerTbTeams");
+      if (tbTeamsEl) {
+        const ch = c.champion || "";
+        const ru = ch ? (c.sf_1 === ch ? c.sf_2 : c.sf_2 === ch ? c.sf_1 : "") : "";
+        tbTeamsEl.textContent = ch && ru ? (ch + " over " + ru) : ch ? (ch + " (Winner – Loser)") : "Winner – Loser";
+      }
     }
 
     // =========================================================================
@@ -2867,11 +3029,16 @@
       document.getElementById("printStandingsBtn").addEventListener("click", () => triggerLeaderboardPdf(true));
       document.getElementById("lbDownloadPdfBtn").addEventListener("click", () => triggerLeaderboardPdf(false));
 
-      // Leaderboard jump to bracket OR 1-click Text / 1-Page Player PDF
+      // Leaderboard jump to bracket OR 1-click Text / Email / 1-Page Player PDF
       document.getElementById("leaderboardBody").addEventListener("click", e => {
         const smsBtn = e.target.closest("[data-sms-player]");
         if (smsBtn) {
-          openSmsModal(smsBtn.dataset.smsPlayer);
+          openSmsModal(smsBtn.dataset.smsPlayer, "sms");
+          return;
+        }
+        const emailBtn = e.target.closest("[data-email-player]");
+        if (emailBtn) {
+          openSmsModal(emailBtn.dataset.emailPlayer, "email");
           return;
         }
         const pdfBtn = e.target.closest("[data-dl-player-pdf]");
@@ -2990,7 +3157,11 @@
           return;
         }
         draftPlayer.name = name;
-        draftPlayer.tiebreaker = document.getElementById("editPlayerTb").value.trim();
+        const tbW = document.getElementById("editPlayerTbW").value.trim();
+        const tbL = document.getElementById("editPlayerTbL").value.trim();
+        if (tbW !== "" && tbL !== "") draftPlayer.tiebreaker = tbW + "-" + tbL;
+        else if (tbW !== "") draftPlayer.tiebreaker = tbW + "-0";
+        else draftPlayer.tiebreaker = "";
         const idx = localPool.players.findIndex(p => p.id === draftPlayer.id);
         if (idx >= 0) localPool.players[idx] = draftPlayer;
         else localPool.players.push(draftPlayer);
@@ -3128,12 +3299,15 @@
         triggerPlayerPdf(pid, true);
       });
 
-      // Text Link / Bracket PDF Modal Controls
-      document.getElementById("openSmsModalBtn").addEventListener("click", () => openSmsModal("general"));
-      document.getElementById("commTextLinkBtn").addEventListener("click", () => openSmsModal("general"));
+      // Unified Text (SMS) / Email Share Modal Controls
+      document.getElementById("openSmsModalBtn").addEventListener("click", () => openSmsModal("general", "sms"));
+      document.getElementById("commTextLinkBtn").addEventListener("click", () => openSmsModal("general", "sms"));
       document.getElementById("closeSmsModalBtn").addEventListener("click", closeSmsModal);
       document.getElementById("smsModal").addEventListener("click", e => {
         if (e.target.id === "smsModal") closeSmsModal();
+      });
+      document.querySelectorAll("[data-share-mode]").forEach(btn => {
+        btn.addEventListener("click", () => switchShareModalMode(btn.dataset.shareMode));
       });
       document.getElementById("smsPhoneInput").addEventListener("input", e => {
         e.target.value = formatUsPhoneInput(e.target.value);
@@ -3158,6 +3332,37 @@
         const txt = document.getElementById("smsMessagePreview").value;
         await copyTextReliable(txt);
         showToast("Copied text message to clipboard!");
+      });
+
+      // Email Tab Controls
+      document.getElementById("emailTargetSelect").addEventListener("change", () => {
+        const val = document.getElementById("emailTargetSelect").value;
+        document.getElementById("emailIncBracketCheck").checked = val.startsWith("player:");
+        document.getElementById("emailIncDayCheck").checked = (val === "day");
+        document.getElementById("emailIncLbCheck").checked = (val === "general");
+        emailDraftDirty = false;
+        refreshEmailModalUi();
+      });
+      document.getElementById("emailDateSelect").addEventListener("change", () => {
+        emailDraftDirty = false;
+        refreshEmailModalUi();
+      });
+      ["emailIncBracketCheck", "emailIncLbCheck", "emailIncDayCheck"].forEach(id => {
+        document.getElementById(id).addEventListener("change", () => refreshEmailModalUi());
+      });
+      document.getElementById("emailSubjectInput").addEventListener("input", () => { emailDraftDirty = true; });
+      document.getElementById("emailBodyPreview").addEventListener("input", () => { emailDraftDirty = true; });
+      document.getElementById("emailResetBtn").addEventListener("click", () => {
+        emailDraftDirty = false;
+        refreshEmailModalUi();
+      });
+      document.getElementById("emailPrimarySendBtn").addEventListener("click", () => handleEmailPrimarySend());
+      document.getElementById("emailLinkOnlyBtn").addEventListener("click", () => launchEmailComposer());
+      document.getElementById("emailCopyBtn").addEventListener("click", async () => {
+        const subj = document.getElementById("emailSubjectInput").value.trim();
+        const body = document.getElementById("emailBodyPreview").value.trim();
+        await copyTextReliable("Subject: " + subj + "\n\n" + body);
+        showToast("Copied email subject & body to clipboard!");
       });
 
       // Welcome Personalized Deep-Link Banner Controls
@@ -3719,7 +3924,7 @@
         { lbl: "POINTS", val: String(row.points), w: 50, gold: false },
         { lbl: "RECORD", val: row.correct + "-" + row.wrong, w: 54, gold: false },
         { lbl: "MAX PTS", val: String(row.maxPossible), w: 52, gold: false },
-        { lbl: "TIEBREAK", val: player.tiebreaker || "-", w: 54, gold: false },
+        { lbl: "TB SCORE", val: parseTiebreakerScore(player.tiebreaker).display || "-", w: 54, gold: false },
         { lbl: "CHAMPION PICK", val: pcfp.champion ? formatCfpTeam(pcfp.champion) : "TBD", w: 102, gold: true }
       ];
       let kx = 396;
@@ -3816,7 +4021,7 @@
           pdf.fillRect(cx, ry, colW, rowH, "#0B1F3A");
           const msg = cIdx === 1
             ? ("Status: " + row.status.toUpperCase() + "  |  Points: " + row.points + " (Max " + row.maxPossible + ")")
-            : ("Bowls Decided: " + BOWL_GAMES.filter(g => official.bowlWinners[g.id]).length + "/37  |  Tiebreaker: " + (player.tiebreaker || "-"));
+            : ("Bowls Decided: " + BOWL_GAMES.filter(g => official.bowlWinners[g.id]).length + "/37  |  Champ Score TB: " + (parseTiebreakerScore(player.tiebreaker).display || "-"));
           pdf.fitText(msg, cx + 6, ry + (rowH - 6.4) / 2, colW - 12, "B", 6.6, 5.5, "#F2C94C", "center");
         }
 
@@ -3989,11 +4194,15 @@
       pdf.fitText(champLabel, cardX + 14, cardBot + 13, bColW - 28, "B", 10.0, 7.2, chFg, "center");
 
       // Tiebreaker Card cleanly below Champion Card (y = 36..82)
+      const tbDisp = parseTiebreakerScore(player.tiebreaker).display || "-";
+      const runnerUp = pcfp.champion ? (pcfp.sf_1 === pcfp.champion ? pcfp.sf_2 : pcfp.sf_2 === pcfp.champion ? pcfp.sf_1 : "") : "";
       pdf.roundRect(cardX, 36, bColW, 46, 4, "#F6F9FC", "#143056", 0.9);
       pdf.fillRect(cardX + 0.5, 68, bColW - 1, 13.5, "#143056");
-      pdf.fitText("TIEBREAKER (TOTAL PTS)", cardX + 4, 72, bColW - 8, "B", 6.6, 5.5, "#F2C94C", "center");
-      pdf.roundRect(midX - 36, 42, 72, 19, 3, "#FDF6DC", "#C59B27", 0.8);
-      pdf.fitText(player.tiebreaker ? String(player.tiebreaker) : "-", midX - 34, 48, 68, "B", 10.5, 7.5, "#08172C", "center");
+      pdf.fitText("TIEBREAKER (CHAMP SCORE)", cardX + 4, 72, bColW - 8, "B", 6.5, 5.4, "#F2C94C", "center");
+      pdf.roundRect(midX - 42, 47, 84, 17, 3, "#FDF6DC", "#C59B27", 0.8);
+      pdf.fitText(tbDisp.replace("-", " - "), midX - 40, 52, 80, "B", 10.0, 7.2, "#08172C", "center");
+      const tbSub = (pcfp.champion && runnerUp) ? (pcfp.champion + " over " + runnerUp) : "Predicted Championship Final";
+      pdf.fitText(tbSub, cardX + 6, 39, bColW - 12, "R", 6.0, 5.2, "#56687E", "center");
 
       // Footer (y = 8..20)
       pdf.line(marginX, 20, W - marginX, 20, "#D4AF37", 0.8);
@@ -4075,7 +4284,7 @@
         { lbl: "WIN %",             w: 58,  align: "center" },
         { lbl: "MAX PTS",           w: 64,  align: "center" },
         { lbl: "CFP CHAMPION PICK", w: 146, align: "left" },
-        { lbl: "TIEBREAK",          w: 66,  align: "center" },
+        { lbl: "CHAMP SCORE",       w: 66,  align: "center" },
         { lbl: "BEHIND",            w: 98,  align: "center" }
       ];
 
@@ -4155,8 +4364,8 @@
           pdf.fitText(chDisplay, x + 8, ty, cols[6].w - 16, "B", baseFs * 0.88, 5.2, chFg, "left");
           x += cols[6].w;
 
-          // 8. TIEBREAKER
-          pdf.fitText(r.player.tiebreaker ? String(r.player.tiebreaker) : "-", x + 2, ty, cols[7].w - 4, "R", baseFs * 0.92, 5.4, "#0F1E33", "center");
+          // 8. CHAMP SCORE TIEBREAKER
+          pdf.fitText(r.tbDisplay || "-", x + 2, ty, cols[7].w - 4, "B", baseFs * 0.92, 5.4, "#0F1E33", "center");
           x += cols[7].w;
 
           // 9. BEHIND / STATUS
@@ -4324,11 +4533,24 @@
     }
 
     // =========================================================================
-    // 9C. TEXT LINK & 1-PAGE BRACKET PDF SHARE MODAL (EPHEMERAL PHONE — ZERO STORAGE)
+    // 9C. UNIFIED TEXT (SMS) & EMAIL SHARE MODAL (EPHEMERAL CONTACT — ZERO STORAGE)
     // =========================================================================
     let smsMessageDirty = false;
+    let emailDraftDirty = false;
     let smsCurrentUrl = "";
+    let emailCurrentUrl = "";
+    let shareModalMode = "sms";
     let welcomePlayerId = null;
+
+    function switchShareModalMode(mode) {
+      shareModalMode = mode === "email" ? "email" : "sms";
+      document.getElementById("shareTabSms").classList.toggle("active", shareModalMode === "sms");
+      document.getElementById("shareTabEmail").classList.toggle("active", shareModalMode === "email");
+      document.getElementById("shareTabSms").setAttribute("aria-selected", shareModalMode === "sms" ? "true" : "false");
+      document.getElementById("shareTabEmail").setAttribute("aria-selected", shareModalMode === "email" ? "true" : "false");
+      document.getElementById("sharePanelSms").classList.toggle("hidden", shareModalMode !== "sms");
+      document.getElementById("sharePanelEmail").classList.toggle("hidden", shareModalMode !== "email");
+    }
 
     function formatUsPhoneInput(raw) {
       const digits = String(raw || "").replace(/\D/g, "");
@@ -4425,24 +4647,104 @@
       }
     }
 
-    function openSmsModal(preselectPlayerId) {
-      const pSel = document.getElementById("smsPlayerSelect");
+    async function refreshEmailModalUi() {
+      const targetVal = document.getElementById("emailTargetSelect").value;
+      const isPlayer = targetVal.startsWith("player:");
+      const playerId = isPlayer ? targetVal.slice(7) : null;
+      const isDay = targetVal === "day";
+      const pool = activePool();
+      const p = playerId ? (pool.players || []).find(x => x.id === playerId) : null;
+
+      const incBr = document.getElementById("emailIncBracketCheck");
+      const incLb = document.getElementById("emailIncLbCheck");
+      const incDay = document.getElementById("emailIncDayCheck");
+
+      incBr.disabled = !isPlayer;
+      if (!isPlayer) incBr.checked = false;
+      document.getElementById("emailIncBracketCard").classList.toggle("is-disabled", !isPlayer);
+      document.getElementById("emailIncBracketCard").classList.toggle("is-on", isPlayer && incBr.checked);
+      document.getElementById("emailIncLbCard").classList.toggle("is-on", incLb.checked);
+      document.getElementById("emailIncDayCard").classList.toggle("is-on", incDay.checked);
+      document.getElementById("emailDateGroup").classList.toggle("hidden", !(isDay || incDay.checked));
+
+      document.getElementById("emailIncBracketHelp").textContent = isPlayer && p
+        ? ("Attaches " + p.name + "'s strict 1-page 37-Bowl + 12-Team CFP Bracket PDF.")
+        : "Select a specific player above to enable attaching their 1-Page Bracket PDF.";
+
+      emailCurrentUrl = await buildSmsTargetUrl(isPlayer ? playerId : "general");
+      const selDate = document.getElementById("emailDateSelect").value || getDefaultScheduleDate();
+      const dateOpt = getScheduleDateOptions().find(o => o.date === selDate) || { shortDate: selDate };
+
+      const checkedCount = (incBr.checked ? 1 : 0) + (incLb.checked ? 1 : 0) + (incDay.checked ? 1 : 0);
+      const primaryBtn = document.getElementById("emailPrimarySendBtn");
+      const linkOnlyBtn = document.getElementById("emailLinkOnlyBtn");
+
+      if (checkedCount > 0) {
+        primaryBtn.innerHTML = "&#9993;&#65039; Email + Attach " + checkedCount + " 1-Page PDF" + (checkedCount === 1 ? "" : "s");
+        linkOnlyBtn.classList.remove("hidden");
+      } else {
+        primaryBtn.innerHTML = "&#9993;&#65039; Open Email App";
+        linkOnlyBtn.classList.add("hidden");
+      }
+
+      if (!emailDraftDirty) {
+        let subj = "6th Annual Dapper Dan 2026-2027 Live Bowl Pick'em Leaderboard";
+        let body = "Hey everyone!\n\nHere is the live 6th Annual Dapper Dan 2026-2027 Bowl Pick'em & 12-Team CFP tracker (auto-updates live scores from ESPN):\n" + emailCurrentUrl + "\n\nEnjoy the bowls!";
+        if (isPlayer && p) {
+          subj = "6th Annual Dapper Dan 2026 - " + p.name + "'s Live Bracket & 1-Page PDF";
+          body = "Hey " + p.name + "!\n\nHere is your live 6th Annual Dapper Dan 2026-2027 Bowl Pick'em & 12-Team CFP Bracket link (tap the gold banner at the top anytime to download/print your 1-page PDF):\n" + emailCurrentUrl + "\n\nGood luck this bowl season!";
+        } else if (isDay) {
+          subj = "Dapper Dan 2026 - Games of the Day (" + dateOpt.shortDate + ")";
+          body = "Hey everyone!\n\nHere is the live Dapper Dan 2026 Bowl Pick'em link for " + dateOpt.shortDate + " (with live ESPN scores and who picked who):\n" + emailCurrentUrl + "\n\nEnjoy today's games!";
+        }
+        document.getElementById("emailSubjectInput").value = subj;
+        document.getElementById("emailBodyPreview").value = body;
+      }
+    }
+
+    function openSmsModal(preselectPlayerId, initialMode) {
       const players = activePool().players || [];
+
+      // Populate SMS selector
+      const pSel = document.getElementById("smsPlayerSelect");
       pSel.innerHTML = '<option value="general">&#127942; General Pool Link (Leaderboard)</option>' +
         players.map(p => '<option value="' + esc(p.id) + '">&#127919; ' + esc(p.name) + ' (Bracket + 1-Page PDF)</option>').join("");
 
+      // Populate Email selector & date dropdown
+      const eSel = document.getElementById("emailTargetSelect");
+      eSel.innerHTML =
+        '<option value="general">&#127942; General Pool Link (Live Leaderboard)</option>' +
+        '<option value="day">&#128197; Games of the Day (Selected Date)</option>' +
+        players.map(p => '<option value="player:' + esc(p.id) + '">&#127919; ' + esc(p.name) + ' (Bracket + 1-Page PDF)</option>').join("");
+
+      const eDateSel = document.getElementById("emailDateSelect");
+      const opts = getScheduleDateOptions();
+      eDateSel.innerHTML = opts.map(o => '<option value="' + esc(o.date) + '">' + esc(o.label) + '</option>').join("");
+      eDateSel.value = getDefaultScheduleDate();
+
       if (preselectPlayerId && preselectPlayerId !== "general" && players.some(p => p.id === preselectPlayerId)) {
         pSel.value = preselectPlayerId;
+        eSel.value = "player:" + preselectPlayerId;
+        document.getElementById("smsIncludePdfCheck").checked = true;
+        document.getElementById("emailIncBracketCheck").checked = true;
+        document.getElementById("emailIncLbCheck").checked = false;
+        document.getElementById("emailIncDayCheck").checked = false;
       } else {
         pSel.value = "general";
+        eSel.value = "general";
+        document.getElementById("smsIncludePdfCheck").checked = false;
+        document.getElementById("emailIncBracketCheck").checked = false;
+        document.getElementById("emailIncLbCheck").checked = false;
+        document.getElementById("emailIncDayCheck").checked = false;
       }
 
-      // Ephemeral phone field — intentionally cleared / never persisted
-      document.getElementById("smsIncludePdfCheck").checked = (pSel.value !== "general");
       smsMessageDirty = false;
+      emailDraftDirty = false;
+      switchShareModalMode(initialMode || "sms");
       document.getElementById("smsModal").classList.remove("hidden");
       document.body.style.overflow = "hidden";
       refreshSmsModalUi();
+      refreshEmailModalUi();
     }
 
     function closeSmsModal() {
@@ -4462,6 +4764,80 @@
       const uri = "sms:" + digits + (body ? (sep + encodeURIComponent(body)) : "");
       window.location.href = uri;
       showToast("Opening your text message app!");
+    }
+
+    function launchEmailComposer() {
+      const to = document.getElementById("emailToInput").value.trim();
+      const subj = document.getElementById("emailSubjectInput").value.trim();
+      const body = document.getElementById("emailBodyPreview").value.trim();
+      const uri = "mailto:" + encodeURIComponent(to) + "?subject=" + encodeURIComponent(subj) + "&body=" + encodeURIComponent(body);
+      window.location.href = uri;
+      showToast("Opening your email app!");
+    }
+
+    async function handleEmailPrimarySend() {
+      const targetVal = document.getElementById("emailTargetSelect").value;
+      const isPlayer = targetVal.startsWith("player:");
+      const playerId = isPlayer ? targetVal.slice(7) : null;
+      const pool = activePool();
+      const p = playerId ? (pool.players || []).find(x => x.id === playerId) : null;
+
+      const incBr = document.getElementById("emailIncBracketCheck").checked && isPlayer && p;
+      const incLb = document.getElementById("emailIncLbCheck").checked;
+      const incDay = document.getElementById("emailIncDayCheck").checked;
+
+      const attachments = [];
+      if (incBr) {
+        const safeName = sanitizePdfText(p.name).replace(/[^A-Za-z0-9]+/g, "_").replace(/^_|_$/g, "") || "Player";
+        attachments.push({ bytes: buildPlayerBracketPdf(p.id), name: "Dapper_Dan_2026_Bracket_" + safeName + ".pdf" });
+      }
+      if (incLb) {
+        attachments.push({ bytes: buildLeaderboardPdf(), name: "Dapper_Dan_2026_Leaderboard.pdf" });
+      }
+      if (incDay) {
+        const d = document.getElementById("emailDateSelect").value || getDefaultScheduleDate();
+        attachments.push({ bytes: buildGamesOfDayPdf(d), name: "Dapper_Dan_2026_Games_" + d + ".pdf" });
+      }
+
+      if (!attachments.length) {
+        launchEmailComposer();
+        return;
+      }
+
+      const toEmail = document.getElementById("emailToInput").value.trim();
+      const subj = document.getElementById("emailSubjectInput").value.trim();
+      const body = document.getElementById("emailBodyPreview").value.trim();
+
+      // 1. Mobile / Supported Native Share Sheet with real PDF File(s) attached!
+      let canNativeShare = false;
+      let files = [];
+      try {
+        if (typeof File === "function" && navigator.share && navigator.canShare) {
+          files = attachments.map(a => new File([a.bytes], a.name, { type: "application/pdf" }));
+          canNativeShare = Boolean(navigator.canShare({ files: files }));
+        }
+      } catch (_e) { canNativeShare = false; }
+
+      if (canNativeShare && files.length) {
+        if (toEmail) {
+          await copyTextReliable(toEmail);
+          showToast("Email copied — pick Mail/Gmail in Share Sheet & paste recipient!");
+        }
+        try {
+          await navigator.share({ files: files, title: subj, text: body });
+          return;
+        } catch (err) {
+          if (err && err.name === "AbortError") return;
+        }
+      }
+
+      // 2. Desktop / Universal fallback: download PDF(s), copy body, and open pre-addressed mailto!
+      attachments.forEach((a, idx) => {
+        setTimeout(() => downloadPdfBytes(a.bytes, a.name), idx * 250);
+      });
+      await copyTextReliable(body);
+      launchEmailComposer();
+      showToast("1-Page PDF downloaded — attach it to your open email draft and hit Send!");
     }
 
     async function handleSmsPrimarySend() {
