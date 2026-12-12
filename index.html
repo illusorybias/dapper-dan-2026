@@ -1,0 +1,2832 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0B1F3A" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Dapper Dan '26" />
+  <title>6th Annual Dapper Dan 2026–2027 Live Bowl &amp; CFP Tracker</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <style>
+    :root {
+      --navy-dark: #071426;
+      --navy: #0B1F3A;
+      --navy-mid: #143056;
+      --navy-soft: #1E4170;
+      --gold: #D4AF37;
+      --gold-bright: #F2C94C;
+      --gold-soft: #FDF6DC;
+      --gold-border: #C59B27;
+      --bg: #EEF3F9;
+      --surface: #FFFFFF;
+      --surface-alt: #F6F9FC;
+      --ink: #0F1E33;
+      --muted: #56687E;
+      --border: #D5E0EC;
+      --green: #15803D;
+      --green-bg: #DCFCE7;
+      --green-border: #86EFAC;
+      --red: #B91C1C;
+      --red-bg: #FEE2E2;
+      --red-border: #FCA5A5;
+      --live: #DC2626;
+      --radius: 14px;
+      --radius-sm: 10px;
+      --shadow: 0 6px 20px rgba(11, 31, 58, 0.08);
+      --shadow-lg: 0 14px 36px rgba(7, 20, 38, 0.22);
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0;
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.45;
+      min-height: 100vh;
+      padding-bottom: env(safe-area-inset-bottom, 16px);
+    }
+
+    button, input, select { font-family: inherit; }
+    .hidden { display: none !important; }
+    .container { width: min(1220px, 100% - 1.5rem); margin-inline: auto; }
+
+    /* ================= HERO MASTHEAD ================= */
+    .masthead {
+      background: linear-gradient(135deg, var(--navy-dark) 0%, var(--navy) 58%, var(--navy-mid) 100%);
+      color: #fff;
+      border-bottom: 3px solid var(--gold);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      box-shadow: 0 4px 18px rgba(7, 20, 38, 0.3);
+    }
+    .masthead-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.72rem 0;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      min-width: 0;
+    }
+    .brand-trophy {
+      width: 42px;
+      height: 42px;
+      border-radius: 11px;
+      background: linear-gradient(145deg, var(--gold-bright), var(--gold));
+      color: var(--navy-dark);
+      display: grid;
+      place-items: center;
+      font-size: 1.35rem;
+      flex-shrink: 0;
+      box-shadow: 0 3px 10px rgba(212, 175, 55, 0.35);
+    }
+    .brand-text h1 {
+      margin: 0;
+      font-size: clamp(1.02rem, 2.5vw, 1.35rem);
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      line-height: 1.15;
+    }
+    .brand-sub {
+      font-size: 0.76rem;
+      color: #C7D8EE;
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+      margin-top: 2px;
+    }
+    .sync-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.16rem 0.55rem;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--gold-bright);
+      border: 1px solid rgba(212, 175, 55, 0.35);
+    }
+    .sync-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #22C55E;
+      display: inline-block;
+    }
+    .sync-dot.live { background: #EF4444; animation: pulseDot 1.3s infinite; }
+    .sync-dot.err { background: #F59E0B; }
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.4); opacity: 0.55; }
+    }
+
+    .masthead-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    /* ================= BUTTONS ================= */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      min-height: 44px;
+      padding: 0.55rem 0.95rem;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid transparent;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.1s ease, background 0.15s ease, box-shadow 0.15s ease;
+      white-space: nowrap;
+      touch-action: manipulation;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-sm { min-height: 36px; padding: 0.35rem 0.72rem; font-size: 0.8rem; }
+    .btn-gold {
+      background: linear-gradient(180deg, var(--gold-bright) 0%, var(--gold) 100%);
+      color: var(--navy-dark);
+      border-color: var(--gold-border);
+      box-shadow: 0 3px 10px rgba(212, 175, 55, 0.28);
+    }
+    .btn-gold:hover { filter: brightness(1.04); }
+    .btn-navy {
+      background: var(--navy);
+      color: #fff;
+      border-color: var(--navy-soft);
+    }
+    .btn-navy:hover { background: var(--navy-mid); }
+    .btn-outline {
+      background: #fff;
+      color: var(--navy);
+      border-color: var(--border);
+    }
+    .btn-outline:hover { background: var(--surface-alt); border-color: var(--navy-soft); }
+    .btn-ghost-light {
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      border-color: rgba(255, 255, 255, 0.22);
+    }
+    .btn-ghost-light:hover { background: rgba(255, 255, 255, 0.2); }
+    .btn-danger {
+      background: var(--red-bg);
+      color: var(--red);
+      border-color: var(--red-border);
+    }
+    .btn-danger:hover { background: #FECACA; }
+
+    /* ================= NAV TABS ================= */
+    .tab-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.35rem;
+      padding: 0 0 0.65rem;
+    }
+    .tab-btn {
+      min-height: 44px;
+      padding: 0.48rem 0.4rem;
+      border: 1.5px solid rgba(255, 255, 255, 0.14);
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.06);
+      color: #D2E1F4;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      transition: all 0.15s ease;
+    }
+    .tab-btn:hover { background: rgba(255, 255, 255, 0.14); color: #fff; }
+    .tab-btn.active {
+      background: linear-gradient(180deg, var(--gold-bright), var(--gold));
+      color: var(--navy-dark);
+      border-color: var(--gold-bright);
+      box-shadow: 0 3px 12px rgba(212, 175, 55, 0.35);
+    }
+
+    /* ================= SHARED LINK BANNER ================= */
+    .shared-banner {
+      background: var(--gold-soft);
+      border-bottom: 2px solid var(--gold);
+      color: var(--navy-dark);
+      padding: 0.6rem 0;
+      font-size: 0.86rem;
+    }
+    .shared-banner-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.65rem;
+      flex-wrap: wrap;
+    }
+    .shared-banner-actions { display: flex; gap: 0.45rem; flex-wrap: wrap; }
+
+    /* ================= MAIN CONTENT & CARDS ================= */
+    main { padding: 1.15rem 0 2.5rem; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      margin-bottom: 1rem;
+    }
+    .card-header {
+      padding: 0.9rem 1.1rem;
+      background: linear-gradient(90deg, var(--navy) 0%, var(--navy-mid) 100%);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+      border-bottom: 2px solid var(--gold);
+    }
+    .card-header h2, .card-header h3 {
+      margin: 0;
+      font-size: 1.02rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+    .card-body { padding: 1rem 1.1rem; }
+
+    /* KPI Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.7rem;
+      margin-bottom: 1rem;
+    }
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--gold);
+      border-radius: var(--radius-sm);
+      padding: 0.75rem 0.9rem;
+      box-shadow: var(--shadow);
+    }
+    .kpi-label { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+    .kpi-val { font-size: 1.38rem; font-weight: 800; color: var(--navy); margin-top: 0.15rem; }
+    .kpi-sub { font-size: 0.74rem; color: var(--muted); margin-top: 0.1rem; }
+
+    /* ================= LEADERBOARD TABLE ================= */
+    .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    table.lb-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 680px;
+    }
+    .lb-table th {
+      text-align: left;
+      font-size: 0.73rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      background: var(--surface-alt);
+      padding: 0.72rem 0.85rem;
+      border-bottom: 1.5px solid var(--border);
+    }
+    .lb-table td {
+      padding: 0.82rem 0.85rem;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+      font-size: 0.92rem;
+    }
+    .lb-table tr:last-child td { border-bottom: none; }
+    .lb-table tbody tr:hover { background: #F8FBFF; }
+    .lb-row-leader { background: linear-gradient(90deg, #FFFDF4 0%, #FFFFFF 50%); }
+    .rank-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 34px;
+      height: 30px;
+      padding: 0 0.45rem;
+      border-radius: 8px;
+      font-weight: 800;
+      font-size: 0.92rem;
+      background: var(--surface-alt);
+      color: var(--navy);
+      border: 1px solid var(--border);
+    }
+    .rank-1 { background: var(--gold-soft); border-color: var(--gold); color: var(--navy-dark); }
+    .player-link {
+      font-weight: 800;
+      color: var(--navy);
+      background: none;
+      border: none;
+      padding: 0;
+      font-size: 0.96rem;
+      cursor: pointer;
+      text-align: left;
+    }
+    .player-link:hover { color: var(--navy-soft); text-decoration: underline; }
+    .pts-big { font-size: 1.15rem; font-weight: 900; color: var(--navy); }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      font-size: 0.74rem;
+      font-weight: 800;
+      padding: 0.24rem 0.62rem;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .st-leader { background: var(--gold-soft); color: #8A6500; border: 1px solid var(--gold); }
+    .st-alive { background: var(--green-bg); color: var(--green); border: 1px solid var(--green-border); }
+    .st-elim { background: var(--red-bg); color: var(--red); border: 1px solid var(--red-border); }
+    .champ-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-weight: 700;
+      font-size: 0.84rem;
+      padding: 0.22rem 0.58rem;
+      border-radius: 8px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+    }
+    .champ-chip.won { background: var(--green-bg); border-color: var(--green-border); color: var(--green); }
+    .champ-chip.lost { background: var(--red-bg); border-color: var(--red-border); color: var(--red); text-decoration: line-through; }
+
+    /* ================= FILTER BAR & ALL 48 GAMES ================= */
+    .filter-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.65rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.9rem;
+    }
+    .filter-pills { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+    .pill-btn {
+      min-height: 38px;
+      padding: 0.35rem 0.8rem;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      color: var(--navy);
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .pill-btn.active {
+      background: var(--navy);
+      color: var(--gold-bright);
+      border-color: var(--navy);
+    }
+    .search-input {
+      min-height: 40px;
+      padding: 0.45rem 0.8rem;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      font-size: 0.88rem;
+      min-width: 210px;
+      color: var(--ink);
+    }
+    .search-input:focus { outline: none; border-color: var(--navy-soft); }
+
+    .games-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 0.85rem;
+    }
+    .game-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .game-card.is-live { border-color: var(--live); box-shadow: 0 6px 22px rgba(220, 38, 38, 0.14); }
+    .game-card.is-cfp { border-top: 3px solid var(--gold); }
+    .game-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding: 0.58rem 0.85rem;
+      background: var(--surface-alt);
+      border-bottom: 1px solid var(--border);
+      font-size: 0.78rem;
+    }
+    .game-title { font-weight: 800; color: var(--navy); }
+    .game-num {
+      display: inline-block;
+      background: var(--navy);
+      color: var(--gold-bright);
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 0.1rem 0.4rem;
+      border-radius: 5px;
+      margin-right: 0.35rem;
+    }
+    .game-status {
+      font-weight: 800;
+      font-size: 0.72rem;
+      padding: 0.16rem 0.52rem;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .gs-live { background: #FEE2E2; color: #B91C1C; border: 1px solid #FCA5A5; }
+    .gs-final { background: var(--navy); color: var(--gold-bright); }
+    .gs-pre { background: #E9EFF7; color: var(--muted); }
+    .gs-override { background: var(--gold-soft); color: #8A6500; border: 1px solid var(--gold); }
+
+    .game-matchup { padding: 0.6rem 0.85rem; display: flex; flex-direction: column; gap: 0.38rem; }
+    .team-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding: 0.44rem 0.62rem;
+      border-radius: 9px;
+      background: var(--surface-alt);
+      border: 1.5px solid transparent;
+    }
+    .team-row.winner {
+      background: var(--gold-soft);
+      border-color: var(--gold);
+      font-weight: 800;
+    }
+    .team-row.loser { opacity: 0.62; }
+    .team-name { display: flex; align-items: center; gap: 0.4rem; font-weight: 700; font-size: 0.92rem; }
+    .seed-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 22px;
+      height: 20px;
+      padding: 0 4px;
+      border-radius: 5px;
+      background: var(--navy);
+      color: var(--gold-bright);
+      font-size: 0.7rem;
+      font-weight: 800;
+    }
+    .team-score { font-size: 1.04rem; font-weight: 900; color: var(--navy); min-width: 26px; text-align: right; }
+
+    .game-picks-strip {
+      padding: 0.55rem 0.85rem 0.7rem;
+      border-top: 1px dashed var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+      margin-top: auto;
+      background: #FCFDFE;
+    }
+    .pick-chip {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 0.2rem 0.52rem;
+      border-radius: 7px;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      border: 1px solid var(--border);
+      background: var(--gold-soft);
+      color: #6B4E00;
+      border-color: #E7CF7E;
+    }
+    .pick-chip.won { background: var(--green-bg); color: var(--green); border-color: var(--green-border); }
+    .pick-chip.lost { background: var(--red-bg); color: var(--red); border-color: var(--red-border); }
+    .pick-chip.none { background: #F1F5F9; color: var(--muted); border-color: var(--border); }
+
+    .override-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.35rem;
+      padding: 0.45rem 0.85rem;
+      background: #FFFBF0;
+      border-top: 1px solid #F1DFA1;
+      font-size: 0.74rem;
+      flex-wrap: wrap;
+    }
+
+    /* ================= CFP BRACKET TAB ================= */
+    .bracket-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      margin-bottom: 1rem;
+    }
+    .bracket-select {
+      min-height: 44px;
+      padding: 0.5rem 0.9rem;
+      border-radius: var(--radius-sm);
+      border: 2px solid var(--navy);
+      background: #fff;
+      color: var(--navy);
+      font-size: 0.92rem;
+      font-weight: 800;
+      min-width: 240px;
+    }
+    .bracket-scroll { overflow-x: auto; padding-bottom: 0.75rem; -webkit-overflow-scrolling: touch; }
+    .bracket-board {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(245px, 1fr));
+      gap: 1rem;
+      min-width: 1020px;
+      align-items: stretch;
+    }
+    .bracket-col { display: flex; flex-direction: column; gap: 0.85rem; }
+    .bracket-col-hdr {
+      background: var(--navy);
+      color: #fff;
+      border-bottom: 2.5px solid var(--gold);
+      border-radius: var(--radius-sm);
+      padding: 0.6rem 0.75rem;
+      text-align: center;
+    }
+    .bracket-col-hdr strong { display: block; font-size: 0.84rem; letter-spacing: 0.04em; color: var(--gold-bright); }
+    .bracket-col-hdr span { font-size: 0.72rem; color: #C7D8EE; }
+    .bracket-slots {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-around;
+      gap: 0.85rem;
+    }
+    .b-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+    .b-card.champ-card { border: 2px solid var(--gold); }
+    .b-card-hdr {
+      background: var(--surface-alt);
+      padding: 0.4rem 0.65rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: var(--navy);
+    }
+    .b-slot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.4rem;
+      padding: 0.52rem 0.65rem;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.86rem;
+      font-weight: 700;
+    }
+    .b-slot:last-child { border-bottom: none; }
+    .b-slot.picked { background: var(--gold-soft); }
+    .b-slot.correct { background: var(--green-bg); color: var(--green); }
+    .b-slot.wrong { background: var(--red-bg); color: var(--red); text-decoration: line-through; }
+    .b-slot.tbd { color: var(--muted); font-style: italic; font-weight: 500; }
+
+    .trophy-box {
+      background: linear-gradient(160deg, var(--navy-dark), var(--navy-mid));
+      border: 2.5px solid var(--gold);
+      border-radius: 14px;
+      padding: 1rem 0.9rem;
+      text-align: center;
+      color: #fff;
+      box-shadow: var(--shadow-lg);
+    }
+    .trophy-box .t-label {
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: var(--gold-bright);
+      text-transform: uppercase;
+    }
+    .trophy-box .t-icon { font-size: 2.1rem; margin: 0.25rem 0; }
+    .trophy-box .t-team {
+      font-size: 1.15rem;
+      font-weight: 900;
+      background: var(--gold-soft);
+      color: var(--navy-dark);
+      border-radius: 9px;
+      padding: 0.45rem 0.65rem;
+      margin-top: 0.35rem;
+    }
+    .trophy-box .t-tb { font-size: 0.78rem; color: #C7D8EE; margin-top: 0.5rem; }
+
+    /* ================= COMMISSIONER TAB ================= */
+    .share-hero {
+      background: linear-gradient(135deg, var(--navy-dark) 0%, var(--navy-mid) 100%);
+      color: #fff;
+      border: 2px solid var(--gold);
+      border-radius: var(--radius);
+      padding: 1.2rem;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .share-hero h2 { margin: 0 0 0.25rem; font-size: 1.15rem; color: var(--gold-bright); }
+    .share-hero p { margin: 0; font-size: 0.88rem; color: #D5E3F5; max-width: 640px; }
+
+    .comm-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 1rem;
+      align-items: start;
+    }
+    .player-manage-list { display: flex; flex-direction: column; gap: 0.55rem; }
+    .player-manage-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem;
+      padding: 0.72rem 0.85rem;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface-alt);
+      flex-wrap: wrap;
+    }
+    .pm-info strong { font-size: 0.96rem; color: var(--navy); display: block; }
+    .pm-info span { font-size: 0.78rem; color: var(--muted); }
+    .pm-actions { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+
+    .scoring-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.65rem;
+      margin-top: 0.75rem;
+    }
+    .field-group { display: flex; flex-direction: column; gap: 0.28rem; }
+    .field-group label { font-size: 0.78rem; font-weight: 700; color: var(--navy); }
+    .field-input {
+      min-height: 42px;
+      padding: 0.45rem 0.7rem;
+      border: 1.5px solid var(--border);
+      border-radius: 9px;
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: var(--ink);
+      background: #fff;
+    }
+    .field-input:focus { outline: none; border-color: var(--navy); }
+
+    /* ================= PLAYER EDITOR MODAL ================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(7, 20, 38, 0.72);
+      z-index: 100;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      overflow-y: auto;
+      padding: 1rem 0.65rem 2.5rem;
+    }
+    .modal-dialog {
+      width: min(980px, 100%);
+      background: var(--bg);
+      border-radius: 16px;
+      border: 2px solid var(--gold);
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+    }
+    .modal-header {
+      background: var(--navy);
+      color: #fff;
+      padding: 0.95rem 1.15rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      border-bottom: 2.5px solid var(--gold);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .modal-header h2 { margin: 0; font-size: 1.08rem; color: var(--gold-bright); }
+    .modal-body { padding: 1rem 1.15rem; }
+    .modal-footer {
+      padding: 0.85rem 1.15rem;
+      background: #fff;
+      border-top: 1.5px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      position: sticky;
+      bottom: 0;
+    }
+
+    .editor-section-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin: 1.1rem 0 0.6rem;
+      padding-bottom: 0.4rem;
+      border-bottom: 2px solid var(--navy);
+    }
+    .editor-section-title h3 { margin: 0; font-size: 0.96rem; color: var(--navy); }
+    .count-badge {
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      background: var(--gold-soft);
+      color: var(--navy-dark);
+      border: 1px solid var(--gold);
+    }
+    .count-badge.done { background: var(--green-bg); color: var(--green); border-color: var(--green-border); }
+
+    .bowl-picker-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 0.55rem;
+    }
+    .bp-row {
+      background: #fff;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 0.52rem 0.62rem;
+    }
+    .bp-row.unpicked { border-color: #F59E0B; background: #FFFDF7; }
+    .bp-meta { font-size: 0.72rem; color: var(--muted); font-weight: 700; margin-bottom: 0.35rem; display: flex; justify-content: space-between; }
+    .bp-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 0.38rem; }
+    .tap-team {
+      min-height: 44px;
+      padding: 0.35rem 0.45rem;
+      border-radius: 8px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--ink);
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      line-height: 1.2;
+      transition: all 0.12s ease;
+    }
+    .tap-team:hover { border-color: var(--navy-soft); }
+    .tap-team.selected {
+      background: var(--navy);
+      color: var(--gold-bright);
+      border-color: var(--gold);
+      box-shadow: 0 2px 8px rgba(11, 31, 58, 0.25);
+    }
+    .tap-team:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .cfp-picker-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 0.75rem;
+    }
+    .cfp-round-box {
+      background: #fff;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 0.7rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+    .cfp-round-box h4 {
+      margin: 0;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--navy);
+      border-bottom: 1.5px solid var(--gold);
+      padding-bottom: 0.3rem;
+    }
+    .cfp-match-picker { display: flex; flex-direction: column; gap: 0.28rem; }
+    .cfp-match-label { font-size: 0.72rem; font-weight: 700; color: var(--muted); }
+
+    /* ================= TOAST ================= */
+    .toast {
+      position: fixed;
+      bottom: 1.25rem;
+      left: 50%;
+      transform: translateX(-50%) translateY(90px);
+      background: var(--navy-dark);
+      color: var(--gold-bright);
+      border: 2px solid var(--gold);
+      padding: 0.72rem 1.2rem;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.88rem;
+      box-shadow: var(--shadow-lg);
+      z-index: 200;
+      opacity: 0;
+      transition: transform 0.22s ease, opacity 0.22s ease;
+      max-width: calc(100% - 2rem);
+      text-align: center;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+
+    footer {
+      text-align: center;
+      padding: 1.2rem 1rem 2rem;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    /* ================= RESPONSIVE ================= */
+    @media (max-width: 900px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .comm-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 620px) {
+      .container { width: calc(100% - 1rem); }
+      .tab-btn { font-size: 0.74rem; padding: 0.42rem 0.22rem; flex-direction: column; gap: 2px; min-height: 52px; }
+      .games-grid { grid-template-columns: 1fr; }
+      .scoring-grid { grid-template-columns: 1fr; }
+      .masthead-actions .btn { padding: 0.42rem 0.65rem; font-size: 0.78rem; }
+    }
+
+    /* ================= CLEAN PRINT STANDINGS ================= */
+    @media print {
+      body { background: #fff !important; color: #000 !important; }
+      .masthead, .shared-banner, .no-print, footer, .toast, .modal-backdrop { display: none !important; }
+      .print-header { display: block !important; margin-bottom: 1rem; border-bottom: 2px solid #0B1F3A; padding-bottom: 0.5rem; }
+      .card { box-shadow: none !important; border: 1px solid #bbb !important; break-inside: avoid; }
+      .card-header { background: #0B1F3A !important; color: #fff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .kpi-grid { grid-template-columns: repeat(4, 1fr) !important; }
+    }
+    .print-header { display: none; }
+  </style>
+</head>
+<body>
+  <header class="masthead">
+    <div class="container">
+      <div class="masthead-top">
+        <div class="brand">
+          <div class="brand-trophy" aria-hidden="true">&#127942;</div>
+          <div class="brand-text">
+            <h1>6th Annual Dapper Dan Bowl Pick'em</h1>
+            <div class="brand-sub">
+              <span>2026–2027 Bowls &amp; 12-Team CFP</span>
+              <span class="sync-pill" id="syncStatusPill">
+                <span class="sync-dot" id="syncDot"></span>
+                <span id="syncStatusText">Ready to sync</span>
+              </span>
+            </div>
+          </div>
+        </div>
+        <div class="masthead-actions">
+          <button type="button" class="btn btn-gold btn-sm hidden" id="installPwaBtn">&#128242; Install App</button>
+          <button type="button" class="btn btn-ghost-light btn-sm" id="refreshBtn">&#128260; Refresh Live Scores</button>
+        </div>
+      </div>
+
+      <nav class="tab-bar" role="tablist" aria-label="Main Navigation">
+        <button type="button" class="tab-btn active" role="tab" data-tab="leaderboard" aria-selected="true">
+          <span>&#127942;</span><span>Leaderboard</span>
+        </button>
+        <button type="button" class="tab-btn" role="tab" data-tab="games" aria-selected="false">
+          <span>&#127944;</span><span>All 48 Games</span>
+        </button>
+        <button type="button" class="tab-btn" role="tab" data-tab="bracket" aria-selected="false">
+          <span>&#127919;</span><span>CFP Bracket</span>
+        </button>
+        <button type="button" class="tab-btn" role="tab" data-tab="commissioner" aria-selected="false">
+          <span>&#9881;&#65039;</span><span>Commissioner</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- View-Only Shared Link Banner -->
+  <div class="shared-banner hidden" id="sharedBanner">
+    <div class="container shared-banner-inner">
+      <div>
+        <strong>&#128279; Viewing shared pool</strong> &mdash; live ESPN scores update automatically. Tap <strong>Commissioner</strong> to edit &amp; re-share.
+      </div>
+      <div class="shared-banner-actions">
+        <button type="button" class="btn btn-navy btn-sm" id="bannerLoadEditorBtn">Load Shared Link into My Editor</button>
+        <button type="button" class="btn btn-outline btn-sm hidden" id="bannerReturnLocalBtn">Return to My Saved Pool</button>
+      </div>
+    </div>
+  </div>
+
+  <main class="container">
+    <div class="print-header">
+      <h1 style="margin:0;color:#0B1F3A;">6th Annual Dapper Dan 2026–2027 Bowl Pick'em Standings</h1>
+      <p id="printTimestamp" style="margin:4px 0 0;font-size:0.85rem;color:#444;"></p>
+    </div>
+
+    <!-- TAB 1: LEADERBOARD -->
+    <section id="tab-leaderboard">
+      <div class="kpi-grid" id="kpiGrid"></div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>&#127942; Live Family Standings</h2>
+          <div style="display:flex;gap:0.45rem;flex-wrap:wrap;" class="no-print">
+            <button type="button" class="btn btn-gold btn-sm" id="printStandingsBtn">&#128424;&#65039; Print Standings</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="lb-table" aria-label="Pool Leaderboard">
+            <thead>
+              <tr>
+                <th>Rank</th>
+                <th>Player</th>
+                <th>Points</th>
+                <th>W&ndash;L</th>
+                <th>Max Possible</th>
+                <th>Status</th>
+                <th>Champion Pick</th>
+                <th>Tiebreaker</th>
+              </tr>
+            </thead>
+            <tbody id="leaderboardBody"></tbody>
+          </table>
+        </div>
+        <div class="card-body" style="padding-top:0.65rem;padding-bottom:0.75rem;font-size:0.8rem;color:var(--muted);display:flex;justify-content:space-between;flex-wrap:wrap;gap:0.5rem;">
+          <span id="scoringSummaryNote">Scoring: 1 pt Every Game (48 pts max)</span>
+          <span>Tap any player's name to view their CFP Bracket</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: ALL 48 GAMES -->
+    <section id="tab-games" class="hidden">
+      <div class="filter-bar">
+        <div class="filter-pills" id="gameFilterPills">
+          <button type="button" class="pill-btn active" data-filter="all">All (48)</button>
+          <button type="button" class="pill-btn" data-filter="live">Live / Today</button>
+          <button type="button" class="pill-btn" data-filter="final">Final</button>
+          <button type="button" class="pill-btn" data-filter="upcoming">Upcoming</button>
+          <button type="button" class="pill-btn" data-filter="cfp">CFP Only (11)</button>
+        </div>
+        <div style="display:flex;gap:0.5rem;align-items:center;flex-wrap:wrap;">
+          <input type="search" id="gameSearchInput" class="search-input" placeholder="Search team or bowl..." aria-label="Search team or bowl" />
+          <label style="display:inline-flex;align-items:center;gap:0.35rem;font-size:0.82rem;font-weight:700;color:var(--navy);cursor:pointer;">
+            <input type="checkbox" id="toggleInlineOverrides" style="width:18px;height:18px;accent-color:#0B1F3A;" />
+            Winner Overrides
+          </label>
+        </div>
+      </div>
+      <div class="games-grid" id="gamesGrid"></div>
+    </section>
+
+    <!-- TAB 3: CFP BRACKET -->
+    <section id="tab-bracket" class="hidden">
+      <div class="bracket-controls">
+        <div>
+          <label for="bracketViewSelect" style="font-size:0.78rem;font-weight:800;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:4px;">Viewing Bracket</label>
+          <select id="bracketViewSelect" class="bracket-select"></select>
+        </div>
+        <div style="display:flex;gap:0.65rem;flex-wrap:wrap;font-size:0.78rem;font-weight:700;">
+          <span class="pick-chip won">&#10003; Correct</span>
+          <span class="pick-chip lost">&#10007; Eliminated / Wrong</span>
+          <span class="pick-chip">&#8226; Alive / Pending</span>
+        </div>
+      </div>
+
+      <div class="bracket-scroll">
+        <div class="bracket-board" id="bracketBoard"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: COMMISSIONER -->
+    <section id="tab-commissioner" class="hidden">
+      <div class="share-hero">
+        <div>
+          <h2>&#128241; Share Live Pool With Family</h2>
+          <p>
+            One link contains everyone's picks, scoring rules, and overrides. Paste it straight into your family group text &mdash; zero accounts or logins needed!
+          </p>
+          <div id="shareMetaText" style="margin-top:0.4rem;font-size:0.78rem;color:var(--gold-bright);font-weight:700;"></div>
+        </div>
+        <button type="button" class="btn btn-gold" id="copyShareLinkBtn" style="min-height:50px;padding:0.7rem 1.3rem;font-size:0.96rem;">
+          &#128241; Copy Family Share Link
+        </button>
+      </div>
+
+      <div id="sharedModeCommNotice" class="card hidden" style="border:2px solid var(--gold);background:var(--gold-soft);">
+        <div class="card-body" style="display:flex;align-items:center;justify-content:space-between;gap:0.75rem;flex-wrap:wrap;">
+          <div>
+            <strong>You opened a shared link.</strong> To edit players or scoring without losing your own saved pool, choose an option:
+          </div>
+          <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+            <button type="button" class="btn btn-navy btn-sm" id="commLoadSharedBtn">Load Shared Link into My Editor</button>
+            <button type="button" class="btn btn-outline btn-sm" id="commUseLocalBtn">Switch Back to My Local Pool</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="comm-grid">
+        <!-- Players Manager -->
+        <div class="card">
+          <div class="card-header">
+            <h3>&#128101; Players &amp; Picks</h3>
+            <button type="button" class="btn btn-gold btn-sm" id="addPlayerBtn">+ Add Player</button>
+          </div>
+          <div class="card-body">
+            <div class="player-manage-list" id="playerManageList"></div>
+          </div>
+        </div>
+
+        <!-- Scoring & Backups -->
+        <div>
+          <div class="card">
+            <div class="card-header">
+              <h3>&#127941; Scoring Rules</h3>
+            </div>
+            <div class="card-body">
+              <div style="display:flex;gap:0.45rem;flex-wrap:wrap;margin-bottom:0.6rem;">
+                <button type="button" class="btn btn-outline btn-sm" id="presetFlatBtn">1 pt Every Game</button>
+                <button type="button" class="btn btn-outline btn-sm" id="presetEscBtn">Escalating CFP (1·2·3·5·10)</button>
+              </div>
+              <div class="scoring-grid">
+                <div class="field-group">
+                  <label for="scBowl">Non-CFP Bowls (37)</label>
+                  <input type="number" id="scBowl" class="field-input" min="0" max="100" step="1" />
+                </div>
+                <div class="field-group">
+                  <label for="scR1">CFP First Round (4)</label>
+                  <input type="number" id="scR1" class="field-input" min="0" max="100" step="1" />
+                </div>
+                <div class="field-group">
+                  <label for="scQf">CFP Quarterfinals (4)</label>
+                  <input type="number" id="scQf" class="field-input" min="0" max="100" step="1" />
+                </div>
+                <div class="field-group">
+                  <label for="scSf">CFP Semifinals (2)</label>
+                  <input type="number" id="scSf" class="field-input" min="0" max="100" step="1" />
+                </div>
+                <div class="field-group" style="grid-column:1 / -1;">
+                  <label for="scChamp">National Championship (1)</label>
+                  <input type="number" id="scChamp" class="field-input" min="0" max="100" step="1" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>&#128190; Backup &amp; Overrides</h3>
+            </div>
+            <div class="card-body" style="display:flex;flex-direction:column;gap:0.65rem;">
+              <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+                <button type="button" class="btn btn-navy btn-sm" id="exportJsonBtn">&#128190; Export Pool Backup (.json)</button>
+                <button type="button" class="btn btn-outline btn-sm" id="importJsonBtn">&#128194; Import Pool Backup (.json)</button>
+                <input type="file" id="importJsonFile" accept=".json,application/json" class="hidden" />
+              </div>
+              <div style="border-top:1px solid var(--border);padding-top:0.65rem;display:flex;align-items:center;justify-content:space-between;gap:0.5rem;flex-wrap:wrap;">
+                <span style="font-size:0.82rem;color:var(--muted);" id="overrideSummaryText">Manual winner overrides: 0 active</span>
+                <div style="display:flex;gap:0.4rem;">
+                  <button type="button" class="btn btn-outline btn-sm" id="openOverridesTabBtn">Manage Overrides</button>
+                  <button type="button" class="btn btn-danger btn-sm hidden" id="clearAllOverridesBtn">Clear All</button>
+                </div>
+              </div>
+              <p style="margin:0;font-size:0.76rem;color:var(--muted);">
+                <strong>Install on iPhone:</strong> Tap Safari's Share icon &rarr; <em>Add to Home Screen</em>. On Android/Windows, tap <em>Install App</em> above.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- PLAYER EDITOR MODAL -->
+  <div class="modal-backdrop hidden" id="playerModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2 id="modalTitle">Add Player</h2>
+        <button type="button" class="btn btn-ghost-light btn-sm" id="closeModalBtn">&times; Close</button>
+      </div>
+      <div class="modal-body">
+        <div style="display:grid;grid-template-columns:2fr 1fr;gap:0.75rem;margin-bottom:0.5rem;">
+          <div class="field-group">
+            <label for="editPlayerName">Player Name</label>
+            <input type="text" id="editPlayerName" class="field-input" placeholder="e.g., Alan" maxlength="40" />
+          </div>
+          <div class="field-group">
+            <label for="editPlayerTb">Tiebreaker (Total Champ Pts)</label>
+            <input type="number" id="editPlayerTb" class="field-input" placeholder="e.g., 48" min="0" max="200" />
+          </div>
+        </div>
+
+        <div class="editor-section-title">
+          <h3>&#127944; 37 Non-CFP Bowl Games (Tap Winner)</h3>
+          <span class="count-badge" id="editBowlCountBadge">0 / 37 Picked</span>
+        </div>
+        <div class="bowl-picker-grid" id="editBowlGrid"></div>
+
+        <div class="editor-section-title">
+          <h3>&#127919; 12-Team CFP Bracket (Cascading Tap Picker)</h3>
+          <span class="count-badge" id="editCfpCountBadge">0 / 11 Picked</span>
+        </div>
+        <div class="cfp-picker-grid" id="editCfpGrid"></div>
+      </div>
+      <div class="modal-footer">
+        <span style="font-size:0.82rem;font-weight:700;color:var(--muted);" id="editFooterSummary">0 / 48 total picks selected</span>
+        <div style="display:flex;gap:0.5rem;">
+          <button type="button" class="btn btn-outline" id="cancelModalBtn">Cancel</button>
+          <button type="button" class="btn btn-gold" id="savePlayerBtn">&#10003; Save Player Picks</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    6th Annual Dapper Dan 2026–2027 Bowl Pick'em &amp; CFP Tracker &middot; Live scores powered by ESPN public College Football API &middot; All times Eastern (ET)
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+  (function () {
+    "use strict";
+
+    // =========================================================================
+    // 1. AUTHORITATIVE 2026-2027 SCHEDULE (37 NON-CFP BOWLS + 11 CFP GAMES = 48)
+    // =========================================================================
+    const BOWL_GAMES = [
+      { id: "b1",  num: 1,  name: "Cricket Celebration",              t1: "SC State",           t2: "Prairie View A&M",   dt: "Sat., Dec. 12 · 12:00 PM", date: "2026-12-12" },
+      { id: "b2",  num: 2,  name: "IS4S Salute to Veterans",          t1: "Kennesaw State",     t2: "Tulsa",              dt: "Tue., Dec. 15 · 5:30 PM",  date: "2026-12-15" },
+      { id: "b3",  num: 3,  name: "Frisco Football Classic",          t1: "North Texas",        t2: "Buffalo",            dt: "Tue., Dec. 15 · 9:00 PM",  date: "2026-12-15" },
+      { id: "b4",  num: 4,  name: "TransPerfect San Juan",            t1: "Fresno State",       t2: "South Alabama",      dt: "Wed., Dec. 16 · 7:30 PM",  date: "2026-12-16" },
+      { id: "b5",  num: 5,  name: "CURE Auto Insurance Boca Raton",   t1: "UConn",              t2: "Florida Atlantic",   dt: "Fri., Dec. 18 · 11:00 AM", date: "2026-12-18" },
+      { id: "b6",  num: 6,  name: "Union Home Mortgage Gasparilla",   t1: "Cincinnati",         t2: "(13) Alabama",       dt: "Fri., Dec. 18 · 2:30 PM",  date: "2026-12-18" },
+      { id: "b7",  num: 7,  name: "Myrtle Beach",                     t1: "Appalachian State",  t2: "Middle Tennessee",   dt: "Mon., Dec. 21 · 11:00 AM", date: "2026-12-21" },
+      { id: "b8",  num: 8,  name: "Famous Idaho Potato",              t1: "Western Michigan",   t2: "Texas State",        dt: "Mon., Dec. 21 · 2:30 PM",  date: "2026-12-21" },
+      { id: "b9",  num: 9,  name: "Sanders Grossman Law Puerto Rico", t1: "Delaware",           t2: "Miami (OH)",         dt: "Tue., Dec. 22 · 1:30 PM",  date: "2026-12-22" },
+      { id: "b10", num: 10, name: "StaffDNA Cure",                    t1: "Toledo",             t2: "Georgia Southern",   dt: "Tue., Dec. 22 · 5:00 PM",  date: "2026-12-22" },
+      { id: "b11", num: 11, name: "Radiance Tech Independence",       t1: "Arizona State",      t2: "(22) Washington",    dt: "Tue., Dec. 22 · 8:30 PM",  date: "2026-12-22" },
+      { id: "b12", num: 12, name: "AWM New Orleans",                  t1: "Louisiana",          t2: "Jacksonville State", dt: "Wed., Dec. 23 · 2:00 PM",  date: "2026-12-23" },
+      { id: "b13", num: 13, name: "Lockheed Martin Armed Forces",     t1: "UTSA",               t2: "Air Force",          dt: "Wed., Dec. 23 · 5:30 PM",  date: "2026-12-23" },
+      { id: "b14", num: 14, name: "SDCCU Poinsettia",                 t1: "Stanford",           t2: "Oregon State",       dt: "Wed., Dec. 23 · 7:30 PM",  date: "2026-12-23" },
+      { id: "b15", num: 15, name: "Frisco Bowl",                      t1: "Liberty",            t2: "New Mexico",         dt: "Wed., Dec. 23 · 9:00 PM",  date: "2026-12-23" },
+      { id: "b16", num: 16, name: "Isleta New Mexico",                t1: "Wyoming",            t2: "Tulane",             dt: "Thu., Dec. 24 · 2:30 PM",  date: "2026-12-24" },
+      { id: "b17", num: 17, name: "Sheraton Hawai'i",                 t1: "San Diego State",    t2: "UNLV",               dt: "Thu., Dec. 24 · 7:00 PM",  date: "2026-12-24" },
+      { id: "b18", num: 18, name: "Bad Boy Mowers Pinstripe",         t1: "Virginia",           t2: "Northwestern",       dt: "Sat., Dec. 26 · 12:00 PM", date: "2026-12-26" },
+      { id: "b19", num: 19, name: "Wasabi Fenway",                    t1: "James Madison",      t2: "Pitt",               dt: "Sat., Dec. 26 · 2:00 PM",  date: "2026-12-26" },
+      { id: "b20", num: 20, name: "Duke's Mayo",                      t1: "Illinois",           t2: "North Carolina",     dt: "Sat., Dec. 26 · 3:30 PM",  date: "2026-12-26" },
+      { id: "b21", num: 21, name: "68 Ventures",                      t1: "Marshall",           t2: "Central Michigan",   dt: "Sat., Dec. 26 · 5:30 PM",  date: "2026-12-26" },
+      { id: "b22", num: 22, name: "Cactus Bowl",                      t1: "Minnesota",          t2: "UCF",                dt: "Sat., Dec. 26 · 7:30 PM",  date: "2026-12-26" },
+      { id: "b23", num: 23, name: "Freedom Mortgage Military",        t1: "Army",               t2: "Virginia Tech",      dt: "Mon., Dec. 28 · 2:00 PM",  date: "2026-12-28" },
+      { id: "b24", num: 24, name: "The Onion Holiday",                t1: "Duke",               t2: "(16) Arizona",       dt: "Mon., Dec. 28 · 5:00 PM",  date: "2026-12-28" },
+      { id: "b25", num: 25, name: "JLab Birmingham",                  t1: "East Carolina",      t2: "South Carolina",     dt: "Tue., Dec. 29 · 2:00 PM",  date: "2026-12-29" },
+      { id: "b26", num: 26, name: "Pop-Tarts",                        t1: "Oklahoma State",     t2: "Clemson",            dt: "Tue., Dec. 29 · 5:30 PM",  date: "2026-12-29" },
+      { id: "b27", num: 27, name: "Valero Alamo",                     t1: "(18) Houston",       t2: "(17) Oregon",        dt: "Tue., Dec. 29 · 9:00 PM",  date: "2026-12-29" },
+      { id: "b28", num: 28, name: "TaxSlayer Gator",                  t1: "Louisville",         t2: "(23) Auburn",        dt: "Wed., Dec. 30 · 11:30 AM", date: "2026-12-30" },
+      { id: "b29", num: 29, name: "Liberty Mutual Music City",        t1: "Penn State",         t2: "(24) Kentucky",      dt: "Wed., Dec. 30 · 3:00 PM",  date: "2026-12-30" },
+      { id: "b30", num: 30, name: "ReliaQuest",                       t1: "(19) Florida",       t2: "Nebraska",           dt: "Thu., Dec. 31 · 12:00 PM", date: "2026-12-31" },
+      { id: "b31", num: 31, name: "Old El Paso Sun",                  t1: "SMU",                t2: "(15) UCLA",          dt: "Thu., Dec. 31 · 2:00 PM",  date: "2026-12-31" },
+      { id: "b32", num: 32, name: "Las Vegas",                        t1: "(12) USC",           t2: "(21) Ole Miss",      dt: "Thu., Dec. 31 · 3:45 PM",  date: "2026-12-31" },
+      { id: "b33", num: 33, name: "Kinder's Texas",                   t1: "Baylor",             t2: "Missouri",           dt: "Thu., Dec. 31 · 7:30 PM",  date: "2026-12-31" },
+      { id: "b34", num: 34, name: "Citrus",                           t1: "(14) Oklahoma",      t2: "(25) Wisconsin",     dt: "Sat., Jan. 2 · 12:00 PM",  date: "2027-01-02" },
+      { id: "b35", num: 35, name: "First Responder",                  t1: "Memphis",            t2: "Louisiana Tech",     dt: "Sat., Jan. 2 · 3:30 PM",   date: "2027-01-02" },
+      { id: "b36", num: 36, name: "Arizona",                          t1: "Ohio",               t2: "North Dakota State", dt: "Sat., Jan. 2 · 4:30 PM",   date: "2027-01-02" },
+      { id: "b37", num: 37, name: "Liberty Bowl",                     t1: "Iowa State",         t2: "LSU",                dt: "Sat., Jan. 2 · 7:30 PM",   date: "2027-01-02" }
+    ];
+
+    const CFP_TEAMS = {
+      "Georgia":     { seed: 1,  name: "Georgia" },
+      "Utah":        { seed: 2,  name: "Utah" },
+      "Notre Dame":  { seed: 3,  name: "Notre Dame" },
+      "Wake Forest": { seed: 4,  name: "Wake Forest" },
+      "Texas":       { seed: 5,  name: "Texas" },
+      "Tennessee":   { seed: 6,  name: "Tennessee" },
+      "Miami (FL)":  { seed: 7,  name: "Miami (FL)" },
+      "BYU":         { seed: 8,  name: "BYU" },
+      "Indiana":     { seed: 9,  name: "Indiana" },
+      "Texas Tech":  { seed: 10, name: "Texas Tech" },
+      "Iowa":        { seed: 11, name: "Iowa" },
+      "Boise State": { seed: 12, name: "Boise State" }
+    };
+
+    const CFP_GAMES = [
+      { id: "r1_1",     num: 38, round: "r1",    name: "CFP First Round · At Texas",     shortName: "At Texas",              dt: "Sat., Dec. 19 · 3:30 PM",  date: "2026-12-19", t1: "Boise State", t2: "Texas",      feeders: null,              noteKey: null },
+      { id: "r1_2",     num: 39, round: "r1",    name: "CFP First Round · At BYU",       shortName: "At BYU",                dt: "Fri., Dec. 18 · 8:00 PM",  date: "2026-12-18", t1: "Indiana",     t2: "BYU",        feeders: null,              noteKey: null },
+      { id: "r1_3",     num: 40, round: "r1",    name: "CFP First Round · At Tennessee", shortName: "At Tennessee",          dt: "Sat., Dec. 19 · 12:00 PM", date: "2026-12-19", t1: "Iowa",        t2: "Tennessee",  feeders: null,              noteKey: null },
+      { id: "r1_4",     num: 41, round: "r1",    name: "CFP First Round · At Miami",     shortName: "At Miami",              dt: "Sat., Dec. 19 · 7:30 PM",  date: "2026-12-19", t1: "Texas Tech",  t2: "Miami (FL)", feeders: null,              noteKey: null },
+      { id: "qf_1",     num: 42, round: "qf",    name: "CFP Quarterfinal · Rose Bowl",   shortName: "Rose Bowl",             dt: "Fri., Jan. 1 · 8:00 PM",   date: "2027-01-01", t1: "Wake Forest", t2: null,         feeders: [null, "r1_1"],    noteKey: "rose bowl" },
+      { id: "qf_2",     num: 43, round: "qf",    name: "CFP Quarterfinal · Peach Bowl",  shortName: "Peach Bowl",            dt: "Fri., Jan. 1 · 4:00 PM",   date: "2027-01-01", t1: "Georgia",     t2: null,         feeders: [null, "r1_2"],    noteKey: "peach bowl" },
+      { id: "qf_3",     num: 44, round: "qf",    name: "CFP Quarterfinal · Cotton Bowl", shortName: "Cotton Bowl",           dt: "Fri., Jan. 1 · 12:00 PM",  date: "2027-01-01", t1: "Notre Dame",  t2: null,         feeders: [null, "r1_3"],    noteKey: "cotton bowl" },
+      { id: "qf_4",     num: 45, round: "qf",    name: "CFP Quarterfinal · Fiesta Bowl", shortName: "Fiesta Bowl",           dt: "Wed., Dec. 30 · 7:30 PM",  date: "2026-12-30", t1: "Utah",        t2: null,         feeders: [null, "r1_4"],    noteKey: "fiesta bowl" },
+      { id: "sf_1",     num: 46, round: "sf",    name: "CFP Semifinal · Orange Bowl",    shortName: "Orange Bowl",           dt: "Thu., Jan. 14 · 7:30 PM",  date: "2027-01-14", t1: null,          t2: null,         feeders: ["qf_1", "qf_2"],  noteKey: "orange bowl" },
+      { id: "sf_2",     num: 47, round: "sf",    name: "CFP Semifinal · Sugar Bowl",     shortName: "Sugar Bowl",            dt: "Fri., Jan. 15 · 7:30 PM",  date: "2027-01-15", t1: null,          t2: null,         feeders: ["qf_3", "qf_4"],  noteKey: "sugar bowl" },
+      { id: "champion", num: 48, round: "champ", name: "CFP National Championship",      shortName: "National Championship", dt: "Mon., Jan. 25 · 7:30 PM",  date: "2027-01-25", t1: null,          t2: null,         feeders: ["sf_1", "sf_2"],  noteKey: "national championship" }
+    ];
+
+    const CFP_KEYS = CFP_GAMES.map(g => g.id);
+
+    // Pre-loaded Player #1: Jeremy (Exact locked 48 picks, ZERO private PII!)
+    const DEFAULT_POOL = {
+      scoring: { bowl: 1, r1: 1, qf: 1, sf: 1, champ: 1 },
+      manualWinners: {},
+      players: [
+        {
+          id: "p_jeremy",
+          name: "Jeremy",
+          tiebreaker: "48",
+          bowls: {
+            b1: 1, b2: 2, b3: 1, b4: 2, b5: 2, b6: 2, b7: 1, b8: 2, b9: 1, b10: 2,
+            b11: 2, b12: 1, b13: 2, b14: 2, b15: 1, b16: 2, b17: 2, b18: 2, b19: 1, b20: 2,
+            b21: 1, b22: 1, b23: 2, b24: 2, b25: 2, b26: 2, b27: 2, b28: 2, b29: 1, b30: 2,
+            b31: 2, b32: 1, b33: 2, b34: 1, b35: 2, b36: 2, b37: 2
+          },
+          cfp: {
+            r1_1: "Texas",
+            r1_2: "Indiana",
+            r1_3: "Tennessee",
+            r1_4: "Miami (FL)",
+            qf_1: "Texas",
+            qf_2: "Georgia",
+            qf_3: "Notre Dame",
+            qf_4: "Miami (FL)",
+            sf_1: "Georgia",
+            sf_2: "Notre Dame",
+            champion: "Georgia"
+          }
+        }
+      ]
+    };
+
+    const STORAGE_KEY = "dapper_dan_2026_pool_v1";
+
+    // =========================================================================
+    // 2. TEAM-NAME NORMALIZER (ZERO MIAMI FL vs MIAMI OH COLLISIONS!)
+    // =========================================================================
+    function stripRank(str) {
+      return String(str || "").replace(/^\(\d+\)\s*/, "").replace(/^\d+\s+/, "").trim();
+    }
+
+    function splitRank(str) {
+      const m = String(str || "").trim().match(/^\((\d+)\)\s*(.+)$/);
+      return m ? { rank: m[1], name: m[2].trim() } : { rank: null, name: String(str || "").trim() };
+    }
+
+    const TEAM_ALIAS_MAP = {
+      // Explicit disambiguation: Miami (OH) vs Miami (FL)
+      "miamioh": "miamioh",
+      "miamiohio": "miamioh",
+      "miamiredhawks": "miamioh",
+      "moh": "miamioh",
+      "miamifl": "miamifl",
+      "miamiflorida": "miamifl",
+      "miami": "miamifl",
+      "miamihurricanes": "miamifl",
+      "mia": "miamifl",
+
+      // Celebration Bowl (FCS)
+      "scstate": "scstate",
+      "southcarolinastate": "scstate",
+      "southcarolinastatebulldogs": "scstate",
+      "scst": "scstate",
+      "prairieviewam": "prairieviewam",
+      "prairieview": "prairieviewam",
+      "prairieviewampanthers": "prairieviewam",
+      "pv": "prairieviewam",
+
+      // All FBS Bowl & CFP Aliases
+      "appalachianstate": "appstate",
+      "appstate": "appstate",
+      "appstatemountaineers": "appstate",
+      "app": "appstate",
+      "pitt": "pitt",
+      "pittsburgh": "pitt",
+      "pittsburghpanthers": "pitt",
+      "olemiss": "olemiss",
+      "mississippi": "olemiss",
+      "olemissrebels": "olemiss",
+      "miss": "olemiss",
+      "uconn": "uconn",
+      "connecticut": "uconn",
+      "uconnhuskies": "uconn",
+      "conn": "uconn",
+      "floridaatlantic": "floridaatlantic",
+      "fau": "floridaatlantic",
+      "fauowls": "floridaatlantic",
+      "middletennessee": "middletennessee",
+      "middletennesseestate": "middletennessee",
+      "mtsu": "middletennessee",
+      "westernmichigan": "westernmichigan",
+      "wmichigan": "westernmichigan",
+      "wmu": "westernmichigan",
+      "centralmichigan": "centralmichigan",
+      "cmichigan": "centralmichigan",
+      "cmu": "centralmichigan",
+      "georgiasouthern": "georgiasouthern",
+      "gasouthern": "georgiasouthern",
+      "gaso": "georgiasouthern",
+      "jacksonvillestate": "jacksonvillestate",
+      "jaxstate": "jacksonvillestate",
+      "jxst": "jacksonvillestate",
+      "northdakotastate": "northdakotastate",
+      "ndakotast": "northdakotastate",
+      "ndakotastate": "northdakotastate",
+      "ndsu": "northdakotastate",
+      "kennesawstate": "kennesawstate",
+      "kennesawst": "kennesawstate",
+      "kenn": "kennesawstate",
+      "fresnostate": "fresnostate",
+      "fresnost": "fresnostate",
+      "fres": "fresnostate",
+      "texasstate": "texasstate",
+      "texasst": "texasstate",
+      "txst": "texasstate",
+      "arizonastate": "arizonastate",
+      "arizonast": "arizonastate",
+      "asu": "arizonastate",
+      "oregonstate": "oregonstate",
+      "oregonst": "oregonstate",
+      "orst": "oregonstate",
+      "sandiegostate": "sandiegostate",
+      "sandiegost": "sandiegostate",
+      "sdsu": "sandiegostate",
+      "oklahomastate": "oklahomastate",
+      "oklahomast": "oklahomastate",
+      "okst": "oklahomastate",
+      "boisestate": "boisestate",
+      "boisest": "boisestate",
+      "bois": "boisestate",
+      "iowastate": "iowastate",
+      "iowast": "iowastate",
+      "isu": "iowastate",
+      "louisianatech": "louisianatech",
+      "latech": "louisianatech",
+      "louisiana": "louisiana",
+      "louisianalafayette": "louisiana",
+      "ul": "louisiana",
+      "northtexas": "northtexas",
+      "unt": "northtexas",
+      "southalabama": "southalabama",
+      "usa": "southalabama",
+      "utsa": "utsa",
+      "unlv": "unlv",
+      "smu": "smu",
+      "ucf": "ucf",
+      "byu": "byu",
+      "lsu": "lsu",
+      "usc": "usc",
+      "ucla": "ucla",
+      "texastech": "texastech",
+      "ttu": "texastech",
+      "pennstate": "pennstate",
+      "psu": "pennstate",
+      "virginiatech": "virginiatech",
+      "vt": "virginiatech",
+      "northcarolina": "northcarolina",
+      "unc": "northcarolina",
+      "southcarolina": "southcarolina",
+      "eastcarolina": "eastcarolina",
+      "ecu": "eastcarolina",
+      "jamesmadison": "jamesmadison",
+      "jmu": "jamesmadison",
+      "newmexico": "newmexico",
+      "unm": "newmexico",
+      "wakeforest": "wakeforest",
+      "notredame": "notredame",
+      "airforce": "airforce",
+      "army": "army",
+      "armyblackknights": "army",
+      "navy": "navy",
+      "ohio": "ohio",
+      "ohiobobcats": "ohio"
+    };
+
+    function cleanKey(raw) {
+      return stripRank(raw).toLowerCase().replace(/&/g, "").replace(/[^a-z0-9]+/g, "");
+    }
+
+    function canonicalTeam(raw) {
+      if (!raw) return "";
+      const s = stripRank(raw);
+      const low = s.toLowerCase();
+      // Hard guard: check Miami (OH) before Miami (FL)
+      if (low.includes("miami") && (low.includes("oh") || low.includes("redhawk"))) return "miamioh";
+      if (low === "miami" || (low.includes("miami") && (low.includes("fl") || low.includes("hurricane")))) return "miamifl";
+      const k = cleanKey(s);
+      if (TEAM_ALIAS_MAP[k]) return TEAM_ALIAS_MAP[k];
+      return k;
+    }
+
+    function espnCompetitorMatchesTeam(comp, targetName) {
+      if (!comp || !comp.team || !targetName) return false;
+      const targetKey = canonicalTeam(targetName);
+      if (!targetKey) return false;
+      const t = comp.team;
+      const candidates = [t.location, t.shortDisplayName, t.displayName, t.abbreviation];
+      for (let i = 0; i < candidates.length; i++) {
+        const c = candidates[i];
+        if (!c) continue;
+        // Strict Miami guard on ESPN objects
+        const clow = String(c).toLowerCase();
+        if (targetKey === "miamioh" && clow === "miami") continue;
+        if (targetKey === "miamifl" && (clow.includes("oh") || clow.includes("redhawk") || clow === "m-oh")) continue;
+        if (canonicalTeam(c) === targetKey) return true;
+      }
+      return false;
+    }
+
+    function resolveCfpCanonicalName(espnComp) {
+      if (!espnComp || !espnComp.team) return null;
+      const names = Object.keys(CFP_TEAMS);
+      for (let i = 0; i < names.length; i++) {
+        if (espnCompetitorMatchesTeam(espnComp, names[i])) return names[i];
+      }
+      return null;
+    }
+
+    // =========================================================================
+    // 3. STATE MANAGEMENT (LOCAL STORAGE + VIEW-ONLY SHARED LINK PROTECTION)
+    // =========================================================================
+    let localPool = loadLocalPool();
+    let sharedPool = null;
+    let isViewingShared = false;
+    let liveResults = {}; // gameId -> { state, detail, s1, s2, winner, t1Name, t2Name, espnId }
+    let lastSyncTime = null;
+    let syncError = null;
+    let activeTab = "leaderboard";
+    let gameFilter = "all";
+    let gameSearch = "";
+    let showInlineOverrides = false;
+    let bracketView = "official";
+    let editingPlayerId = null;
+    let draftPlayer = null;
+    let deferredInstallPrompt = null;
+
+    function clone(obj) {
+      return JSON.parse(JSON.stringify(obj));
+    }
+
+    function activePool() {
+      return isViewingShared && sharedPool ? sharedPool : localPool;
+    }
+
+    function loadLocalPool() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.players) && parsed.scoring) {
+            parsed.manualWinners = parsed.manualWinners || {};
+            return parsed;
+          }
+        }
+      } catch (_e) {}
+      return clone(DEFAULT_POOL);
+    }
+
+    function saveLocalPool() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(localPool));
+      } catch (_e) {}
+    }
+
+    function ensureEditablePool() {
+      if (isViewingShared && sharedPool) {
+        localPool = clone(sharedPool);
+        isViewingShared = false;
+        saveLocalPool();
+        if (window.location.hash && window.location.hash.startsWith("#p=")) {
+          try { history.replaceState(null, "", window.location.pathname + window.location.search); } catch (_e) {}
+        }
+        showToast("Loaded shared pool into your editor!");
+      }
+    }
+
+    // =========================================================================
+    // 4. COMPACT SHARE LINK ENCODING (CompressionStream deflate-raw + fallback)
+    // =========================================================================
+    function bytesToBase64Url(bytes) {
+      let bin = "";
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    }
+
+    function base64UrlToBytes(str) {
+      let b64 = str.replace(/-/g, "+").replace(/_/g, "/");
+      while (b64.length % 4) b64 += "=";
+      const bin = atob(b64);
+      const out = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+      return out;
+    }
+
+    const CFP_INDEX_LIST = Object.keys(CFP_TEAMS);
+
+    function packPoolCompact(pool) {
+      const sc = pool.scoring || DEFAULT_POOL.scoring;
+      return {
+        v: 1,
+        sc: [Number(sc.bowl)||0, Number(sc.r1)||0, Number(sc.qf)||0, Number(sc.sf)||0, Number(sc.champ)||0],
+        mw: pool.manualWinners || {},
+        pl: (pool.players || []).map(p => {
+          let bStr = "";
+          for (let i = 0; i < BOWL_GAMES.length; i++) {
+            const v = p.bowls ? p.bowls[BOWL_GAMES[i].id] : 0;
+            bStr += (v === 1 || v === 2) ? String(v) : "0";
+          }
+          const cArr = CFP_KEYS.map(k => {
+            const nm = p.cfp ? p.cfp[k] : "";
+            const idx = CFP_INDEX_LIST.indexOf(nm);
+            return idx >= 0 ? idx : -1;
+          });
+          return { n: p.name, tb: p.tiebreaker || "", b: bStr, c: cArr };
+        })
+      };
+    }
+
+    function unpackPoolCompact(obj) {
+      if (!obj || !Array.isArray(obj.pl)) return null;
+      const scArr = Array.isArray(obj.sc) ? obj.sc : [1, 1, 1, 1, 1];
+      return {
+        scoring: {
+          bowl: Number(scArr[0] ?? 1),
+          r1: Number(scArr[1] ?? 1),
+          qf: Number(scArr[2] ?? 1),
+          sf: Number(scArr[3] ?? 1),
+          champ: Number(scArr[4] ?? 1)
+        },
+        manualWinners: obj.mw && typeof obj.mw === "object" ? obj.mw : {},
+        players: obj.pl.map((p, idx) => {
+          const bowls = {};
+          const bStr = String(p.b || "");
+          for (let i = 0; i < BOWL_GAMES.length; i++) {
+            const ch = bStr[i];
+            if (ch === "1") bowls[BOWL_GAMES[i].id] = 1;
+            else if (ch === "2") bowls[BOWL_GAMES[i].id] = 2;
+          }
+          const cfp = {};
+          const cArr = Array.isArray(p.c) ? p.c : [];
+          for (let i = 0; i < CFP_KEYS.length; i++) {
+            const ti = cArr[i];
+            if (typeof ti === "number" && ti >= 0 && ti < CFP_INDEX_LIST.length) {
+              cfp[CFP_KEYS[i]] = CFP_INDEX_LIST[ti];
+            }
+          }
+          return {
+            id: "p_" + (idx + 1) + "_" + cleanKey(p.n || "player").slice(0, 12),
+            name: String(p.n || ("Player " + (idx + 1))).slice(0, 40),
+            tiebreaker: String(p.tb || ""),
+            bowls: bowls,
+            cfp: cfp
+          };
+        })
+      };
+    }
+
+    async function encodePoolToHash(pool) {
+      const json = JSON.stringify(packPoolCompact(pool));
+      const rawBytes = new TextEncoder().encode(json);
+      if (typeof CompressionStream === "function") {
+        try {
+          const cs = new CompressionStream("deflate-raw");
+          const writer = cs.writable.getWriter();
+          writer.write(rawBytes);
+          writer.close();
+          const buf = await new Response(cs.readable).arrayBuffer();
+          return "#p=z." + bytesToBase64Url(new Uint8Array(buf));
+        } catch (_e) {}
+      }
+      return "#p=u." + bytesToBase64Url(rawBytes);
+    }
+
+    async function decodePoolFromHash(hashStr) {
+      if (!hashStr || !hashStr.startsWith("#p=")) return null;
+      const payload = hashStr.slice(3);
+      try {
+        if (payload.startsWith("z.") && typeof DecompressionStream === "function") {
+          const bytes = base64UrlToBytes(payload.slice(2));
+          const ds = new DecompressionStream("deflate-raw");
+          const writer = ds.writable.getWriter();
+          writer.write(bytes);
+          writer.close();
+          const buf = await new Response(ds.readable).arrayBuffer();
+          const json = new TextDecoder().decode(buf);
+          return unpackPoolCompact(JSON.parse(json));
+        }
+        const raw = payload.startsWith("u.") ? payload.slice(2) : payload;
+        const json = new TextDecoder().decode(base64UrlToBytes(raw));
+        return unpackPoolCompact(JSON.parse(json));
+      } catch (_e) {
+        return null;
+      }
+    }
+
+    // =========================================================================
+    // 5. LIVE ESPN SCOREBOARD AUTO-SYNC (GROUPS 80 FBS + 81 FCS)
+    // =========================================================================
+    const ESPN_URLS = [
+      "https://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard?dates=2026&seasontype=3&groups=80&limit=200",
+      "https://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard?dates=2026&seasontype=3&groups=81&limit=200"
+    ];
+
+    async function syncEspnScores(manualTrigger) {
+      const dot = document.getElementById("syncDot");
+      const txt = document.getElementById("syncStatusText");
+      if (txt) txt.textContent = "Syncing ESPN...";
+      if (dot) { dot.className = "sync-dot"; }
+
+      try {
+        const responses = await Promise.all(
+          ESPN_URLS.map(u => fetch(u, { cache: "no-store" }).then(r => {
+            if (!r.ok) throw new Error("HTTP " + r.status);
+            return r.json();
+          }))
+        );
+
+        const seen = new Set();
+        const events = [];
+        responses.forEach(data => {
+          (data.events || []).forEach(ev => {
+            if (!seen.has(ev.id)) {
+              seen.add(ev.id);
+              events.push(ev);
+            }
+          });
+        });
+
+        const nextLive = {};
+
+        // Helper to inspect an ESPN event
+        function parseEspnEvent(ev) {
+          const comp = (ev.competitions && ev.competitions[0]) || {};
+          const comps = comp.competitors || [];
+          const note = ((comp.notes && comp.notes[0] && comp.notes[0].headline) || ev.name || "").toLowerCase();
+          const st = (comp.status && comp.status.type) || {};
+          const state = st.state || "pre"; // 'pre' | 'in' | 'post'
+          const detail = st.shortDetail || st.description || "";
+          return { ev, comp, comps, note, state, detail };
+        }
+
+        const parsedEvents = events.map(parseEspnEvent);
+
+        // A. Match 37 Non-CFP Bowls by exact team pair
+        BOWL_GAMES.forEach(g => {
+          const found = parsedEvents.find(pe => {
+            if (pe.comps.length < 2) return false;
+            const m10 = espnCompetitorMatchesTeam(pe.comps[0], g.t1) && espnCompetitorMatchesTeam(pe.comps[1], g.t2);
+            const m01 = espnCompetitorMatchesTeam(pe.comps[0], g.t2) && espnCompetitorMatchesTeam(pe.comps[1], g.t1);
+            return m10 || m01;
+          });
+          if (found) {
+            const c1 = espnCompetitorMatchesTeam(found.comps[0], g.t1) ? found.comps[0] : found.comps[1];
+            const c2 = c1 === found.comps[0] ? found.comps[1] : found.comps[0];
+            const s1 = c1 && c1.score != null ? Number(c1.score) : null;
+            const s2 = c2 && c2.score != null ? Number(c2.score) : null;
+            let winner = null;
+            if (found.state === "post") {
+              if (c1 && c1.winner) winner = 1;
+              else if (c2 && c2.winner) winner = 2;
+              else if (s1 != null && s2 != null && s1 !== s2) winner = s1 > s2 ? 1 : 2;
+            }
+            nextLive[g.id] = {
+              state: found.state,
+              detail: found.detail,
+              s1: found.state === "pre" ? null : s1,
+              s2: found.state === "pre" ? null : s2,
+              winner: winner,
+              espnId: found.ev.id
+            };
+          }
+        });
+
+        // B. Match 11 CFP Games (R1 by team pair; QF/SF/Natty by official bowl noteKey + teams)
+        CFP_GAMES.forEach(g => {
+          let found = null;
+          if (g.round === "r1") {
+            found = parsedEvents.find(pe => {
+              if (pe.comps.length < 2) return false;
+              const m10 = espnCompetitorMatchesTeam(pe.comps[0], g.t1) && espnCompetitorMatchesTeam(pe.comps[1], g.t2);
+              const m01 = espnCompetitorMatchesTeam(pe.comps[0], g.t2) && espnCompetitorMatchesTeam(pe.comps[1], g.t1);
+              return m10 || m01;
+            });
+          } else if (g.noteKey) {
+            found = parsedEvents.find(pe => pe.note.includes("playoff") && pe.note.includes(g.noteKey));
+            if (!found) found = parsedEvents.find(pe => pe.note.includes(g.noteKey));
+          }
+
+          if (found) {
+            let t1Name = g.t1;
+            let t2Name = g.t2;
+            let c1 = null;
+            let c2 = null;
+
+            if (g.round === "r1") {
+              c1 = espnCompetitorMatchesTeam(found.comps[0], g.t1) ? found.comps[0] : found.comps[1];
+              c2 = c1 === found.comps[0] ? found.comps[1] : found.comps[0];
+            } else {
+              // Match known bye team if present, else map ESPN competitors
+              if (g.t1) {
+                const idx = found.comps.findIndex(c => espnCompetitorMatchesTeam(c, g.t1));
+                if (idx >= 0) {
+                  c1 = found.comps[idx];
+                  c2 = found.comps[idx === 0 ? 1 : 0];
+                  t2Name = resolveCfpCanonicalName(c2) || null;
+                }
+              } else {
+                c1 = found.comps[0] || null;
+                c2 = found.comps[1] || null;
+                t1Name = resolveCfpCanonicalName(c1) || null;
+                t2Name = resolveCfpCanonicalName(c2) || null;
+              }
+            }
+
+            const s1 = c1 && c1.score != null ? Number(c1.score) : null;
+            const s2 = c2 && c2.score != null ? Number(c2.score) : null;
+            let winnerName = null;
+            if (found.state === "post") {
+              if (c1 && c1.winner) winnerName = t1Name || resolveCfpCanonicalName(c1);
+              else if (c2 && c2.winner) winnerName = t2Name || resolveCfpCanonicalName(c2);
+              else if (s1 != null && s2 != null && s1 !== s2) {
+                winnerName = s1 > s2 ? (t1Name || resolveCfpCanonicalName(c1)) : (t2Name || resolveCfpCanonicalName(c2));
+              }
+            }
+
+            nextLive[g.id] = {
+              state: found.state,
+              detail: found.detail,
+              s1: found.state === "pre" ? null : s1,
+              s2: found.state === "pre" ? null : s2,
+              t1Name: t1Name,
+              t2Name: t2Name,
+              winnerName: winnerName,
+              espnId: found.ev.id
+            };
+          }
+        });
+
+        liveResults = nextLive;
+        lastSyncTime = new Date();
+        syncError = null;
+        updateSyncBadge();
+        renderAll();
+        if (manualTrigger) showToast("ESPN live scores updated!");
+      } catch (err) {
+        syncError = err && err.message ? err.message : "Offline";
+        updateSyncBadge();
+        if (manualTrigger) showToast("Could not reach ESPN right now — using cached/manual scores.");
+      }
+    }
+
+    function updateSyncBadge() {
+      const dot = document.getElementById("syncDot");
+      const txt = document.getElementById("syncStatusText");
+      if (!dot || !txt) return;
+      const liveCount = Object.values(liveResults).filter(r => r.state === "in").length;
+      if (syncError) {
+        dot.className = "sync-dot err";
+        txt.textContent = "Offline mode";
+        return;
+      }
+      if (!lastSyncTime) {
+        dot.className = "sync-dot";
+        txt.textContent = "Ready";
+        return;
+      }
+      const timeStr = lastSyncTime.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+      if (liveCount > 0) {
+        dot.className = "sync-dot live";
+        txt.textContent = liveCount + " LIVE · Synced " + timeStr;
+      } else {
+        dot.className = "sync-dot";
+        txt.textContent = "Synced " + timeStr;
+      }
+    }
+
+    // =========================================================================
+    // 6. OFFICIAL RESULTS & SCORING ENGINE (WITH EXACT MAX POSSIBLE & CFP PATHS)
+    // =========================================================================
+    function getOfficialState() {
+      const pool = activePool();
+      const mw = pool.manualWinners || {};
+
+      // 37 Non-CFP Bowls
+      const bowlWinners = {}; // b1 -> 1 | 2 | null
+      BOWL_GAMES.forEach(g => {
+        if (mw[g.id] === 1 || mw[g.id] === 2) {
+          bowlWinners[g.id] = mw[g.id];
+        } else if (liveResults[g.id] && (liveResults[g.id].winner === 1 || liveResults[g.id].winner === 2)) {
+          bowlWinners[g.id] = liveResults[g.id].winner;
+        } else {
+          bowlWinners[g.id] = null;
+        }
+      });
+
+      // 11 CFP Games (cascade official winners into downstream matchups)
+      const cfpMatchups = {}; // id -> { t1, t2, winner, state, detail, s1, s2, isOverride }
+      const eliminatedCfp = new Set();
+
+      CFP_GAMES.forEach(g => {
+        const lr = liveResults[g.id] || {};
+        let t1 = g.t1;
+        let t2 = g.t2;
+
+        if (g.feeders) {
+          if (g.feeders[0]) t1 = (cfpMatchups[g.feeders[0]] && cfpMatchups[g.feeders[0]].winner) || lr.t1Name || null;
+          if (g.feeders[1]) t2 = (cfpMatchups[g.feeders[1]] && cfpMatchups[g.feeders[1]].winner) || lr.t2Name || null;
+        }
+
+        // Align ESPN scores with resolved t1 / t2
+        let s1 = lr.s1 != null ? lr.s1 : null;
+        let s2 = lr.s2 != null ? lr.s2 : null;
+        if (lr.t1Name && lr.t2Name && t1 && t2 && canonicalTeam(lr.t1Name) === canonicalTeam(t2) && canonicalTeam(lr.t2Name) === canonicalTeam(t1)) {
+          const tmp = s1; s1 = s2; s2 = tmp;
+        }
+
+        const isOverride = typeof mw[g.id] === "string" && mw[g.id].length > 0;
+        const winner = isOverride ? mw[g.id] : (lr.winnerName || null);
+
+        if (winner) {
+          if (t1 && t1 !== winner) eliminatedCfp.add(t1);
+          if (t2 && t2 !== winner) eliminatedCfp.add(t2);
+        }
+
+        cfpMatchups[g.id] = {
+          t1: t1,
+          t2: t2,
+          winner: winner,
+          state: isOverride ? "post" : (lr.state || "pre"),
+          detail: isOverride ? "Final (Override)" : (lr.detail || g.dt),
+          s1: s1,
+          s2: s2,
+          isOverride: isOverride
+        };
+      });
+
+      // Actual Championship combined total points (for tiebreaker sorting once Final)
+      const ch = cfpMatchups.champion;
+      const actualChampTotal = (ch && ch.state === "post" && ch.s1 != null && ch.s2 != null) ? (ch.s1 + ch.s2) : null;
+
+      let decidedCount = 0;
+      let liveCount = 0;
+      BOWL_GAMES.forEach(g => {
+        if (bowlWinners[g.id]) decidedCount++;
+        else if (liveResults[g.id] && liveResults[g.id].state === "in") liveCount++;
+      });
+      CFP_GAMES.forEach(g => {
+        if (cfpMatchups[g.id].winner) decidedCount++;
+        else if (cfpMatchups[g.id].state === "in") liveCount++;
+      });
+
+      return { bowlWinners, cfpMatchups, eliminatedCfp, decidedCount, liveCount, actualChampTotal };
+    }
+
+    function computeStandings() {
+      const pool = activePool();
+      const sc = pool.scoring || DEFAULT_POOL.scoring;
+      const official = getOfficialState();
+
+      const rows = (pool.players || []).map(player => {
+        let points = 0;
+        let maxPossible = 0;
+        let correct = 0;
+        let wrong = 0;
+
+        // 37 Bowls
+        BOWL_GAMES.forEach(g => {
+          const pick = player.bowls ? player.bowls[g.id] : null;
+          const win = official.bowlWinners[g.id];
+          const pts = Number(sc.bowl) || 0;
+          if (win) {
+            if (pick === win) { points += pts; maxPossible += pts; correct++; }
+            else { wrong++; }
+          } else if (pick === 1 || pick === 2) {
+            maxPossible += pts;
+          }
+        });
+
+        // 11 CFP Games
+        CFP_GAMES.forEach(g => {
+          const pick = player.cfp ? player.cfp[g.id] : null;
+          const m = official.cfpMatchups[g.id];
+          const pts = Number(sc[g.round]) || 0;
+
+          if (m.winner) {
+            if (pick && pick === m.winner) { points += pts; maxPossible += pts; correct++; }
+            else { wrong++; }
+          } else if (pick) {
+            // Still possible ONLY if team isn't eliminated AND (if matchup teams are known, pick is in that matchup)
+            let alive = !official.eliminatedCfp.has(pick);
+            if (alive && m.t1 && m.t2 && pick !== m.t1 && pick !== m.t2) {
+              alive = false;
+            }
+            if (alive) maxPossible += pts;
+          }
+        });
+
+        const champPick = (player.cfp && player.cfp.champion) || "";
+        let champState = "pending";
+        if (official.cfpMatchups.champion.winner) {
+          champState = champPick === official.cfpMatchups.champion.winner ? "won" : "lost";
+        } else if (champPick && official.eliminatedCfp.has(champPick)) {
+          champState = "lost";
+        }
+
+        const tbNum = player.tiebreaker !== "" && !isNaN(Number(player.tiebreaker)) ? Number(player.tiebreaker) : null;
+        const tbDiff = (official.actualChampTotal != null && tbNum != null) ? Math.abs(tbNum - official.actualChampTotal) : 9999;
+
+        return {
+          player,
+          points,
+          maxPossible,
+          correct,
+          wrong,
+          champPick,
+          champState,
+          tbNum,
+          tbDiff
+        };
+      });
+
+      rows.sort((a, b) => {
+        if (b.points !== a.points) return b.points - a.points;
+        if (b.correct !== a.correct) return b.correct - a.correct;
+        if (official.actualChampTotal != null && a.tbDiff !== b.tbDiff) return a.tbDiff - b.tbDiff;
+        if (b.maxPossible !== a.maxPossible) return b.maxPossible - a.maxPossible;
+        return a.player.name.localeCompare(b.player.name);
+      });
+
+      const topScore = rows.length ? rows[0].points : 0;
+      let prevPts = null;
+      let prevRank = 1;
+      rows.forEach((r, idx) => {
+        if (idx === 0) {
+          r.rank = 1;
+        } else if (r.points === prevPts) {
+          r.rank = prevRank;
+        } else {
+          r.rank = idx + 1;
+        }
+        prevPts = r.points;
+        prevRank = r.rank;
+
+        if (r.points === topScore) {
+          r.status = "Leader";
+          r.statusClass = "st-leader";
+        } else if (r.maxPossible < topScore) {
+          r.status = "Eliminated";
+          r.statusClass = "st-elim";
+        } else {
+          r.status = "Alive";
+          r.statusClass = "st-alive";
+        }
+      });
+
+      return { rows, official };
+    }
+
+    // =========================================================================
+    // 7. RENDERING — ALL 4 TABS
+    // =========================================================================
+    function esc(s) {
+      return String(s == null ? "" : s)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function formatCfpTeam(name) {
+      if (!name) return "TBD";
+      const info = CFP_TEAMS[name];
+      return info ? ("(" + info.seed + ") " + info.name) : name;
+    }
+
+    function renderSharedBanner() {
+      const banner = document.getElementById("sharedBanner");
+      const commNotice = document.getElementById("sharedModeCommNotice");
+      const retBtn = document.getElementById("bannerReturnLocalBtn");
+      const hasLocal = Boolean(localStorage.getItem(STORAGE_KEY));
+
+      if (isViewingShared && sharedPool) {
+        banner.classList.remove("hidden");
+        commNotice.classList.remove("hidden");
+        retBtn.classList.toggle("hidden", !hasLocal);
+      } else {
+        banner.classList.add("hidden");
+        commNotice.classList.add("hidden");
+      }
+    }
+
+    function renderLeaderboard() {
+      const { rows, official } = computeStandings();
+      const pool = activePool();
+      const sc = pool.scoring || DEFAULT_POOL.scoring;
+      const maxPoolPts = 37 * sc.bowl + 4 * sc.r1 + 4 * sc.qf + 2 * sc.sf + 1 * sc.champ;
+
+      // KPI Strip
+      const kpiGrid = document.getElementById("kpiGrid");
+      const leaderLabel = rows.length ? rows[0].player.name : "—";
+      const leaderPts = rows.length ? rows[0].points : 0;
+      kpiGrid.innerHTML =
+        '<div class="kpi-card"><div class="kpi-label">Current Leader</div><div class="kpi-val">' + esc(leaderLabel) + '</div><div class="kpi-sub">' + leaderPts + ' pts</div></div>' +
+        '<div class="kpi-card"><div class="kpi-label">Games Decided</div><div class="kpi-val">' + official.decidedCount + ' / 48</div><div class="kpi-sub">' + (48 - official.decidedCount) + ' remaining</div></div>' +
+        '<div class="kpi-card"><div class="kpi-label">Live Right Now</div><div class="kpi-val" style="color:' + (official.liveCount ? '#DC2626' : 'var(--navy)') + ';">' + official.liveCount + '</div><div class="kpi-sub">' + (official.liveCount ? 'ESPN Live Auto-Sync' : 'Next kickoff up soon') + '</div></div>' +
+        '<div class="kpi-card"><div class="kpi-label">Players in Pool</div><div class="kpi-val">' + rows.length + '</div><div class="kpi-sub">Max ' + maxPoolPts + ' pts possible</div></div>';
+
+      // Table body
+      const tbody = document.getElementById("leaderboardBody");
+      if (!rows.length) {
+        tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:2rem;color:var(--muted);">No players added yet. Open the <strong>Commissioner</strong> tab to add players!</td></tr>';
+      } else {
+        tbody.innerHTML = rows.map(r => {
+          const medal = r.rank === 1 ? "&#129351;" : r.rank === 2 ? "&#129352;" : r.rank === 3 ? "&#129353;" : ("#" + r.rank);
+          const champTxt = r.champPick ? formatCfpTeam(r.champPick) : "—";
+          const champCls = r.champState === "won" ? "won" : r.champState === "lost" ? "lost" : "";
+          const champIcon = r.champState === "won" ? "&#10003; " : r.champState === "lost" ? "&#10007; " : "&#127942; ";
+          return '<tr class="' + (r.rank === 1 ? "lb-row-leader" : "") + '">' +
+            '<td><span class="rank-badge ' + (r.rank === 1 ? "rank-1" : "") + '">' + medal + '</span></td>' +
+            '<td><button type="button" class="player-link" data-jump-bracket="' + esc(r.player.id) + '">' + esc(r.player.name) + '</button></td>' +
+            '<td><span class="pts-big">' + r.points + '</span></td>' +
+            '<td><strong>' + r.correct + '&ndash;' + r.wrong + '</strong></td>' +
+            '<td>' + r.maxPossible + ' pts</td>' +
+            '<td><span class="status-pill ' + r.statusClass + '">' + r.status + '</span></td>' +
+            '<td><span class="champ-chip ' + champCls + '">' + champIcon + esc(champTxt) + '</span></td>' +
+            '<td>' + (r.player.tiebreaker ? esc(r.player.tiebreaker) : "—") + '</td>' +
+          '</tr>';
+        }).join("");
+      }
+
+      const isFlat = sc.bowl === 1 && sc.r1 === 1 && sc.qf === 1 && sc.sf === 1 && sc.champ === 1;
+      document.getElementById("scoringSummaryNote").textContent = isFlat
+        ? ("Scoring: 1 pt Every Game (" + maxPoolPts + " pts max)")
+        : ("Scoring: Bowls " + sc.bowl + " · R1 " + sc.r1 + " · QF " + sc.qf + " · SF " + sc.sf + " · Champ " + sc.champ + " (" + maxPoolPts + " pts max)");
+
+      document.getElementById("printTimestamp").textContent =
+        "Updated " + new Date().toLocaleString() + " · " + official.decidedCount + "/48 games decided";
+    }
+
+    function renderGames() {
+      const pool = activePool();
+      const players = pool.players || [];
+      const sc = pool.scoring || DEFAULT_POOL.scoring;
+      const official = getOfficialState();
+      const mw = pool.manualWinners || {};
+      const todayIso = new Date().toISOString().slice(0, 10);
+      const q = gameSearch.trim().toLowerCase();
+
+      // Unified list of 48 games
+      const allGames = [];
+      BOWL_GAMES.forEach(g => {
+        const lr = liveResults[g.id] || {};
+        const isOv = mw[g.id] === 1 || mw[g.id] === 2;
+        const winSide = official.bowlWinners[g.id];
+        const state = isOv ? "post" : (lr.state || "pre");
+        allGames.push({
+          id: g.id, num: g.num, isCfp: false, pts: sc.bowl,
+          name: g.name, dt: g.dt, date: g.date,
+          t1: g.t1, t2: g.t2,
+          s1: lr.s1, s2: lr.s2,
+          state: state,
+          detail: isOv ? "Final (Override)" : (lr.detail || g.dt),
+          winSide: winSide,
+          winName: winSide === 1 ? g.t1 : winSide === 2 ? g.t2 : null,
+          isOverride: isOv
+        });
+      });
+
+      CFP_GAMES.forEach(g => {
+        const m = official.cfpMatchups[g.id];
+        allGames.push({
+          id: g.id, num: g.num, isCfp: true, pts: sc[g.round],
+          name: g.name, dt: g.dt, date: g.date,
+          t1: m.t1 ? formatCfpTeam(m.t1) : "TBD",
+          t2: m.t2 ? formatCfpTeam(m.t2) : "TBD",
+          rawT1: m.t1, rawT2: m.t2,
+          s1: m.s1, s2: m.s2,
+          state: m.state,
+          detail: m.detail,
+          winSide: m.winner && m.t1 === m.winner ? 1 : m.winner && m.t2 === m.winner ? 2 : null,
+          winName: m.winner,
+          isOverride: m.isOverride
+        });
+      });
+
+      const filtered = allGames.filter(g => {
+        if (gameFilter === "live" && !(g.state === "in" || g.date === todayIso)) return false;
+        if (gameFilter === "final" && g.state !== "post") return false;
+        if (gameFilter === "upcoming" && g.state !== "pre") return false;
+        if (gameFilter === "cfp" && !g.isCfp) return false;
+        if (q) {
+          const hay = (g.name + " " + g.t1 + " " + g.t2 + " " + g.dt).toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      const grid = document.getElementById("gamesGrid");
+      if (!filtered.length) {
+        grid.innerHTML = '<div class="card" style="grid-column:1/-1;"><div class="card-body" style="text-align:center;color:var(--muted);padding:2rem;">No games match that filter right now.</div></div>';
+        return;
+      }
+
+      grid.innerHTML = filtered.map(g => {
+        const badgeCls = g.isOverride ? "gs-override" : g.state === "in" ? "gs-live" : g.state === "post" ? "gs-final" : "gs-pre";
+        const badgeText = g.state === "in" ? ("&#128308; LIVE · " + esc(g.detail)) : g.state === "post" ? (g.isOverride ? "FINAL (MANUAL)" : "FINAL") : esc(g.dt);
+
+        function renderTeamRow(label, score, isWin, isLose) {
+          const sp = splitRank(label);
+          return '<div class="team-row ' + (isWin ? "winner" : isLose ? "loser" : "") + '">' +
+            '<div class="team-name">' +
+              (sp.rank ? '<span class="seed-badge">' + esc(sp.rank) + '</span>' : '') +
+              '<span>' + esc(sp.name) + (isWin ? ' &#10003;' : '') + '</span>' +
+            '</div>' +
+            '<div class="team-score">' + (score != null ? score : "—") + '</div>' +
+          '</div>';
+        }
+
+        const chips = players.map(p => {
+          let pickedLabel = "";
+          let cls = "none";
+          let icon = "";
+          if (!g.isCfp) {
+            const side = p.bowls ? p.bowls[g.id] : null;
+            if (side === 1 || side === 2) {
+              pickedLabel = stripRank(side === 1 ? g.t1 : g.t2);
+              if (g.winSide) {
+                cls = side === g.winSide ? "won" : "lost";
+                icon = side === g.winSide ? "&#10003; " : "&#10007; ";
+              } else {
+                cls = "";
+              }
+            } else {
+              pickedLabel = "No pick";
+            }
+          } else {
+            const pickTeam = p.cfp ? p.cfp[g.id] : "";
+            if (pickTeam) {
+              pickedLabel = pickTeam;
+              if (g.winName) {
+                cls = pickTeam === g.winName ? "won" : "lost";
+                icon = pickTeam === g.winName ? "&#10003; " : "&#10007; ";
+              } else if (official.eliminatedCfp.has(pickTeam)) {
+                cls = "lost";
+                icon = "&#10007; ";
+              } else {
+                cls = "";
+              }
+            } else {
+              pickedLabel = "No pick";
+            }
+          }
+          return '<span class="pick-chip ' + cls + '" title="' + esc(p.name + ": " + pickedLabel) + '">' + icon + '<strong>' + esc(p.name) + ':</strong> ' + esc(pickedLabel) + '</span>';
+        }).join("");
+
+        let overrideHtml = "";
+        if (showInlineOverrides) {
+          const canSet1 = !g.isCfp || Boolean(g.rawT1);
+          const canSet2 = !g.isCfp || Boolean(g.rawT2);
+          overrideHtml =
+            '<div class="override-bar">' +
+              '<span><strong>Set Winner:</strong></span>' +
+              '<div style="display:flex;gap:0.3rem;flex-wrap:wrap;">' +
+                '<button type="button" class="btn btn-outline btn-sm" ' + (canSet1 ? '' : 'disabled') + ' data-ov-game="' + g.id + '" data-ov-val="' + (g.isCfp ? esc(g.rawT1 || "") : "1") + '">' + esc(stripRank(g.t1)) + '</button>' +
+                '<button type="button" class="btn btn-outline btn-sm" ' + (canSet2 ? '' : 'disabled') + ' data-ov-game="' + g.id + '" data-ov-val="' + (g.isCfp ? esc(g.rawT2 || "") : "2") + '">' + esc(stripRank(g.t2)) + '</button>' +
+                (g.isOverride ? '<button type="button" class="btn btn-danger btn-sm" data-ov-game="' + g.id + '" data-ov-val="">&#8634; Auto</button>' : '') +
+              '</div>' +
+            '</div>';
+        }
+
+        return '<article class="game-card ' + (g.state === "in" ? "is-live" : "") + (g.isCfp ? " is-cfp" : "") + '">' +
+          '<div class="game-top">' +
+            '<div class="game-title"><span class="game-num">#' + g.num + '</span>' + esc(g.name) + ' <span style="color:var(--muted);font-weight:600;">(' + g.pts + ' pt' + (g.pts === 1 ? '' : 's') + ')</span></div>' +
+            '<span class="game-status ' + badgeCls + '">' + badgeText + '</span>' +
+          '</div>' +
+          '<div class="game-matchup">' +
+            renderTeamRow(g.t1, g.s1, g.winSide === 1, g.winSide === 2) +
+            renderTeamRow(g.t2, g.s2, g.winSide === 2, g.winSide === 1) +
+          '</div>' +
+          '<div class="game-picks-strip">' + chips + '</div>' +
+          overrideHtml +
+        '</article>';
+      }).join("");
+    }
+
+    function renderBracket() {
+      const pool = activePool();
+      const players = pool.players || [];
+      const official = getOfficialState();
+
+      // Populate view dropdown
+      const sel = document.getElementById("bracketViewSelect");
+      const currentVal = bracketView;
+      sel.innerHTML = '<option value="official">&#127942; Official Live CFP Bracket</option>' +
+        players.map(p => '<option value="' + esc(p.id) + '">' + esc(p.name) + '\'s Predicted Bracket</option>').join("");
+      if (currentVal !== "official" && !players.some(p => p.id === currentVal)) {
+        bracketView = "official";
+      }
+      sel.value = bracketView;
+
+      const selectedPlayer = bracketView === "official" ? null : players.find(p => p.id === bracketView);
+
+      function slotHtml(teamName, isPicked, officialWinner, slotScore, isElim) {
+        if (!teamName) {
+          return '<div class="b-slot tbd"><span>TBD</span><span>&mdash;</span></div>';
+        }
+        let cls = "";
+        let mark = "";
+        if (selectedPlayer) {
+          if (isPicked) {
+            if (officialWinner) {
+              cls = officialWinner === teamName ? "correct" : "wrong";
+              mark = officialWinner === teamName ? " &#10003;" : " &#10007;";
+            } else if (isElim) {
+              cls = "wrong";
+              mark = " &#10007;";
+            } else {
+              cls = "picked";
+              mark = " &#8226;";
+            }
+          }
+        } else {
+          if (officialWinner === teamName) {
+            cls = "correct";
+            mark = " &#10003;";
+          }
+        }
+        const info = CFP_TEAMS[teamName];
+        return '<div class="b-slot ' + cls + '">' +
+          '<span style="display:flex;align-items:center;gap:0.4rem;">' +
+            (info ? '<span class="seed-badge">' + info.seed + '</span>' : '') +
+            '<span>' + esc(teamName) + mark + '</span>' +
+          '</span>' +
+          '<span>' + (slotScore != null ? slotScore : "") + '</span>' +
+        '</div>';
+      }
+
+      function cardForGame(g) {
+        const off = official.cfpMatchups[g.id];
+        let t1 = off.t1;
+        let t2 = off.t2;
+        let pick = null;
+
+        if (selectedPlayer) {
+          const pcfp = selectedPlayer.cfp || {};
+          pick = pcfp[g.id] || null;
+          if (g.round === "r1") {
+            t1 = g.t1; t2 = g.t2;
+          } else if (g.round === "qf") {
+            t1 = g.t1;
+            t2 = pcfp[g.feeders[1]] || null;
+          } else if (g.round === "sf") {
+            t1 = pcfp[g.feeders[0]] || null;
+            t2 = pcfp[g.feeders[1]] || null;
+          } else {
+            t1 = pcfp.sf_1 || null;
+            t2 = pcfp.sf_2 || null;
+          }
+        }
+
+        const showScores = !selectedPlayer || (t1 === off.t1 && t2 === off.t2);
+        return '<div class="b-card ' + (g.id === "champion" ? "champ-card" : "") + '">' +
+          '<div class="b-card-hdr"><span>' + esc(g.shortName) + '</span><span>' + esc(off.state === "in" ? ("LIVE " + off.detail) : off.state === "post" ? "FINAL" : g.dt.replace(/^[A-Za-z., ]+,\s*/, "")) + '</span></div>' +
+          slotHtml(t1, pick === t1, off.winner, showScores ? off.s1 : null, t1 && official.eliminatedCfp.has(t1)) +
+          slotHtml(t2, pick === t2, off.winner, showScores ? off.s2 : null, t2 && official.eliminatedCfp.has(t2)) +
+        '</div>';
+      }
+
+      const r1Cards = CFP_GAMES.filter(g => g.round === "r1").map(cardForGame).join("");
+      const qfCards = CFP_GAMES.filter(g => g.round === "qf").map(cardForGame).join("");
+      const sfCards = CFP_GAMES.filter(g => g.round === "sf").map(cardForGame).join("");
+      const champGame = CFP_GAMES.find(g => g.id === "champion");
+      const champOff = official.cfpMatchups.champion;
+      const champTeam = selectedPlayer ? (selectedPlayer.cfp && selectedPlayer.cfp.champion) : champOff.winner;
+      const tbText = selectedPlayer
+        ? ("Tiebreaker Prediction: " + (selectedPlayer.tiebreaker || "—") + " pts")
+        : (official.actualChampTotal != null ? ("Final Combined Score: " + official.actualChampTotal + " pts") : "Jan. 25, 2027 · 7:30 PM ET");
+
+      document.getElementById("bracketBoard").innerHTML =
+        '<div class="bracket-col"><div class="bracket-col-hdr"><strong>FIRST ROUND</strong><span>Dec. 18–19 · Campus Sites</span></div><div class="bracket-slots">' + r1Cards + '</div></div>' +
+        '<div class="bracket-col"><div class="bracket-col-hdr"><strong>QUARTERFINALS</strong><span>Dec. 30–Jan. 1 · Seeds 1–4 Byes</span></div><div class="bracket-slots">' + qfCards + '</div></div>' +
+        '<div class="bracket-col"><div class="bracket-col-hdr"><strong>SEMIFINALS</strong><span>Jan. 14–15 · Orange &amp; Sugar</span></div><div class="bracket-slots">' + sfCards + '</div></div>' +
+        '<div class="bracket-col"><div class="bracket-col-hdr"><strong>NATIONAL CHAMPIONSHIP</strong><span>Jan. 25 · 7:30 PM ET</span></div><div class="bracket-slots">' +
+          cardForGame(champGame) +
+          '<div class="trophy-box">' +
+            '<div class="t-label">' + (selectedPlayer ? esc(selectedPlayer.name + "'s Champion") : "Official Champion") + '</div>' +
+            '<div class="t-icon">&#127942;</div>' +
+            '<div class="t-team">' + esc(champTeam ? formatCfpTeam(champTeam) : "TBD") + '</div>' +
+            '<div class="t-tb">' + esc(tbText) + '</div>' +
+          '</div>' +
+        '</div></div>';
+    }
+
+    function renderCommissioner() {
+      const pool = activePool();
+      const players = pool.players || [];
+      const sc = pool.scoring || DEFAULT_POOL.scoring;
+      const mwCount = Object.keys(pool.manualWinners || {}).length;
+
+      document.getElementById("shareMetaText").textContent =
+        players.length + " player" + (players.length === 1 ? "" : "s") + " ready to share · Scoring: " +
+        sc.bowl + "/" + sc.r1 + "/" + sc.qf + "/" + sc.sf + "/" + sc.champ +
+        (mwCount ? (" · " + mwCount + " manual override" + (mwCount === 1 ? "" : "s")) : "");
+
+      const list = document.getElementById("playerManageList");
+      if (!players.length) {
+        list.innerHTML = '<p style="color:var(--muted);text-align:center;">No players yet. Tap <strong>+ Add Player</strong> above!</p>';
+      } else {
+        list.innerHTML = players.map(p => {
+          const bCount = Object.keys(p.bowls || {}).filter(k => p.bowls[k] === 1 || p.bowls[k] === 2).length;
+          const cCount = CFP_KEYS.filter(k => p.cfp && p.cfp[k]).length;
+          return '<div class="player-manage-row">' +
+            '<div class="pm-info">' +
+              '<strong>' + esc(p.name) + '</strong>' +
+              '<span>Bowls: ' + bCount + '/37 · CFP: ' + cCount + '/11 · Champ: ' + esc((p.cfp && p.cfp.champion) || "—") + ' · TB: ' + esc(p.tiebreaker || "—") + '</span>' +
+            '</div>' +
+            '<div class="pm-actions">' +
+              '<button type="button" class="btn btn-outline btn-sm" data-edit-player="' + esc(p.id) + '">&#9999;&#65039; Edit</button>' +
+              '<button type="button" class="btn btn-danger btn-sm" data-del-player="' + esc(p.id) + '">Delete</button>' +
+            '</div>' +
+          '</div>';
+        }).join("");
+      }
+
+      document.getElementById("scBowl").value = sc.bowl;
+      document.getElementById("scR1").value = sc.r1;
+      document.getElementById("scQf").value = sc.qf;
+      document.getElementById("scSf").value = sc.sf;
+      document.getElementById("scChamp").value = sc.champ;
+
+      document.getElementById("overrideSummaryText").textContent = "Manual winner overrides: " + mwCount + " active";
+      document.getElementById("clearAllOverridesBtn").classList.toggle("hidden", mwCount === 0);
+    }
+
+    function renderAll() {
+      renderSharedBanner();
+      renderLeaderboard();
+      renderGames();
+      renderBracket();
+      renderCommissioner();
+    }
+
+    // =========================================================================
+    // 8. INTERACTIVE PLAYER MODAL (37 1-TAP BOWLS + CASCADING 12-TEAM CFP)
+    // =========================================================================
+    function openPlayerModal(playerId) {
+      ensureEditablePool();
+      editingPlayerId = playerId || null;
+      const existing = playerId ? localPool.players.find(p => p.id === playerId) : null;
+      draftPlayer = existing ? clone(existing) : {
+        id: "p_" + Date.now(),
+        name: "",
+        tiebreaker: "",
+        bowls: {},
+        cfp: {}
+      };
+      document.getElementById("modalTitle").textContent = existing ? ("Edit Player: " + existing.name) : "Add New Player";
+      document.getElementById("editPlayerName").value = draftPlayer.name;
+      document.getElementById("editPlayerTb").value = draftPlayer.tiebreaker;
+      renderPlayerEditorBody();
+      document.getElementById("playerModal").classList.remove("hidden");
+      document.body.style.overflow = "hidden";
+    }
+
+    function closePlayerModal() {
+      document.getElementById("playerModal").classList.add("hidden");
+      document.body.style.overflow = "";
+      draftPlayer = null;
+      editingPlayerId = null;
+    }
+
+    function cascadeCleanCfp(cfp) {
+      // Ensure downstream picks remain valid matches for their upstream feeders
+      const qfPairs = {
+        qf_1: ["Wake Forest", cfp.r1_1 || null],
+        qf_2: ["Georgia",     cfp.r1_2 || null],
+        qf_3: ["Notre Dame",  cfp.r1_3 || null],
+        qf_4: ["Utah",        cfp.r1_4 || null]
+      };
+      Object.keys(qfPairs).forEach(k => {
+        if (cfp[k] && !qfPairs[k].includes(cfp[k])) delete cfp[k];
+      });
+      const sfPairs = {
+        sf_1: [cfp.qf_1 || null, cfp.qf_2 || null],
+        sf_2: [cfp.qf_3 || null, cfp.qf_4 || null]
+      };
+      Object.keys(sfPairs).forEach(k => {
+        if (cfp[k] && !sfPairs[k].includes(cfp[k])) delete cfp[k];
+      });
+      const chPair = [cfp.sf_1 || null, cfp.sf_2 || null];
+      if (cfp.champion && !chPair.includes(cfp.champion)) delete cfp.champion;
+    }
+
+    function renderPlayerEditorBody() {
+      if (!draftPlayer) return;
+      cascadeCleanCfp(draftPlayer.cfp);
+
+      // 37 Bowl Tap Pickers
+      let bPicked = 0;
+      document.getElementById("editBowlGrid").innerHTML = BOWL_GAMES.map(g => {
+        const v = draftPlayer.bowls[g.id];
+        if (v === 1 || v === 2) bPicked++;
+        return '<div class="bp-row ' + (v ? "" : "unpicked") + '">' +
+          '<div class="bp-meta"><span>#' + g.num + ' ' + esc(g.name) + '</span><span>' + esc(g.dt.split("·")[0]) + '</span></div>' +
+          '<div class="bp-btns">' +
+            '<button type="button" class="tap-team ' + (v === 1 ? "selected" : "") + '" data-pick-bowl="' + g.id + '" data-side="1">' + esc(g.t1) + '</button>' +
+            '<button type="button" class="tap-team ' + (v === 2 ? "selected" : "") + '" data-pick-bowl="' + g.id + '" data-side="2">' + esc(g.t2) + '</button>' +
+          '</div>' +
+        '</div>';
+      }).join("");
+
+      const bBadge = document.getElementById("editBowlCountBadge");
+      bBadge.textContent = bPicked + " / 37 Picked";
+      bBadge.classList.toggle("done", bPicked === 37);
+
+      // Cascading 12-Team CFP Picker
+      const c = draftPlayer.cfp;
+      const cPicked = CFP_KEYS.filter(k => Boolean(c[k])).length;
+
+      function cfpPairHtml(g, t1, t2) {
+        return '<div class="cfp-match-picker">' +
+          '<div class="cfp-match-label">' + esc(g.shortName) + '</div>' +
+          '<div class="bp-btns">' +
+            '<button type="button" class="tap-team ' + (t1 && c[g.id] === t1 ? "selected" : "") + '" ' + (t1 ? '' : 'disabled') + ' data-pick-cfp="' + g.id + '" data-team="' + esc(t1 || "") + '">' + esc(t1 ? formatCfpTeam(t1) : "Pick prior") + '</button>' +
+            '<button type="button" class="tap-team ' + (t2 && c[g.id] === t2 ? "selected" : "") + '" ' + (t2 ? '' : 'disabled') + ' data-pick-cfp="' + g.id + '" data-team="' + esc(t2 || "") + '">' + esc(t2 ? formatCfpTeam(t2) : "Pick prior") + '</button>' +
+          '</div>' +
+        '</div>';
+      }
+
+      document.getElementById("editCfpGrid").innerHTML =
+        '<div class="cfp-round-box"><h4>1. First Round</h4>' +
+          CFP_GAMES.filter(g => g.round === "r1").map(g => cfpPairHtml(g, g.t1, g.t2)).join("") +
+        '</div>' +
+        '<div class="cfp-round-box"><h4>2. Quarterfinals</h4>' +
+          CFP_GAMES.filter(g => g.round === "qf").map(g => cfpPairHtml(g, g.t1, c[g.feeders[1]] || null)).join("") +
+        '</div>' +
+        '<div class="cfp-round-box"><h4>3. Semifinals</h4>' +
+          CFP_GAMES.filter(g => g.round === "sf").map(g => cfpPairHtml(g, c[g.feeders[0]] || null, c[g.feeders[1]] || null)).join("") +
+        '</div>' +
+        '<div class="cfp-round-box"><h4>4. National Championship</h4>' +
+          cfpPairHtml(CFP_GAMES[10], c.sf_1 || null, c.sf_2 || null) +
+          '<div style="margin-top:0.5rem;padding:0.65rem;border-radius:10px;background:var(--navy);color:#fff;text-align:center;border:2px solid var(--gold);">' +
+            '<div style="font-size:0.7rem;color:var(--gold-bright);font-weight:800;">PICKED CHAMPION</div>' +
+            '<div style="font-size:1rem;font-weight:900;margin-top:3px;">&#127942; ' + esc(c.champion ? formatCfpTeam(c.champion) : "Select above") + '</div>' +
+          '</div>' +
+        '</div>';
+
+      const cBadge = document.getElementById("editCfpCountBadge");
+      cBadge.textContent = cPicked + " / 11 Picked";
+      cBadge.classList.toggle("done", cPicked === 11);
+
+      document.getElementById("editFooterSummary").textContent = (bPicked + cPicked) + " / 48 total picks selected";
+    }
+
+    // =========================================================================
+    // 9. UI HELPERS & EVENT WIRING
+    // =========================================================================
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 3200);
+    }
+
+    function switchTab(tabName) {
+      activeTab = tabName;
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        const on = btn.dataset.tab === tabName;
+        btn.classList.toggle("active", on);
+        btn.setAttribute("aria-selected", on ? "true" : "false");
+      });
+      ["leaderboard", "games", "bracket", "commissioner"].forEach(id => {
+        document.getElementById("tab-" + id).classList.toggle("hidden", id !== tabName);
+      });
+    }
+
+    async function copyFamilyShareLink() {
+      const pool = activePool();
+      const hash = await encodePoolToHash(pool);
+      const base = (window.location.origin && window.location.origin !== "null")
+        ? (window.location.origin + window.location.pathname)
+        : "https://illusorybias.github.io/dapper-dan-2026/";
+      const url = base + hash;
+
+      let copied = false;
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(url);
+          copied = true;
+        }
+      } catch (_e) {}
+
+      if (!copied) {
+        const ta = document.createElement("textarea");
+        ta.value = url;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try { copied = document.execCommand("copy"); } catch (_e) {}
+        document.body.removeChild(ta);
+      }
+
+      document.getElementById("shareMetaText").textContent =
+        "Share link ready (" + url.length + " chars · " + pool.players.length + " player" + (pool.players.length === 1 ? "" : "s") + ")";
+      showToast(copied ? "Copied! Paste right into your family group text!" : "Link ready — select and copy from address bar.");
+      if (!copied) {
+        window.prompt("Copy your family share link:", url);
+      }
+    }
+
+    function wireEvents() {
+      // Main tabs
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+      });
+
+      // Refresh ESPN
+      document.getElementById("refreshBtn").addEventListener("click", () => syncEspnScores(true));
+
+      // Print standings
+      document.getElementById("printStandingsBtn").addEventListener("click", () => window.print());
+
+      // Leaderboard jump to bracket
+      document.getElementById("leaderboardBody").addEventListener("click", e => {
+        const btn = e.target.closest("[data-jump-bracket]");
+        if (!btn) return;
+        bracketView = btn.dataset.jumpBracket;
+        renderBracket();
+        switchTab("bracket");
+      });
+
+      // Game filters & search
+      document.getElementById("gameFilterPills").addEventListener("click", e => {
+        const btn = e.target.closest("[data-filter]");
+        if (!btn) return;
+        gameFilter = btn.dataset.filter;
+        document.querySelectorAll("#gameFilterPills .pill-btn").forEach(b => b.classList.toggle("active", b === btn));
+        renderGames();
+      });
+      document.getElementById("gameSearchInput").addEventListener("input", e => {
+        gameSearch = e.target.value;
+        renderGames();
+      });
+      document.getElementById("toggleInlineOverrides").addEventListener("change", e => {
+        showInlineOverrides = e.target.checked;
+        renderGames();
+      });
+
+      // Inline Manual Winner Overrides
+      document.getElementById("gamesGrid").addEventListener("click", e => {
+        const btn = e.target.closest("[data-ov-game]");
+        if (!btn) return;
+        ensureEditablePool();
+        const gid = btn.dataset.ovGame;
+        const val = btn.dataset.ovVal;
+        if (!val) {
+          delete localPool.manualWinners[gid];
+          showToast("Cleared manual override — back to ESPN auto!");
+        } else {
+          localPool.manualWinners[gid] = (val === "1" || val === "2") ? Number(val) : val;
+          showToast("Official winner override saved!");
+        }
+        saveLocalPool();
+        renderAll();
+      });
+
+      // Bracket selector
+      document.getElementById("bracketViewSelect").addEventListener("change", e => {
+        bracketView = e.target.value;
+        renderBracket();
+      });
+
+      // Shared link banner & commissioner actions
+      function loadSharedIntoEditor() {
+        ensureEditablePool();
+        renderAll();
+      }
+      function returnToLocalPool() {
+        isViewingShared = false;
+        if (window.location.hash && window.location.hash.startsWith("#p=")) {
+          try { history.replaceState(null, "", window.location.pathname + window.location.search); } catch (_e) {}
+        }
+        renderAll();
+        showToast("Returned to your saved local pool.");
+      }
+      document.getElementById("bannerLoadEditorBtn").addEventListener("click", loadSharedIntoEditor);
+      document.getElementById("commLoadSharedBtn").addEventListener("click", loadSharedIntoEditor);
+      document.getElementById("bannerReturnLocalBtn").addEventListener("click", returnToLocalPool);
+      document.getElementById("commUseLocalBtn").addEventListener("click", returnToLocalPool);
+
+      // Copy share link
+      document.getElementById("copyShareLinkBtn").addEventListener("click", copyFamilyShareLink);
+
+      // Add / Edit / Delete players
+      document.getElementById("addPlayerBtn").addEventListener("click", () => openPlayerModal(null));
+      document.getElementById("playerManageList").addEventListener("click", e => {
+        const editBtn = e.target.closest("[data-edit-player]");
+        if (editBtn) { openPlayerModal(editBtn.dataset.editPlayer); return; }
+        const delBtn = e.target.closest("[data-del-player]");
+        if (delBtn) {
+          ensureEditablePool();
+          const target = localPool.players.find(p => p.id === delBtn.dataset.delPlayer);
+          if (!target) return;
+          if (!window.confirm("Remove " + target.name + " from the pool?")) return;
+          localPool.players = localPool.players.filter(p => p.id !== target.id);
+          saveLocalPool();
+          renderAll();
+          showToast("Removed " + target.name + ".");
+        }
+      });
+
+      // Modal events
+      document.getElementById("closeModalBtn").addEventListener("click", closePlayerModal);
+      document.getElementById("cancelModalBtn").addEventListener("click", closePlayerModal);
+      document.getElementById("editBowlGrid").addEventListener("click", e => {
+        const btn = e.target.closest("[data-pick-bowl]");
+        if (!btn || !draftPlayer) return;
+        draftPlayer.bowls[btn.dataset.pickBowl] = Number(btn.dataset.side);
+        renderPlayerEditorBody();
+      });
+      document.getElementById("editCfpGrid").addEventListener("click", e => {
+        const btn = e.target.closest("[data-pick-cfp]");
+        if (!btn || !draftPlayer || btn.disabled) return;
+        draftPlayer.cfp[btn.dataset.pickCfp] = btn.dataset.team;
+        renderPlayerEditorBody();
+      });
+      document.getElementById("savePlayerBtn").addEventListener("click", () => {
+        if (!draftPlayer) return;
+        const name = document.getElementById("editPlayerName").value.trim();
+        if (!name) {
+          showToast("Please enter a player name first!");
+          document.getElementById("editPlayerName").focus();
+          return;
+        }
+        draftPlayer.name = name;
+        draftPlayer.tiebreaker = document.getElementById("editPlayerTb").value.trim();
+        const idx = localPool.players.findIndex(p => p.id === draftPlayer.id);
+        if (idx >= 0) localPool.players[idx] = draftPlayer;
+        else localPool.players.push(draftPlayer);
+        saveLocalPool();
+        closePlayerModal();
+        renderAll();
+        showToast("Saved " + name + "'s picks!");
+      });
+
+      // Scoring presets & custom inputs
+      function applyScoring(obj) {
+        ensureEditablePool();
+        localPool.scoring = obj;
+        saveLocalPool();
+        renderAll();
+      }
+      document.getElementById("presetFlatBtn").addEventListener("click", () => {
+        applyScoring({ bowl: 1, r1: 1, qf: 1, sf: 1, champ: 1 });
+        showToast("Scoring set to 1 pt Every Game!");
+      });
+      document.getElementById("presetEscBtn").addEventListener("click", () => {
+        applyScoring({ bowl: 1, r1: 2, qf: 3, sf: 5, champ: 10 });
+        showToast("Scoring set to Escalating CFP (1·2·3·5·10)!");
+      });
+      ["scBowl", "scR1", "scQf", "scSf", "scChamp"].forEach(id => {
+        document.getElementById(id).addEventListener("change", () => {
+          applyScoring({
+            bowl: Math.max(0, Number(document.getElementById("scBowl").value) || 0),
+            r1: Math.max(0, Number(document.getElementById("scR1").value) || 0),
+            qf: Math.max(0, Number(document.getElementById("scQf").value) || 0),
+            sf: Math.max(0, Number(document.getElementById("scSf").value) || 0),
+            champ: Math.max(0, Number(document.getElementById("scChamp").value) || 0)
+          });
+        });
+      });
+
+      // Overrides management shortcut
+      document.getElementById("openOverridesTabBtn").addEventListener("click", () => {
+        showInlineOverrides = true;
+        document.getElementById("toggleInlineOverrides").checked = true;
+        renderGames();
+        switchTab("games");
+        showToast("Tap any team below a game to set an official override.");
+      });
+      document.getElementById("clearAllOverridesBtn").addEventListener("click", () => {
+        ensureEditablePool();
+        localPool.manualWinners = {};
+        saveLocalPool();
+        renderAll();
+        showToast("All manual overrides cleared!");
+      });
+
+      // Export / Import JSON backup
+      document.getElementById("exportJsonBtn").addEventListener("click", () => {
+        const data = JSON.stringify(activePool(), null, 2);
+        const blob = new Blob([data], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "dapper-dan-2026-pool-backup.json";
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast("Exported pool backup JSON!");
+      });
+      document.getElementById("importJsonBtn").addEventListener("click", () => {
+        document.getElementById("importJsonFile").click();
+      });
+      document.getElementById("importJsonFile").addEventListener("change", e => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result || ""));
+            if (!parsed || !Array.isArray(parsed.players) || !parsed.scoring) {
+              throw new Error("Invalid format");
+            }
+            parsed.manualWinners = parsed.manualWinners || {};
+            localPool = parsed;
+            isViewingShared = false;
+            saveLocalPool();
+            renderAll();
+            showToast("Imported backup (" + parsed.players.length + " players)!");
+          } catch (_err) {
+            showToast("Could not read that JSON backup file.");
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = "";
+      });
+
+      // PWA Install Prompt
+      window.addEventListener("beforeinstallprompt", e => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        document.getElementById("installPwaBtn").classList.remove("hidden");
+      });
+      document.getElementById("installPwaBtn").addEventListener("click", async () => {
+        if (!deferredInstallPrompt) return;
+        deferredInstallPrompt.prompt();
+        await deferredInstallPrompt.userChoice;
+        deferredInstallPrompt = null;
+        document.getElementById("installPwaBtn").classList.add("hidden");
+      });
+    }
+
+    // =========================================================================
+    // 10. BOOTSTRAP
+    // =========================================================================
+    async function init() {
+      wireEvents();
+
+      // Load shared pool from URL hash if present (view-only protection!)
+      if (window.location.hash && window.location.hash.startsWith("#p=")) {
+        const decoded = await decodePoolFromHash(window.location.hash);
+        if (decoded) {
+          sharedPool = decoded;
+          isViewingShared = true;
+        }
+      }
+
+      renderAll();
+      syncEspnScores(false);
+
+      // Auto-refresh every 90s when games are live
+      setInterval(() => {
+        const hasLive = Object.values(liveResults).some(r => r.state === "in");
+        if (hasLive && !document.hidden) syncEspnScores(false);
+      }, 90000);
+
+      // Register Service Worker only on http/https (zero errors when opened offline via file://)
+      if ("serviceWorker" in navigator && (window.location.protocol === "https:" || window.location.protocol === "http:")) {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      }
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", init);
+    } else {
+      init();
+    }
+  })();
+  </script>
+</body>
+</html>
