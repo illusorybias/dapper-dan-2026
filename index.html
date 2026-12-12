@@ -1124,7 +1124,7 @@
                 <th>Max Possible</th>
                 <th>Status</th>
                 <th>Champion Pick</th>
-                <th>Champ Score</th>
+                <th>Tiebreak</th>
                 <th class="no-print" style="text-align:right;">Share / PDF</th>
               </tr>
             </thead>
@@ -1321,7 +1321,7 @@
             <span class="pdf-guarantee-pill">&#10003; STRICT 1-PAGE LANDSCAPE</span>
             <h3>&#127941; User Leaderboard</h3>
             <p>
-              Full family standings with Rank, Points, W&ndash;L, Win %, Max Possible, Champion Pick status, Champ Score Tiebreaker, Games Behind, Champion Consensus &amp; Next Up!
+              Full family standings with Rank, Points, W&ndash;L, Win %, Max Possible, Champion Pick status, Tiebreaker (Total Champ Points), Games Behind, Champion Consensus &amp; Next Up!
             </p>
             <div style="font-size:0.78rem;color:var(--navy);background:var(--surface-alt);border:1px solid var(--border);border-radius:8px;padding:0.55rem 0.7rem;" id="pdfLeaderboardMeta">
               Auto-scales cleanly for 1 to 30+ players on 1 page.
@@ -1500,19 +1500,14 @@
         <button type="button" class="btn btn-ghost-light btn-sm" id="closeModalBtn">&times; Close</button>
       </div>
       <div class="modal-body">
-        <div style="display:grid;grid-template-columns:1.25fr 1.75fr;gap:0.75rem;margin-bottom:0.5rem;">
+        <div style="display:grid;grid-template-columns:2fr 1fr;gap:0.75rem;margin-bottom:0.5rem;">
           <div class="field-group">
             <label for="editPlayerName">Player Name</label>
             <input type="text" id="editPlayerName" class="field-input" placeholder="e.g., Alan" maxlength="40" />
           </div>
           <div class="field-group">
-            <label id="editPlayerTbLabel">Championship Final Score Tiebreaker (Winner &ndash; Loser)</label>
-            <div style="display:flex;align-items:center;gap:0.45rem;">
-              <input type="number" id="editPlayerTbW" class="field-input" placeholder="27" min="0" max="150" aria-label="Championship winner score" style="width:92px;text-align:center;" />
-              <span style="font-weight:900;font-size:1.1rem;color:var(--navy);">&ndash;</span>
-              <input type="number" id="editPlayerTbL" class="field-input" placeholder="21" min="0" max="150" aria-label="Championship loser score" style="width:92px;text-align:center;" />
-              <span id="editPlayerTbTeams" style="font-size:0.78rem;font-weight:700;color:var(--muted);">Winner &ndash; Loser</span>
-            </div>
+            <label for="editPlayerTb">Tiebreaker (Total Champ Points)</label>
+            <input type="number" id="editPlayerTb" class="field-input" placeholder="e.g., 48" min="0" max="200" />
           </div>
         </div>
 
@@ -1630,7 +1625,7 @@
         {
           id: "p_jeremy",
           name: "Jeremy",
-          tiebreaker: "27-21",
+          tiebreaker: "48",
           bowls: {
             b1: 1, b2: 2, b3: 1, b4: 2, b5: 2, b6: 2, b7: 1, b8: 2, b9: 1, b10: 2,
             b11: 2, b12: 1, b13: 2, b14: 2, b15: 1, b16: 2, b17: 2, b18: 2, b19: 1, b20: 2,
@@ -2294,16 +2289,9 @@
         };
       });
 
-      // Actual Championship Final Score (Winner - Loser) & combined total for tiebreaker sorting once Final
+      // Actual Championship combined total points (for tiebreaker sorting once Final)
       const ch = cfpMatchups.champion;
-      let actualChampWin = null;
-      let actualChampLose = null;
-      let actualChampTotal = null;
-      if (ch && ch.state === "post" && ch.s1 != null && ch.s2 != null) {
-        actualChampWin = Math.max(ch.s1, ch.s2);
-        actualChampLose = Math.min(ch.s1, ch.s2);
-        actualChampTotal = ch.s1 + ch.s2;
-      }
+      const actualChampTotal = (ch && ch.state === "post" && ch.s1 != null && ch.s2 != null) ? (ch.s1 + ch.s2) : null;
 
       let decidedCount = 0;
       let liveCount = 0;
@@ -2316,23 +2304,18 @@
         else if (cfpMatchups[g.id].state === "in") liveCount++;
       });
 
-      return { bowlWinners, cfpMatchups, eliminatedCfp, decidedCount, liveCount, actualChampWin, actualChampLose, actualChampTotal };
+      return { bowlWinners, cfpMatchups, eliminatedCfp, decidedCount, liveCount, actualChampTotal };
     }
 
-    function parseTiebreakerScore(raw) {
-      const s = String(raw == null ? "" : raw).trim();
-      if (!s) return { w: null, l: null, total: null, display: "" };
-      const m = s.match(/^(\d{1,3})\s*[-–—:]\s*(\d{1,3})$/);
-      if (m) {
-        const a = Number(m[1]), b = Number(m[2]);
-        const w = Math.max(a, b), l = Math.min(a, b);
-        return { w, l, total: w + l, display: a + "-" + b };
-      }
-      if (/^\d{1,3}$/.test(s)) {
-        const tot = Number(s);
-        return { w: null, l: null, total: tot, display: s };
-      }
-      return { w: null, l: null, total: null, display: s };
+    function normalizeTiebreakerTotal(tb) {
+      if (tb == null) return null;
+      const s = String(tb).trim();
+      if (!s) return null;
+      // Gracefully auto-sum any v4 "27-21" score string into total points (48)
+      const pair = s.match(/^(\d{1,3})\s*[-–—:]\s*(\d{1,3})$/);
+      if (pair) return Number(pair[1]) + Number(pair[2]);
+      const n = Number(s);
+      return Number.isFinite(n) && n >= 0 ? Math.round(n) : null;
     }
 
     function computeStandings() {
@@ -2386,12 +2369,10 @@
           champState = "lost";
         }
 
-        const tb = parseTiebreakerScore(player.tiebreaker);
-        const tbScoreDiff = (official.actualChampWin != null && tb.w != null && tb.l != null)
-          ? (Math.abs(tb.w - official.actualChampWin) + Math.abs(tb.l - official.actualChampLose))
-          : 9999;
-        const tbTotalDiff = (official.actualChampTotal != null && tb.total != null)
-          ? Math.abs(tb.total - official.actualChampTotal)
+        const tbTotal = normalizeTiebreakerTotal(player.tiebreaker);
+        const tbDisplay = tbTotal != null ? String(tbTotal) : "";
+        const tbDiff = (official.actualChampTotal != null && tbTotal != null)
+          ? Math.abs(tbTotal - official.actualChampTotal)
           : 9999;
 
         return {
@@ -2402,17 +2383,16 @@
           wrong,
           champPick,
           champState,
-          tbDisplay: tb.display,
-          tbScoreDiff,
-          tbTotalDiff
+          tbTotal,
+          tbDisplay,
+          tbDiff
         };
       });
 
       rows.sort((a, b) => {
         if (b.points !== a.points) return b.points - a.points;
         if (b.correct !== a.correct) return b.correct - a.correct;
-        if (official.actualChampWin != null && a.tbScoreDiff !== b.tbScoreDiff) return a.tbScoreDiff - b.tbScoreDiff;
-        if (official.actualChampTotal != null && a.tbTotalDiff !== b.tbTotalDiff) return a.tbTotalDiff - b.tbTotalDiff;
+        if (official.actualChampTotal != null && a.tbDiff !== b.tbDiff) return a.tbDiff - b.tbDiff;
         if (b.maxPossible !== a.maxPossible) return b.maxPossible - a.maxPossible;
         return a.player.name.localeCompare(b.player.name);
       });
@@ -2767,9 +2747,10 @@
       const champGame = CFP_GAMES.find(g => g.id === "champion");
       const champOff = official.cfpMatchups.champion;
       const champTeam = selectedPlayer ? (selectedPlayer.cfp && selectedPlayer.cfp.champion) : champOff.winner;
+      const selTb = selectedPlayer ? normalizeTiebreakerTotal(selectedPlayer.tiebreaker) : null;
       const tbText = selectedPlayer
-        ? ("Tiebreaker Score: " + (parseTiebreakerScore(selectedPlayer.tiebreaker).display || "—"))
-        : (official.actualChampWin != null ? ("Final Score: " + official.actualChampWin + "-" + official.actualChampLose) : "Jan. 25, 2027 · 7:30 PM ET");
+        ? (selTb != null ? ("Tiebreaker Prediction: " + selTb + " pts") : "Tiebreaker: —")
+        : (official.actualChampTotal != null ? ("Final Total Points: " + official.actualChampTotal + " pts") : "Jan. 25, 2027 · 7:30 PM ET");
 
       document.getElementById("bracketBoard").innerHTML =
         '<div class="bracket-col"><div class="bracket-col-hdr"><strong>FIRST ROUND</strong><span>Dec. 18–19 · Campus Sites</span></div><div class="bracket-slots">' + r1Cards + '</div></div>' +
@@ -2804,10 +2785,11 @@
         list.innerHTML = players.map(p => {
           const bCount = Object.keys(p.bowls || {}).filter(k => p.bowls[k] === 1 || p.bowls[k] === 2).length;
           const cCount = CFP_KEYS.filter(k => p.cfp && p.cfp[k]).length;
+          const tbVal = normalizeTiebreakerTotal(p.tiebreaker);
           return '<div class="player-manage-row">' +
             '<div class="pm-info">' +
               '<strong>' + esc(p.name) + '</strong>' +
-              '<span>Bowls: ' + bCount + '/37 · CFP: ' + cCount + '/11 · Champ: ' + esc((p.cfp && p.cfp.champion) || "—") + ' · TB: ' + esc(p.tiebreaker || "—") + '</span>' +
+              '<span>Bowls: ' + bCount + '/37 · CFP: ' + cCount + '/11 · Champ: ' + esc((p.cfp && p.cfp.champion) || "—") + ' · TB: ' + (tbVal != null ? esc(tbVal) : "—") + '</span>' +
             '</div>' +
             '<div class="pm-actions">' +
               '<button type="button" class="btn btn-outline btn-sm" data-edit-player="' + esc(p.id) + '">&#9999;&#65039; Edit</button>' +
@@ -2851,9 +2833,8 @@
       };
       document.getElementById("modalTitle").textContent = existing ? ("Edit Player: " + existing.name) : "Add New Player";
       document.getElementById("editPlayerName").value = draftPlayer.name;
-      const tbParsed = parseTiebreakerScore(draftPlayer.tiebreaker);
-      document.getElementById("editPlayerTbW").value = tbParsed.w != null ? String(tbParsed.w) : "";
-      document.getElementById("editPlayerTbL").value = tbParsed.l != null ? String(tbParsed.l) : "";
+      const tbNorm = normalizeTiebreakerTotal(draftPlayer.tiebreaker);
+      document.getElementById("editPlayerTb").value = tbNorm != null ? String(tbNorm) : "";
       renderPlayerEditorBody();
       document.getElementById("playerModal").classList.remove("hidden");
       document.body.style.overflow = "hidden";
@@ -2947,14 +2928,6 @@
       cBadge.classList.toggle("done", cPicked === 11);
 
       document.getElementById("editFooterSummary").textContent = (bPicked + cPicked) + " / 48 total picks selected";
-
-      // Update dynamic Champion vs Runner-Up label beside score tiebreaker inputs
-      const tbTeamsEl = document.getElementById("editPlayerTbTeams");
-      if (tbTeamsEl) {
-        const ch = c.champion || "";
-        const ru = ch ? (c.sf_1 === ch ? c.sf_2 : c.sf_2 === ch ? c.sf_1 : "") : "";
-        tbTeamsEl.textContent = ch && ru ? (ch + " over " + ru) : ch ? (ch + " (Winner – Loser)") : "Winner – Loser";
-      }
     }
 
     // =========================================================================
@@ -3157,11 +3130,8 @@
           return;
         }
         draftPlayer.name = name;
-        const tbW = document.getElementById("editPlayerTbW").value.trim();
-        const tbL = document.getElementById("editPlayerTbL").value.trim();
-        if (tbW !== "" && tbL !== "") draftPlayer.tiebreaker = tbW + "-" + tbL;
-        else if (tbW !== "") draftPlayer.tiebreaker = tbW + "-0";
-        else draftPlayer.tiebreaker = "";
+        const tbNormSave = normalizeTiebreakerTotal(document.getElementById("editPlayerTb").value);
+        draftPlayer.tiebreaker = tbNormSave != null ? String(tbNormSave) : "";
         const idx = localPool.players.findIndex(p => p.id === draftPlayer.id);
         if (idx >= 0) localPool.players[idx] = draftPlayer;
         else localPool.players.push(draftPlayer);
@@ -3924,7 +3894,7 @@
         { lbl: "POINTS", val: String(row.points), w: 50, gold: false },
         { lbl: "RECORD", val: row.correct + "-" + row.wrong, w: 54, gold: false },
         { lbl: "MAX PTS", val: String(row.maxPossible), w: 52, gold: false },
-        { lbl: "TB SCORE", val: parseTiebreakerScore(player.tiebreaker).display || "-", w: 54, gold: false },
+        { lbl: "TIEBREAK", val: row.tbDisplay || "-", w: 54, gold: false },
         { lbl: "CHAMPION PICK", val: pcfp.champion ? formatCfpTeam(pcfp.champion) : "TBD", w: 102, gold: true }
       ];
       let kx = 396;
@@ -4021,7 +3991,7 @@
           pdf.fillRect(cx, ry, colW, rowH, "#0B1F3A");
           const msg = cIdx === 1
             ? ("Status: " + row.status.toUpperCase() + "  |  Points: " + row.points + " (Max " + row.maxPossible + ")")
-            : ("Bowls Decided: " + BOWL_GAMES.filter(g => official.bowlWinners[g.id]).length + "/37  |  Champ Score TB: " + (parseTiebreakerScore(player.tiebreaker).display || "-"));
+            : ("Bowls Decided: " + BOWL_GAMES.filter(g => official.bowlWinners[g.id]).length + "/37  |  Tiebreaker: " + (row.tbDisplay ? (row.tbDisplay + " pts") : "-"));
           pdf.fitText(msg, cx + 6, ry + (rowH - 6.4) / 2, colW - 12, "B", 6.6, 5.5, "#F2C94C", "center");
         }
 
@@ -4194,15 +4164,11 @@
       pdf.fitText(champLabel, cardX + 14, cardBot + 13, bColW - 28, "B", 10.0, 7.2, chFg, "center");
 
       // Tiebreaker Card cleanly below Champion Card (y = 36..82)
-      const tbDisp = parseTiebreakerScore(player.tiebreaker).display || "-";
-      const runnerUp = pcfp.champion ? (pcfp.sf_1 === pcfp.champion ? pcfp.sf_2 : pcfp.sf_2 === pcfp.champion ? pcfp.sf_1 : "") : "";
       pdf.roundRect(cardX, 36, bColW, 46, 4, "#F6F9FC", "#143056", 0.9);
       pdf.fillRect(cardX + 0.5, 68, bColW - 1, 13.5, "#143056");
-      pdf.fitText("TIEBREAKER (CHAMP SCORE)", cardX + 4, 72, bColW - 8, "B", 6.5, 5.4, "#F2C94C", "center");
-      pdf.roundRect(midX - 42, 47, 84, 17, 3, "#FDF6DC", "#C59B27", 0.8);
-      pdf.fitText(tbDisp.replace("-", " - "), midX - 40, 52, 80, "B", 10.0, 7.2, "#08172C", "center");
-      const tbSub = (pcfp.champion && runnerUp) ? (pcfp.champion + " over " + runnerUp) : "Predicted Championship Final";
-      pdf.fitText(tbSub, cardX + 6, 39, bColW - 12, "R", 6.0, 5.2, "#56687E", "center");
+      pdf.fitText("TIEBREAKER (TOTAL PTS)", cardX + 4, 72, bColW - 8, "B", 6.6, 5.5, "#F2C94C", "center");
+      pdf.roundRect(midX - 38, 43, 76, 19, 3, "#FDF6DC", "#C59B27", 0.8);
+      pdf.fitText(row.tbDisplay || "-", midX - 36, 49, 72, "B", 10.5, 7.5, "#08172C", "center");
 
       // Footer (y = 8..20)
       pdf.line(marginX, 20, W - marginX, 20, "#D4AF37", 0.8);
@@ -4284,7 +4250,7 @@
         { lbl: "WIN %",             w: 58,  align: "center" },
         { lbl: "MAX PTS",           w: 64,  align: "center" },
         { lbl: "CFP CHAMPION PICK", w: 146, align: "left" },
-        { lbl: "CHAMP SCORE",       w: 66,  align: "center" },
+        { lbl: "TIEBREAK",          w: 66,  align: "center" },
         { lbl: "BEHIND",            w: 98,  align: "center" }
       ];
 
@@ -4364,7 +4330,7 @@
           pdf.fitText(chDisplay, x + 8, ty, cols[6].w - 16, "B", baseFs * 0.88, 5.2, chFg, "left");
           x += cols[6].w;
 
-          // 8. CHAMP SCORE TIEBREAKER
+          // 8. TIEBREAKER (TOTAL CHAMP POINTS)
           pdf.fitText(r.tbDisplay || "-", x + 2, ty, cols[7].w - 4, "B", baseFs * 0.92, 5.4, "#0F1E33", "center");
           x += cols[7].w;
 
