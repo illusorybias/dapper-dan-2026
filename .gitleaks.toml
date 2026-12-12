@@ -1,0 +1,12 @@
+title = "dapper-dan-2026 — Narrow Repo-Local Allowlist for Public Browser Supabase Publishable Key"
+
+[extend]
+# Inherit 100% of gitleaks default secret detection rules.
+useDefault = true
+
+[[allowlists]]
+description = "Allow ONLY Supabase public browser-side publishable key (sb_publishable_*) protected by Postgres RLS (supabase/schema.sql). Never skips whole files and never allows sb_secret_, service_role, JWTs, DB passwords, or any other secret."
+regexTarget = "secret"
+regexes = [
+  '''^sb_publishable_[A-Za-z0-9_-]{20,}$''',
+]

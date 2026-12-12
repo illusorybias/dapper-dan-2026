@@ -538,7 +538,9 @@ begin
 end;
 $$;
 
--- Explicit RPC Execute Grants
+-- Explicit RPC Execute Grants & Internal Helper Hardening
+revoke execute on function public._generate_claim_code() from public, anon, authenticated;
+revoke execute on function public._merge_unlocked_picks(jsonb, jsonb) from public, anon, authenticated;
 grant execute on function public.is_commissioner() to anon, authenticated;
 grant execute on function public.commissioner_upsert_player(uuid, text, integer, jsonb, boolean) to authenticated;
 grant execute on function public.commissioner_delete_player(uuid) to authenticated;
