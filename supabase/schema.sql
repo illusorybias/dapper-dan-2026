@@ -91,7 +91,7 @@ returns boolean
 language sql
 stable
 security definer
-set search_path = public
+set search_path = public, extensions
 as $$
   select exists (
     select 1
@@ -196,7 +196,7 @@ create or replace function public._generate_claim_code()
 returns text
 language plpgsql
 security definer
-set search_path = public
+set search_path = public, extensions
 as $$
 declare
   alphabet text := 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -221,7 +221,7 @@ returns jsonb
 language plpgsql
 stable
 security definer
-set search_path = public
+set search_path = public, extensions
 as $$
 declare
   ex_bowls jsonb := coalesce(p_existing -> 'bowls', '{}'::jsonb);
@@ -265,7 +265,7 @@ create or replace function public.commissioner_upsert_player(
 returns jsonb
 language plpgsql
 security definer
-set search_path = public
+set search_path = public, extensions
 as $$
 declare
   clean_name text := btrim(coalesce(p_name, ''));
@@ -319,7 +319,7 @@ create or replace function public.commissioner_delete_player(p_id uuid)
 returns boolean
 language plpgsql
 security definer
-set search_path = public
+set search_path = public, extensions
 as $$
 begin
   if not public.is_commissioner() then
@@ -335,7 +335,7 @@ create or replace function public.commissioner_reset_claim(p_id uuid)
 returns jsonb
 language plpgsql
 security definer
-set search_path = public
+set search_path = public, extensions
 as $$
 declare
   v_code text;
@@ -370,7 +370,7 @@ create or replace function public.commissioner_list_claim_codes()
 returns table(player_id uuid, claim_code text)
 language plpgsql
 security definer
-set search_path = public
+set search_path = public, extensions
 as $$
 begin
   if not public.is_commissioner() then
@@ -387,7 +387,7 @@ create or replace function public.claim_player_bracket(p_claim_code text, p_pin 
 returns jsonb
 language plpgsql
 security definer
-set search_path = public
+set search_path = public, extensions
 as $$
 declare
   v_code text := upper(btrim(coalesce(p_claim_code, '')));
@@ -439,7 +439,7 @@ create or replace function public.submit_new_player_bracket(
 returns jsonb
 language plpgsql
 security definer
-set search_path = public
+set search_path = public, extensions
 as $$
 declare
   cfg public.pool_settings;
@@ -493,7 +493,7 @@ create or replace function public.player_update_own_picks(
 returns jsonb
 language plpgsql
 security definer
-set search_path = public
+set search_path = public, extensions
 as $$
 declare
   v_pin text := btrim(coalesce(p_pin, ''));
