@@ -4715,15 +4715,17 @@
           if (error) throw error;
           if (data && data.id) {
             saveMyPlayerSession({ id: data.id, name: data.name || "", pendingClaim: false });
+            bracketView = data.id;
           }
           await refreshCloudState();
           closeClaimModal();
-          if (data && data.id) {
-            bracketView = data.id;
-            renderBracket();
-            switchTab("bracket");
-          }
-          showToast("Bracket claimed! Welcome " + (data && data.name ? data.name : "") + " — your PIN is now active!");
+          try {
+            const cleanUrl = new URL(window.location.href);
+            cleanUrl.searchParams.delete("claim");
+            history.replaceState(null, "", cleanUrl.pathname + cleanUrl.search + cleanUrl.hash);
+          } catch (_e) {}
+          switchTab("leaderboard");
+          showToast("Welcome " + (data && data.name ? data.name : "") + "! Your bracket is claimed and highlighted below!");
         } catch (err) {
           showToast(err.message || "Could not claim bracket.");
         }
@@ -6276,10 +6278,14 @@
         help.textContent = "Generates " + p.name + "'s strict 1-page Bracket PDF & attaches via native phone Share Sheet (or downloads + opens SMS on desktop).";
       }
 
+      const isClaimShare = Boolean(isPlayer && p && claimCode && claimCheck && claimCheck.checked);
+
       if (isPlayer && check.checked) {
-        primaryBtn.innerHTML = "&#128241; Send Text + 1-Page Bracket PDF";
+        primaryBtn.innerHTML = isClaimShare
+          ? "&#128241; Send Claim Text + 1-Page Bracket PDF"
+          : "&#128241; Send Text + 1-Page Bracket PDF";
         linkOnlyBtn.classList.remove("hidden");
-      } else if (smsClaimOnlyMode && claimCode && claimCheck && claimCheck.checked) {
+      } else if (isClaimShare) {
         primaryBtn.innerHTML = "&#128241; Send 1-Tap Claim Text (SMS)";
         linkOnlyBtn.classList.add("hidden");
       } else {
@@ -6290,13 +6296,11 @@
       if (!smsMessageDirty) {
         const claimUrl = claimCode ? (getBaseShareOriginUrl() + "?claim=" + encodeURIComponent(claimCode)) : "";
         let msg = "";
-        if (isPlayer && p && smsClaimOnlyMode && claimCode && claimCheck && claimCheck.checked) {
-          msg = "Hey " + p.name + "! Tap this link to claim your 6th Annual Dapper Dan 2026 bracket and set your PIN: " + claimUrl;
+        if (isClaimShare) {
+          // Strictly ONE single link (?claim=CODE only — zero second URL!)
+          msg = "Hey " + p.name + "! Tap this link to claim your Dapper Dan 2026 bracket and set your PIN:\n" + claimUrl;
         } else if (isPlayer && p) {
-          const claimSuffix = (claimCode && claimCheck && claimCheck.checked)
-            ? ("\nClaim your bracket in 1 tap to set your PIN & edit unlocked picks: " + claimUrl)
-            : "";
-          msg = "Hey " + p.name + "! Here's your live 6th Annual Dapper Dan 2026 Bowl Pick'em & 1-Page Bracket link (scores update live from ESPN): " + smsCurrentUrl + claimSuffix;
+          msg = "Hey " + p.name + "! Here's your live 6th Annual Dapper Dan 2026 Bowl Pick'em & 1-Page Bracket link (scores update live from ESPN): " + smsCurrentUrl;
         } else {
           msg = "6th Annual Dapper Dan 2026 Bowl Pick'em & CFP Live Leaderboard (auto-updates from ESPN): " + smsCurrentUrl;
         }
@@ -6353,14 +6357,17 @@
       }
 
       if (!emailDraftDirty) {
-        const claimSuffix = (claimCode && eClaimCheck && eClaimCheck.checked)
-          ? ("\n\nClaim your pre-entered bracket in 1 tap (set a 4-digit PIN to edit unlocked games before kickoff):\n" + getBaseShareOriginUrl() + "?claim=" + encodeURIComponent(claimCode))
-          : "";
+        const isEmailClaimShare = Boolean(isPlayer && p && claimCode && eClaimCheck && eClaimCheck.checked);
+        const claimUrl = claimCode ? (getBaseShareOriginUrl() + "?claim=" + encodeURIComponent(claimCode)) : "";
         let subj = "6th Annual Dapper Dan 2026-2027 Live Bowl Pick'em Leaderboard";
         let body = "Hey everyone!\n\nHere is the live 6th Annual Dapper Dan 2026-2027 Bowl Pick'em & 12-Team CFP tracker (auto-updates live scores from ESPN):\n" + emailCurrentUrl + "\n\nEnjoy the bowls!";
-        if (isPlayer && p) {
+        if (isEmailClaimShare) {
+          // Strictly ONE single link (?claim=CODE only — zero second URL!)
+          subj = "6th Annual Dapper Dan 2026 - Claim Your Bracket (" + p.name + ")";
+          body = "Hey " + p.name + "!\n\nTap this link to claim your Dapper Dan 2026 bracket and set your PIN:\n" + claimUrl + "\n\nGood luck this bowl season!";
+        } else if (isPlayer && p) {
           subj = "6th Annual Dapper Dan 2026 - " + p.name + "'s Live Bracket & 1-Page PDF";
-          body = "Hey " + p.name + "!\n\nHere is your live 6th Annual Dapper Dan 2026-2027 Bowl Pick'em & 12-Team CFP Bracket link (tap the gold banner at the top anytime to download/print your 1-page PDF):\n" + emailCurrentUrl + claimSuffix + "\n\nGood luck this bowl season!";
+          body = "Hey " + p.name + "!\n\nHere is your live 6th Annual Dapper Dan 2026-2027 Bowl Pick'em & 12-Team CFP Bracket link (tap the gold banner at the top anytime to download/print your 1-page PDF):\n" + emailCurrentUrl + "\n\nGood luck this bowl season!";
         } else if (isDay) {
           subj = "Dapper Dan 2026 - Games of the Day (" + dateOpt.shortDate + ")";
           body = "Hey everyone!\n\nHere is the live Dapper Dan 2026 Bowl Pick'em link for " + dateOpt.shortDate + " (with live ESPN scores and who picked who):\n" + emailCurrentUrl + "\n\nEnjoy today's games!";
