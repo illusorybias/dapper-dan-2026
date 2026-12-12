@@ -471,9 +471,20 @@
       background: var(--surface-alt);
       border: 1.5px solid transparent;
     }
+    .team-row.t1-accent {
+      background: #EFF6FF;
+      border-color: #BFDBFE;
+      border-left: 4px solid #1D4ED8;
+    }
+    .team-row.t2-accent {
+      background: #FFF7ED;
+      border-color: #FED7AA;
+      border-left: 4px solid #C2410C;
+    }
     .team-row.winner {
-      background: var(--gold-soft);
-      border-color: var(--gold);
+      background: var(--green-bg);
+      border-color: var(--green-border);
+      border-left: 4px solid var(--green);
       font-weight: 800;
     }
     .team-row.loser { opacity: 0.62; }
@@ -515,12 +526,43 @@
       color: #6B4E00;
       border-color: #E7CF7E;
     }
+    .pick-chip.pick-t1 { background: #DBEAFE; color: #1E3A8A; border-color: #60A5FA; }
+    .pick-chip.pick-t2 { background: #FFEDD5; color: #7C2D12; border-color: #FB923C; }
     .pick-chip.won { background: var(--green-bg); color: var(--green); border-color: var(--green-border); }
     .pick-chip.lost { background: var(--red-bg); color: var(--red); border-color: var(--red-border); }
     .pick-chip.none { background: #F1F5F9; color: var(--muted); border-color: var(--border); }
     .pick-chip.my-pick {
       box-shadow: 0 0 0 2px #D4A72C;
       font-weight: 800;
+    }
+    .picks-camp-bar {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.4rem;
+      font-size: 0.7rem;
+      font-weight: 800;
+      margin-bottom: 0.15rem;
+      flex-wrap: wrap;
+    }
+    .camp-pill-t1 {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      padding: 0.1rem 0.45rem;
+      border-radius: 999px;
+      background: #1D4ED8;
+      color: #fff;
+    }
+    .camp-pill-t2 {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      padding: 0.1rem 0.45rem;
+      border-radius: 999px;
+      background: #C2410C;
+      color: #fff;
     }
 
     /* v6.3 Stand-Out Logged-In & Claimed User Highlight */
@@ -3321,9 +3363,10 @@
         const badgeCls = g.isOverride ? "gs-override" : g.state === "in" ? "gs-live" : g.state === "post" ? "gs-final" : "gs-pre";
         const badgeText = g.state === "in" ? ("&#128308; LIVE · " + esc(g.detail)) : g.state === "post" ? (g.isOverride ? "FINAL (MANUAL)" : "FINAL") : esc(g.dt);
 
-        function renderTeamRow(label, score, isWin, isLose) {
+        function renderTeamRow(label, score, isWin, isLose, sideNum) {
           const sp = splitRank(label);
-          return '<div class="team-row ' + (isWin ? "winner" : isLose ? "loser" : "") + '">' +
+          const stateCls = isWin ? "winner" : isLose ? "loser" : (sideNum === 1 ? "t1-accent" : sideNum === 2 ? "t2-accent" : "");
+          return '<div class="team-row ' + stateCls + '">' +
             '<div class="team-name">' +
               (sp.rank ? '<span class="seed-badge">' + esc(sp.rank) + '</span>' : '') +
               '<span>' + esc(sp.name) + (isWin ? ' &#10003;' : '') + '</span>' +
@@ -3333,19 +3376,24 @@
         }
 
         const myClaimed = getActiveClaimedPlayer();
-        const chips = players.map(p => {
+        let t1Count = 0;
+        let t2Count = 0;
+        const chipObjs = players.map(p => {
           let pickedLabel = "";
           let cls = "none";
           let icon = "";
+          let sideGroup = 3; // 0 = T1, 1 = T2, 2 = other CFP pick, 3 = no pick
           if (!g.isCfp) {
             const side = p.bowls ? p.bowls[g.id] : null;
             if (side === 1 || side === 2) {
               pickedLabel = stripRank(side === 1 ? g.t1 : g.t2);
+              sideGroup = side === 1 ? 0 : 1;
+              if (side === 1) t1Count++; else t2Count++;
               if (g.winSide) {
                 cls = side === g.winSide ? "won" : "lost";
                 icon = side === g.winSide ? "&#10003; " : "&#10007; ";
               } else {
-                cls = "";
+                cls = side === 1 ? "pick-t1" : "pick-t2";
               }
             } else {
               pickedLabel = "No pick";
@@ -3354,6 +3402,11 @@
             const pickTeam = p.cfp ? p.cfp[g.id] : "";
             if (pickTeam) {
               pickedLabel = pickTeam;
+              const matchesT1 = Boolean(g.rawT1 && pickTeam === g.rawT1);
+              const matchesT2 = Boolean(g.rawT2 && pickTeam === g.rawT2);
+              if (matchesT1) { sideGroup = 0; t1Count++; }
+              else if (matchesT2) { sideGroup = 1; t2Count++; }
+              else { sideGroup = 2; }
               if (g.winName) {
                 cls = pickTeam === g.winName ? "won" : "lost";
                 icon = pickTeam === g.winName ? "&#10003; " : "&#10007; ";
@@ -3361,15 +3414,33 @@
                 cls = "lost";
                 icon = "&#10007; ";
               } else {
-                cls = "";
+                cls = matchesT1 ? "pick-t1" : matchesT2 ? "pick-t2" : "";
               }
             } else {
               pickedLabel = "No pick";
             }
           }
           const isMine = Boolean(myClaimed && p.id === myClaimed.id);
-          return '<span class="pick-chip ' + cls + (isMine ? " my-pick" : "") + '" title="' + esc(p.name + ": " + pickedLabel) + '">' + (isMine ? "&#9733; " : "") + icon + '<strong>' + esc(p.name) + ':</strong> ' + esc(pickedLabel) + '</span>';
-        }).join("");
+          const sortBucket = g.state === "post"
+            ? (cls === "won" ? 0 : cls === "lost" ? 1 : 2)
+            : sideGroup;
+          return {
+            name: p.name,
+            sortBucket: sortBucket,
+            html: '<span class="pick-chip ' + cls + (isMine ? " my-pick" : "") + '" title="' + esc(p.name + ": " + pickedLabel) + '">' + (isMine ? "&#9733; " : "") + icon + '<strong>' + esc(p.name) + ':</strong> ' + esc(pickedLabel) + '</span>'
+          };
+        });
+        chipObjs.sort((a, b) => (a.sortBucket - b.sortBucket) || a.name.localeCompare(b.name));
+        const splitBarHtml = (t1Count > 0 || t2Count > 0)
+          ? '<div class="picks-camp-bar">' +
+              '<span style="color:var(--muted);">Who Picked Who:</span>' +
+              '<span style="display:inline-flex;gap:0.3rem;flex-wrap:wrap;">' +
+                '<span class="camp-pill-t1">' + esc(stripRank(g.t1)) + ': ' + t1Count + '</span>' +
+                '<span class="camp-pill-t2">' + esc(stripRank(g.t2)) + ': ' + t2Count + '</span>' +
+              '</span>' +
+            '</div>'
+          : '';
+        const chips = splitBarHtml + chipObjs.map(c => c.html).join("");
 
         let overrideHtml = "";
         if (showInlineOverrides) {
@@ -3392,8 +3463,8 @@
             '<span class="game-status ' + badgeCls + '">' + badgeText + '</span>' +
           '</div>' +
           '<div class="game-matchup">' +
-            renderTeamRow(g.t1, g.s1, g.winSide === 1, g.winSide === 2) +
-            renderTeamRow(g.t2, g.s2, g.winSide === 2, g.winSide === 1) +
+            renderTeamRow(g.t1, g.s1, g.winSide === 1, g.winSide === 2, 1) +
+            renderTeamRow(g.t2, g.s2, g.winSide === 2, g.winSide === 1, 2) +
           '</div>' +
           '<div class="game-picks-strip">' + chips + '</div>' +
           overrideHtml +
@@ -5277,7 +5348,7 @@
 
       pdf.fitText("6th Annual Dapper Dan 2026-2027 - GAMES OF THE DAY", 56, 588, 470, "B", 16.5, 11, "#FFFFFF", "left");
       pdf.fitText(dateOpt.shortDate + "  |  " + dayGames.length + " Game" + (dayGames.length === 1 ? "" : "s") + " Scheduled  |  All Times Eastern (ET)", 56, 571, 470, "B", 8.8, 7, "#F2C94C", "left");
-      pdf.fitText("Who Picked Who - Green = Won  |  Red = Lost  |  Gold = Pending", 56, 561, 470, "R", 7.2, 6, "#C8D8EC", "left");
+      pdf.fitText("Upcoming/Live: Blue = Team 1  |  Orange = Team 2    |    Final: Green [W] = Won  |  Red [L] = Lost", 56, 561, 495, "B", 7.1, 5.8, "#E2ECF8", "left");
 
       // Right masthead pills
       pdf.roundRect(W - 94, 591, 74, 13.5, 6.5, "#D4AF37", null);
@@ -5299,14 +5370,33 @@
         pdf.fitText("No bowl or CFP games scheduled on " + dateIso + ".", marginX + 20, 282, bodyW - 40, "B", 13, 9, "#0B1F3A", "center");
       } else {
         const nGames = dayGames.length;
-        const gapY = nGames >= 5 ? 6 : 9;
+        const gapY = nGames >= 5 ? 5.5 : 8.5;
         const cardH = Math.min(138, (availH - (nGames - 1) * gapY) / nGames);
         const startY = bodyTop;
+
+        function shortPdfTeam(name) {
+          let s = stripRank(name || "");
+          s = s.replace(/\bState\b/g, "St.")
+               .replace(/\bNorthern\b/g, "N.")
+               .replace(/\bSouthern\b/g, "S.")
+               .replace(/\bWestern\b/g, "W.")
+               .replace(/\bEastern\b/g, "E.")
+               .replace(/\bCentral\b/g, "C.")
+               .replace(/\bSouth Carolina\b/g, "SC")
+               .replace(/\bNorth Carolina\b/g, "UNC")
+               .replace(/\bAppalachian\b/g, "App")
+               .replace(/\bJacksonville\b/g, "Jax")
+               .replace(/\bMississippi\b/g, "Miss.")
+               .replace(/\bPrairie View A&M\b/g, "PVAMU")
+               .replace(/\bGeorgia Southern\b/g, "Ga. So.")
+               .replace(/\bLouisiana Tech\b/g, "La. Tech");
+          return s;
+        }
 
         dayGames.forEach((g, idx) => {
           const cyTop = startY - idx * (cardH + gapY);
           const cyBot = cyTop - cardH;
-          const hdrH = cardH < 102 ? 17.5 : 20;
+          const hdrH = cardH < 104 ? 17 : 19.5;
           const innerH = cardH - hdrH;
 
           // Card frame
@@ -5316,103 +5406,137 @@
           pdf.fillRect(marginX + 0.5, cyTop - hdrH, bodyW - 1, 1.4, "#D4AF37");
 
           // Game title, Kickoff, TV pill, Location
-          const hy = cyTop - hdrH + (hdrH - 7.5) / 2;
-          pdf.fitText(g.title + " (" + g.pts + " pt" + (g.pts === 1 ? "" : "s") + ")", marginX + 7, hy, 280, "B", 8.6, 6.6, "#FFFFFF", "left");
+          const hy = cyTop - hdrH + (hdrH - 7.3) / 2;
+          pdf.fitText(g.title + " (" + g.pts + " pt" + (g.pts === 1 ? "" : "s") + ")", marginX + 7, hy, 260, "B", 8.5, 6.4, "#FFFFFF", "left");
 
           // TV pill
-          pdf.roundRect(marginX + 292, cyTop - hdrH + 3.2, 42, hdrH - 6.4, 3, "#D4AF37", null);
-          pdf.fitText(g.tv, marginX + 292, hy, 42, "B", 7.2, 5.8, "#08172C", "center");
+          pdf.roundRect(marginX + 272, cyTop - hdrH + 3, 40, hdrH - 6, 3, "#D4AF37", null);
+          pdf.fitText(g.tv, marginX + 272, hy, 40, "B", 7.1, 5.7, "#08172C", "center");
 
           // Time + Location
           const metaTxt = g.time + (g.loc ? ("  |  " + g.loc) : "");
-          pdf.fitText(metaTxt, marginX + 340, hy, 200, "R", 7.6, 6.0, "#D8E6F7", "left");
+          pdf.fitText(metaTxt, marginX + 317, hy, 200, "R", 7.4, 5.8, "#D8E6F7", "left");
 
-          // Compute player picks & split for this game
+          // Compute player picks, team side (1=Blue, 2=Orange), & split for this game
           let c1Picks = 0, c2Picks = 0;
           const pickEntries = players.map(p => {
             let team = "No pick";
             let status = "none"; // won | lost | pending | none
+            let side = 0; // 1 = Team 1 (Blue), 2 = Team 2 (Orange), 0 = other/none
             if (!g.isCfp) {
-              const side = p.bowls ? p.bowls[g.id] : null;
-              if (side === 1) { c1Picks++; team = stripRank(g.t1); status = g.winSide ? (g.winSide === 1 ? "won" : "lost") : "pending"; }
-              else if (side === 2) { c2Picks++; team = stripRank(g.t2); status = g.winSide ? (g.winSide === 2 ? "won" : "lost") : "pending"; }
+              const s = p.bowls ? p.bowls[g.id] : null;
+              if (s === 1) { side = 1; c1Picks++; team = stripRank(g.t1); status = g.winSide ? (g.winSide === 1 ? "won" : "lost") : "pending"; }
+              else if (s === 2) { side = 2; c2Picks++; team = stripRank(g.t2); status = g.winSide ? (g.winSide === 2 ? "won" : "lost") : "pending"; }
             } else {
               const pt = p.cfp ? p.cfp[g.id] : "";
               if (pt) {
                 team = pt;
-                if (g.rawT1 && pt === g.rawT1) c1Picks++;
-                else if (g.rawT2 && pt === g.rawT2) c2Picks++;
+                if (g.rawT1 && pt === g.rawT1) { side = 1; c1Picks++; }
+                else if (g.rawT2 && pt === g.rawT2) { side = 2; c2Picks++; }
                 if (g.winName) status = pt === g.winName ? "won" : "lost";
                 else if (official.eliminatedCfp.has(pt)) status = "lost";
                 else status = "pending";
               }
             }
-            return { name: p.name, team: team, status: status };
+            // Group cleanly into rooting camps: Blue (T1) -> Orange (T2) -> Other CFP -> No pick; Final: Winners -> Losers -> No pick
+            const sortGroup = g.state === "post"
+              ? (status === "won" ? 0 : status === "lost" ? 1 : 2)
+              : (side === 1 ? 0 : side === 2 ? 1 : status === "pending" ? 2 : 3);
+            return { name: p.name, team: team, status: status, side: side, sortGroup: sortGroup };
           });
+          pickEntries.sort((a, b) => (a.sortGroup - b.sortGroup) || a.name.localeCompare(b.name));
 
-          // Split badge & Game status pill on right of card header
-          const splitTxt = "Split: " + c1Picks + "-" + c2Picks;
-          pdf.roundRect(marginX + bodyW - 196, cyTop - hdrH + 3.2, 74, hdrH - 6.4, 3, "#08172C", "#D4AF37", 0.6);
-          pdf.fitText(splitTxt, marginX + bodyW - 196, hy, 74, "B", 7.1, 5.8, "#F2C94C", "center");
+          // Color-matched Two-Tone Split Pill (Blue = T1 count | Orange = T2 count) + Game status pill
+          const splitX = marginX + bodyW - 224;
+          const pillY = cyTop - hdrH + 3;
+          const pillH = hdrH - 6;
+          pdf.roundRect(splitX, pillY, 51, pillH, 2.5, "#1D4ED8", "#93C5FD", 0.5);
+          pdf.fitText("T1: " + c1Picks, splitX, hy, 51, "B", 6.9, 5.6, "#FFFFFF", "center");
+          pdf.roundRect(splitX + 54, pillY, 51, pillH, 2.5, "#C2410C", "#FDBA74", 0.5);
+          pdf.fitText("T2: " + c2Picks, splitX + 54, hy, 51, "B", 6.9, 5.6, "#FFFFFF", "center");
 
           const stBg = g.state === "in" ? "#DC2626" : g.state === "post" ? "#D4AF37" : "#244775";
           const stFg = g.state === "post" ? "#08172C" : "#FFFFFF";
-          pdf.roundRect(marginX + bodyW - 116, cyTop - hdrH + 3.2, 110, hdrH - 6.4, 3, stBg, null);
-          pdf.fitText(g.detail, marginX + bodyW - 114, hy, 106, "B", 7.0, 5.6, stFg, "center");
+          pdf.roundRect(marginX + bodyW - 114, pillY, 108, pillH, 3, stBg, null);
+          pdf.fitText(g.detail, marginX + bodyW - 112, hy, 104, "B", 6.9, 5.5, stFg, "center");
 
-          // Left Zone: Matchup (246 pt wide) | Right Zone: Who Picked Who (510 pt wide)
-          const leftW = 246;
+          // Left Zone: Matchup (236 pt wide) | Right Zone: Who Picked Who (520 pt wide)
+          const leftW = 236;
           const divX = marginX + leftW;
           pdf.line(divX, cyBot + 3, divX, cyTop - hdrH - 3, "#CFD9E6", 0.75);
 
-          // Draw 2 team rows cleanly inside left zone
-          const padY = 6;
+          // Draw 2 color-coded team rows cleanly inside left zone (Blue = Team 1, Orange = Team 2!)
+          const padY = innerH < 86 ? 4.5 : 6;
           const teamRowH = Math.min(34, (innerH - padY * 2 - 4) / 2);
           const t1Y = cyBot + innerH - padY - teamRowH;
           const t2Y = t1Y - 4 - teamRowH;
 
-          function drawMatchTeam(ty, label, rec, score, isWin, isLose) {
-            const bg = isWin ? "#FDF6DC" : "#F6F9FC";
-            const bd = isWin ? "#C59B27" : "#DCE5F0";
-            pdf.roundRect(marginX + 6, ty, leftW - 12, teamRowH, 4, bg, bd, isWin ? 1.0 : 0.55);
+          function drawMatchTeam(ty, label, rec, score, isWin, isLose, sideNum, pickCnt) {
+            const accentCol = isWin ? "#15803D" : isLose ? "#CBD5E1" : (sideNum === 1 ? "#1D4ED8" : "#C2410C");
+            const bg = isWin ? "#DCFCE7" : isLose ? "#F8FAFC" : (sideNum === 1 ? "#EFF6FF" : "#FFF7ED");
+            const bd = isWin ? "#15803D" : isLose ? "#DCE5F0" : (sideNum === 1 ? "#1D4ED8" : "#C2410C");
+            const badgeBg = isWin ? "#15803D" : (sideNum === 1 ? "#1D4ED8" : "#C2410C");
+            const rowX = marginX + 6;
+            const rowW = leftW - 12;
+
+            pdf.roundRect(rowX, ty, rowW, teamRowH, 4, bg, bd, isWin ? 1.05 : 0.75);
+            // Bold 4pt color accent strip on left edge
+            pdf.fillRect(rowX + 0.6, ty + 1, 4.2, teamRowH - 2, accentCol);
+
             const sp = splitRank(label);
-            let tx = marginX + 12;
-            let avail = leftW - 58;
+            let tx = rowX + 9;
+            let avail = rowW - 44;
             if (sp.rank) {
-              pdf.roundRect(tx, ty + (teamRowH - 12) / 2, 18, 12, 2.5, isWin ? "#D4AF37" : "#0B1F3A", null);
-              pdf.fitText(sp.rank, tx, ty + (teamRowH - 6.8) / 2, 18, "B", 7.2, 5.8, isWin ? "#08172C" : "#F2C94C", "center");
-              tx += 22;
-              avail -= 22;
+              pdf.roundRect(tx, ty + (teamRowH - 12) / 2, 17, 12, 2.5, badgeBg, null);
+              pdf.fitText(sp.rank, tx, ty + (teamRowH - 6.6) / 2, 17, "B", 7.0, 5.6, "#FFFFFF", "center");
+              tx += 20;
+              avail -= 20;
+            } else {
+              // Crisp T1/T2 color tag when team is unranked
+              pdf.roundRect(tx, ty + (teamRowH - 11.5) / 2, 15, 11.5, 2.5, badgeBg, null);
+              pdf.fitText("T" + sideNum, tx, ty + (teamRowH - 6.2) / 2, 15, "B", 6.4, 5.4, "#FFFFFF", "center");
+              tx += 18;
+              avail -= 18;
             }
             const nameFull = sp.name + (rec ? (" (" + rec + ")") : "") + (isWin ? " [W]" : "");
-            pdf.fitText(nameFull, tx, ty + (teamRowH - 8) / 2, avail, isWin ? "B" : "B", 8.8, 6.4, isLose ? "#8E9CAE" : "#0F1E33", "left");
-            const scTxt = score != null ? String(score) : "-";
-            pdf.fitText(scTxt, marginX + leftW - 38, ty + (teamRowH - 9) / 2, 26, "B", 10.2, 7.5, isWin ? "#0B1F3A" : "#56687E", "right");
+            const txtCol = isWin ? "#14532D" : isLose ? "#8E9CAE" : (sideNum === 1 ? "#1E3A8A" : "#7C2D12");
+            pdf.fitText(nameFull, tx, ty + (teamRowH - 7.8) / 2, avail, "B", 8.6, 6.2, txtCol, "left");
+
+            // Show live/final score OR pick count pill when scheduled
+            if (score != null) {
+              pdf.fitText(String(score), rowX + rowW - 30, ty + (teamRowH - 9) / 2, 24, "B", 10.0, 7.5, isWin ? "#14532D" : "#0B1F3A", "right");
+            } else {
+              pdf.roundRect(rowX + rowW - 26, ty + (teamRowH - 12) / 2, 22, 12, 3, badgeBg, null);
+              pdf.fitText(String(pickCnt), rowX + rowW - 26, ty + (teamRowH - 6.6) / 2, 22, "B", 7.2, 5.8, "#FFFFFF", "center");
+            }
           }
 
-          drawMatchTeam(t1Y, g.t1, g.rec1, g.s1, g.winSide === 1, g.winSide === 2);
-          drawMatchTeam(t2Y, g.t2, g.rec2, g.s2, g.winSide === 2, g.winSide === 1);
+          drawMatchTeam(t1Y, g.t1, g.rec1, g.s1, g.winSide === 1, g.winSide === 2, 1, c1Picks);
+          drawMatchTeam(t2Y, g.t2, g.rec2, g.s2, g.winSide === 2, g.winSide === 1, 2, c2Picks);
 
-          // Right Zone: Who Picked Who dynamic responsive grid (1 to 30+ players guaranteed to fit!)
-          const rightX = divX + 7;
-          const rightW = bodyW - leftW - 14; // 496 pt
+          // Right Zone: Who Picked Who dynamic responsive grid (1 to 30+ players guaranteed 1 page!)
+          const rightX = divX + 6;
+          const rightW = bodyW - leftW - 12; // 508 pt
           const pCount = pickEntries.length;
 
-          // Mini header inside right zone
-          const lblH = 11;
-          pdf.fitText("WHO PICKED WHO (" + pCount + " PLAYER" + (pCount === 1 ? "" : "S") + ")", rightX, cyTop - hdrH - 9.5, rightW, "B", 6.8, 5.8, "#56687E", "left");
+          // Mini header inside right zone showing rooting camp summary
+          const lblH = cardH < 104 ? 9.5 : 11;
+          const hdrLbl = g.state === "post"
+            ? ("WHO PICKED WHO (" + pCount + " PLAYERS) - GREEN [W] = WON  |  RED [L] = LOST")
+            : ("WHO PICKED WHO (" + pCount + " PLAYERS) - BLUE = " + stripRank(g.t1).toUpperCase() + " (" + c1Picks + ")  |  ORANGE = " + stripRank(g.t2).toUpperCase() + " (" + c2Picks + ")");
+          pdf.fitText(hdrLbl, rightX, cyTop - hdrH - (lblH - 1.2), rightW, "B", 6.6, 5.3, "#334155", "left");
 
-          const gridTop = cyTop - hdrH - lblH - 2;
-          const gridH = Math.max(20, gridTop - (cyBot + 5));
+          const gridTop = cyTop - hdrH - lblH - 1.5;
+          const gridH = Math.max(20, gridTop - (cyBot + 4));
 
           if (!pCount) {
             pdf.fitText("No players in pool yet.", rightX, cyBot + gridH / 2, rightW, "R", 8.5, 7, "#56687E", "left");
           } else {
-            // Dynamically pick columns so chips always stay readable and fit in gridH
-            let cols = pCount <= 2 ? pCount : pCount <= 6 ? 3 : pCount <= 12 ? 4 : pCount <= 20 ? 5 : 6;
+            // Dynamically choose columns so 1 to 28+ players stay crisp & legible with ZERO overlap!
+            let cols = pCount <= 2 ? pCount : pCount <= 6 ? 3 : pCount <= 12 ? 4 : pCount <= 18 ? 5 : pCount <= 24 ? 6 : 7;
             const rows = Math.ceil(pCount / cols);
-            const cGapX = 4;
-            const cGapY = rows >= 4 ? 2.5 : 4;
+            const cGapX = cols >= 6 ? 3 : 4;
+            const cGapY = rows >= 4 ? 2.0 : 3.5;
             const chipW = (rightW - (cols - 1) * cGapX) / cols;
             const chipH = Math.min(26, (gridH - (rows - 1) * cGapY) / rows);
             const singleLine = chipH < 17.5;
@@ -5423,21 +5547,32 @@
               const px = rightX + cIdx * (chipW + cGapX);
               const py = gridTop - (rIdx + 1) * chipH - rIdx * cGapY;
 
-              const bg = pe.status === "won" ? "#DCFCE7" : pe.status === "lost" ? "#FEE2E2" : pe.status === "pending" ? "#FDF6DC" : "#F1F5F9";
-              const bd = pe.status === "won" ? "#15803D" : pe.status === "lost" ? "#B91C1C" : pe.status === "pending" ? "#D4AF37" : "#CBD5E1";
-              const fg = pe.status === "won" ? "#166534" : pe.status === "lost" ? "#991B1B" : "#0F1E33";
+              let bg = "#F1F5F9", bd = "#CBD5E1", bar = "#94A3B8", fg = "#475569", nameCol = "#334155";
+              if (pe.status === "won") {
+                bg = "#DCFCE7"; bd = "#15803D"; bar = "#15803D"; fg = "#166534"; nameCol = "#14532D";
+              } else if (pe.status === "lost") {
+                bg = "#FEE2E2"; bd = "#B91C1C"; bar = "#B91C1C"; fg = "#991B1B"; nameCol = "#7F1D1D";
+              } else if (pe.status === "pending" && pe.side === 1) {
+                bg = "#DBEAFE"; bd = "#1D4ED8"; bar = "#1D4ED8"; fg = "#1E40AF"; nameCol = "#1E3A8A";
+              } else if (pe.status === "pending" && pe.side === 2) {
+                bg = "#FFEDD5"; bd = "#C2410C"; bar = "#C2410C"; fg = "#9A3412"; nameCol = "#7C2D12";
+              } else if (pe.status === "pending") {
+                bg = "#FDF6DC"; bd = "#D4AF37"; bar = "#D4AF37"; fg = "#6B4E00"; nameCol = "#0B1F3A";
+              }
               const tag = pe.status === "won" ? "[W] " : pe.status === "lost" ? "[L] " : "";
 
-              pdf.roundRect(px, py, chipW, chipH, 3, bg, bd, 0.65);
+              pdf.roundRect(px, py, chipW, chipH, 2.8, bg, bd, 0.7);
+              pdf.fillRect(px + 0.5, py + 0.8, 2.6, chipH - 1.6, bar);
 
               if (singleLine) {
-                const lineTxt = tag + pe.name + ": " + pe.team;
-                pdf.fitText(lineTxt, px + 3.5, py + (chipH - 6.2) / 2, chipW - 7, "B", 6.8, 5.2, fg, "left");
+                const lineTxt = tag + pe.name + " - " + shortPdfTeam(pe.team);
+                const fsMax = chipH < 13.5 ? 6.0 : 6.5;
+                pdf.fitText(lineTxt, px + 4.8, py + (chipH - fsMax * 0.92) / 2, chipW - 7.5, "B", fsMax, 4.9, nameCol, "left");
               } else {
-                const topFs = chipH < 21 ? 6.8 : 7.3;
-                const botFs = chipH < 21 ? 6.5 : 7.0;
-                pdf.fitText(pe.name, px + 4.5, py + chipH - (topFs + 1.2), chipW - 9, "B", topFs, 5.4, "#0B1F3A", "left");
-                pdf.fitText(tag + pe.team, px + 4.5, py + 2.5, chipW - 9, "R", botFs, 5.2, fg, "left");
+                const topFs = chipH < 21 ? 6.7 : 7.3;
+                const botFs = chipH < 21 ? 6.1 : 6.7;
+                pdf.fitText(pe.name, px + 5.2, py + chipH - (topFs + 1.4), chipW - 8.5, "B", topFs, 5.2, nameCol, "left");
+                pdf.fitText(tag + shortPdfTeam(pe.team), px + 5.2, py + 2.4, chipW - 8.5, "R", botFs, 4.9, fg, "left");
               }
             });
           }
