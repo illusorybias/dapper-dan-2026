@@ -518,6 +518,82 @@
     .pick-chip.won { background: var(--green-bg); color: var(--green); border-color: var(--green-border); }
     .pick-chip.lost { background: var(--red-bg); color: var(--red); border-color: var(--red-border); }
     .pick-chip.none { background: #F1F5F9; color: var(--muted); border-color: var(--border); }
+    .pick-chip.my-pick {
+      box-shadow: 0 0 0 2px #D4A72C;
+      font-weight: 800;
+    }
+
+    /* v6.3 Stand-Out Logged-In & Claimed User Highlight */
+    .lb-table tbody tr.row-my-claimed {
+      background: linear-gradient(90deg, rgba(212, 167, 44, 0.22) 0%, rgba(212, 167, 44, 0.08) 100%) !important;
+      box-shadow: inset 4px 0 0 #D4A72C, inset 0 1px 0 rgba(212, 167, 44, 0.5), inset 0 -1px 0 rgba(212, 167, 44, 0.5);
+    }
+    .lb-table tbody tr.row-my-claimed .player-link {
+      color: var(--navy-dark);
+      font-weight: 900;
+    }
+    .you-claimed-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.2rem;
+      margin-left: 0.42rem;
+      padding: 0.14rem 0.5rem;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #D4A72C 0%, #B8860B 100%);
+      color: #071428;
+      border: 1px solid #047857;
+      font-size: 0.66rem;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      vertical-align: middle;
+      white-space: nowrap;
+      box-shadow: 0 1px 3px rgba(11, 31, 58, 0.18);
+    }
+    .lb-claimed-micro {
+      display: inline-flex;
+      align-items: center;
+      margin-left: 0.36rem;
+      padding: 0.08rem 0.38rem;
+      border-radius: 999px;
+      background: var(--green-bg);
+      color: var(--green);
+      border: 1px solid var(--green-border);
+      font-size: 0.64rem;
+      font-weight: 800;
+      vertical-align: middle;
+      white-space: nowrap;
+    }
+    .my-user-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.18rem 0.55rem;
+      border-radius: 999px;
+      background: linear-gradient(135deg, rgba(212, 167, 44, 0.25), rgba(212, 167, 44, 0.14));
+      border: 1.5px solid var(--gold);
+      color: var(--gold-bright);
+      font-size: 0.74rem;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .my-user-pill button {
+      border: none;
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 0.78rem;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+    }
+    .my-user-pill button:hover {
+      background: rgba(255, 255, 255, 0.3);
+    }
 
     .override-bar {
       display: flex;
@@ -1171,6 +1247,10 @@
                 <span id="syncStatusText">Ready to sync</span>
               </span>
               <span class="cloud-pill local" id="cloudStatusPill">&#128187; Local Mode</span>
+              <span class="my-user-pill hidden" id="mySignedInPill">
+                <span id="mySignedInText">&#9733; Signed in</span>
+                <button type="button" id="mySignedInClearBtn" title="Switch user / sign out on this device" aria-label="Sign out personal highlight">&times;</button>
+              </span>
             </div>
           </div>
         </div>
@@ -1406,6 +1486,17 @@
               <button type="button" class="btn btn-navy btn-sm" id="commOpenSetPwdBtn">&#128273; Set / Change Password</button>
               <button type="button" class="btn btn-outline btn-sm" id="commSignOutBtn">Sign Out</button>
             </div>
+          </div>
+        </div>
+
+        <!-- Quick Offer Banner After Saving Phone for an Unclaimed Player -->
+        <div id="commQuickClaimBanner" class="claim-approved-banner hidden" style="border-color:var(--gold);background:linear-gradient(135deg, #FEFCE8 0%, #FFFBEB 100%);">
+          <div style="font-size:0.9rem;color:var(--navy);font-weight:800;" id="commQuickClaimMsg">
+            &#128241; Phone number saved! Ready to text their 1-Tap Claim Link?
+          </div>
+          <div style="display:flex;gap:0.45rem;flex-wrap:wrap;align-items:center;">
+            <button type="button" class="btn btn-gold btn-sm" id="commQuickClaimTextBtn">&#128241; Text Claim Link Now</button>
+            <button type="button" class="btn btn-outline btn-sm" id="commQuickClaimDismissBtn" aria-label="Dismiss">&times;</button>
           </div>
         </div>
 
@@ -1707,7 +1798,11 @@
           <div class="field-group">
             <label for="smsPhoneInput">Recipient Phone Number (Optional)</label>
             <input type="tel" id="smsPhoneInput" class="field-input" placeholder="(555) 123-4567" autocomplete="off" inputmode="tel" maxlength="20" />
-            <div class="sms-privacy-note">&#128274; Phone numbers are strictly private &mdash; never stored or embedded in links.</div>
+            <label id="smsSavePhoneWrap" class="hidden" style="display:flex;align-items:center;gap:0.45rem;margin-top:0.35rem;padding:0.45rem 0.65rem;border-radius:8px;background:var(--gold-soft);border:1.5px solid var(--gold);font-size:0.8rem;font-weight:700;color:var(--navy);cursor:pointer;">
+              <input type="checkbox" id="smsSavePhoneCheck" checked style="width:18px;height:18px;accent-color:#0B1F3A;flex-shrink:0;" />
+              <span id="smsSavePhoneLabel">&#128190; Save this cell phone number privately for this player</span>
+            </label>
+            <div class="sms-privacy-note">&#128274; Phone numbers are strictly private &mdash; never stored publicly or embedded in links.</div>
           </div>
 
           <div class="field-group">
@@ -1978,7 +2073,10 @@
           <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(210px, 1fr));gap:0.7rem;">
             <div class="field-group">
               <label for="editPlayerPhone" id="editPlayerPhoneLabel">Private Cell Phone (Optional)</label>
-              <input type="tel" id="editPlayerPhone" class="field-input" placeholder="(555) 123-4567" inputmode="tel" maxlength="20" autocomplete="tel" />
+              <div style="display:flex;gap:0.4rem;align-items:center;">
+                <input type="tel" id="editPlayerPhone" class="field-input" placeholder="(555) 123-4567" inputmode="tel" maxlength="20" autocomplete="tel" style="flex:1;" />
+                <button type="button" class="btn btn-gold btn-sm hidden" id="editPlayerTextClaimBtn" style="white-space:nowrap;min-height:42px;" title="Text this player their 1-Tap Claim Link">&#128241; Text Claim Link</button>
+              </div>
             </div>
             <div class="field-group">
               <label for="editPlayerEmail">Email Address (Optional)</label>
@@ -2346,7 +2444,13 @@
     // =========================================================================
     // 3. STATE MANAGEMENT (SUPABASE LIVE CLOUD + LOCAL OFFLINE FALLBACK)
     // =========================================================================
+    const MY_PLAYER_STORAGE_KEY = "dapper_dan_2026_my_player_v1";
     let localPool = loadLocalPool();
+    let myPlayerSession = loadMyPlayerSession();
+    let commAutoClaimSuppressed = false;
+    let userChoseBracketView = false;
+    let quickClaimOffer = null; // { id, name, phone }
+    let smsClaimOnlyMode = false;
     let cloudPool = null;
     let cloudEnabled = false;
     let sbClient = null;
@@ -2379,6 +2483,79 @@
 
     function clone(obj) {
       return JSON.parse(JSON.stringify(obj));
+    }
+
+    function loadMyPlayerSession() {
+      try {
+        const raw = localStorage.getItem(MY_PLAYER_STORAGE_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (parsed && (parsed.id || parsed.name)) return parsed;
+      } catch (_e) {}
+      return null;
+    }
+
+    function saveMyPlayerSession(obj) {
+      if (!obj || (!obj.id && !obj.name)) return;
+      myPlayerSession = {
+        id: obj.id || null,
+        name: obj.name || "",
+        pendingClaim: Boolean(obj.pendingClaim)
+      };
+      commAutoClaimSuppressed = false;
+      try { localStorage.setItem(MY_PLAYER_STORAGE_KEY, JSON.stringify(myPlayerSession)); } catch (_e) {}
+    }
+
+    function clearMyPlayerSession() {
+      myPlayerSession = null;
+      commAutoClaimSuppressed = true;
+      try { localStorage.removeItem(MY_PLAYER_STORAGE_KEY); } catch (_e) {}
+    }
+
+    function getActiveClaimedPlayer() {
+      const players = (activePool().players || []);
+      if (!players.length) return null;
+
+      // 1. Check explicit personal browser session (claim / self-entry / PIN edit / approved claim request)
+      if (myPlayerSession) {
+        const match = players.find(p =>
+          (myPlayerSession.id && p.id === myPlayerSession.id) ||
+          (myPlayerSession.name && cleanKey(p.name) === cleanKey(myPlayerSession.name))
+        );
+        if (match && match.is_claimed === true) {
+          // Promote pendingClaim -> active cleanly once approved!
+          if (myPlayerSession.pendingClaim || myPlayerSession.id !== match.id) {
+            saveMyPlayerSession({ id: match.id, name: match.name, pendingClaim: false });
+          }
+          return match;
+        }
+      }
+
+      // 2. Dynamic Commissioner email match via private playerContactsMap (ZERO hardcoded emails!)
+      if (cloudEnabled && isCommAuthed && authUser && authUser.email && !commAutoClaimSuppressed) {
+        const commEmail = authUser.email.trim().toLowerCase();
+        const commMatch = players.find(p => {
+          if (p.is_claimed !== true) return false;
+          const info = playerContactsMap[p.id];
+          return Boolean(info && info.email && info.email.trim().toLowerCase() === commEmail);
+        });
+        if (commMatch) return commMatch;
+      }
+
+      return null;
+    }
+
+    function renderMySignedInPill() {
+      const pill = document.getElementById("mySignedInPill");
+      const txt = document.getElementById("mySignedInText");
+      if (!pill || !txt) return;
+      const me = getActiveClaimedPlayer();
+      if (me) {
+        txt.innerHTML = "&#9733; Signed in: " + esc(me.name);
+        pill.classList.remove("hidden");
+      } else {
+        pill.classList.add("hidden");
+      }
     }
 
     function isCloudConfigured() {
@@ -3017,6 +3194,8 @@
     }
 
     function renderLeaderboard() {
+      renderMySignedInPill();
+      const myClaimed = getActiveClaimedPlayer();
       const { rows, official } = computeStandings();
       const pool = activePool();
       const sc = pool.scoring || DEFAULT_POOL.scoring;
@@ -3042,9 +3221,14 @@
           const champTxt = r.champPick ? formatCfpTeam(r.champPick) : "—";
           const champCls = r.champState === "won" ? "won" : r.champState === "lost" ? "lost" : "";
           const champIcon = r.champState === "won" ? "&#10003; " : r.champState === "lost" ? "&#10007; " : "&#127942; ";
-          return '<tr class="' + (r.rank === 1 ? "lb-row-leader" : "") + '">' +
+          const isMeClaimed = Boolean(myClaimed && r.player.id === myClaimed.id && r.player.is_claimed === true);
+          const rowCls = (isMeClaimed ? "row-my-claimed " : "") + (r.rank === 1 ? "lb-row-leader" : "");
+          const nameBadge = isMeClaimed
+            ? '<span class="you-claimed-badge">&#9733; YOU &middot; CLAIMED</span>'
+            : (cloudEnabled && r.player.is_claimed === true ? '<span class="lb-claimed-micro">&#10003; Claimed</span>' : '');
+          return '<tr class="' + rowCls.trim() + '">' +
             '<td><span class="rank-badge ' + (r.rank === 1 ? "rank-1" : "") + '">' + medal + '</span></td>' +
-            '<td><button type="button" class="player-link" data-jump-bracket="' + esc(r.player.id) + '">' + esc(r.player.name) + '</button></td>' +
+            '<td><button type="button" class="player-link" data-jump-bracket="' + esc(r.player.id) + '">' + esc(r.player.name) + '</button>' + nameBadge + '</td>' +
             '<td><span class="pts-big">' + r.points + '</span></td>' +
             '<td><strong>' + r.correct + '&ndash;' + r.wrong + '</strong></td>' +
             '<td>' + r.maxPossible + ' pts</td>' +
@@ -3148,6 +3332,7 @@
           '</div>';
         }
 
+        const myClaimed = getActiveClaimedPlayer();
         const chips = players.map(p => {
           let pickedLabel = "";
           let cls = "none";
@@ -3182,7 +3367,8 @@
               pickedLabel = "No pick";
             }
           }
-          return '<span class="pick-chip ' + cls + '" title="' + esc(p.name + ": " + pickedLabel) + '">' + icon + '<strong>' + esc(p.name) + ':</strong> ' + esc(pickedLabel) + '</span>';
+          const isMine = Boolean(myClaimed && p.id === myClaimed.id);
+          return '<span class="pick-chip ' + cls + (isMine ? " my-pick" : "") + '" title="' + esc(p.name + ": " + pickedLabel) + '">' + (isMine ? "&#9733; " : "") + icon + '<strong>' + esc(p.name) + ':</strong> ' + esc(pickedLabel) + '</span>';
         }).join("");
 
         let overrideHtml = "";
@@ -3390,6 +3576,23 @@
         document.getElementById("commSignedInEmail").textContent = authUser.email || "";
       }
 
+      // Quick Claim Text Offer Banner (appears after saving a phone number for an unclaimed player!)
+      const quickBanner = document.getElementById("commQuickClaimBanner");
+      if (quickBanner) {
+        const offerPlayer = (quickClaimOffer && quickClaimOffer.id)
+          ? allManagedPlayers().find(x => x.id === quickClaimOffer.id)
+          : null;
+        if (inCloud && isComm && offerPlayer && !offerPlayer.is_claimed && claimCodesMap[offerPlayer.id]) {
+          quickBanner.classList.remove("hidden");
+          document.getElementById("commQuickClaimMsg").textContent =
+            "Saved phone for " + offerPlayer.name + "! Send their 1-Tap Claim Link right now?";
+          document.getElementById("commQuickClaimTextBtn").textContent =
+            "Text " + offerPlayer.name + " Their Claim Link";
+        } else {
+          quickBanner.classList.add("hidden");
+        }
+      }
+
       // Claim Approval Confirmation Bar (1-Tap SMS to Player & Co-Commissioner)
       const approvedBanner = document.getElementById("claimApprovedBanner");
       if (approvedBanner) {
@@ -3556,7 +3759,10 @@
           const claimBtns = inCloud
             ? (p.is_claimed
                 ? '<button type="button" class="btn btn-outline btn-sm" data-reset-claim="' + esc(p.id) + '" title="Reset PIN and generate a fresh Claim Code">&#8634; Reset Claim</button>'
-                : (code ? '<button type="button" class="btn btn-gold btn-sm" data-copy-claim="' + esc(p.id) + '" title="Copy 1-Tap Claim Link">&#128273; Claim Link</button>' : ''))
+                : (code
+                    ? '<button type="button" class="btn btn-gold btn-sm" data-text-claim="' + esc(p.id) + '" title="Text 1-Tap Claim Link">&#128241; Text Claim Link</button>' +
+                      '<button type="button" class="btn btn-outline btn-sm" data-copy-claim="' + esc(p.id) + '" title="Copy 1-Tap Claim Link">&#128273; Claim Link</button>'
+                    : ''))
             : "";
           return '<div class="player-manage-row">' +
             '<div class="pm-info">' +
@@ -3584,6 +3790,10 @@
     }
 
     function renderAll() {
+      const myClaimed = getActiveClaimedPlayer();
+      if (myClaimed && bracketView === "official" && !userChoseBracketView) {
+        bracketView = myClaimed.id;
+      }
       renderSharedBanner();
       renderLeaderboard();
       renderGames();
@@ -3666,7 +3876,16 @@
         const existingContact = (draftPlayer.id && playerContactsMap[draftPlayer.id]) || {};
         phoneInput.value = existingContact.phone ? formatUsPhoneInput(existingContact.phone) : "";
         emailInput.value = existingContact.email || "";
+        const editTextClaimBtn = document.getElementById("editPlayerTextClaimBtn");
+        if (editTextClaimBtn) {
+          const canTextClaim = Boolean(cloudEnabled && draftPlayer.id && !draftPlayer.is_claimed && claimCodesMap[draftPlayer.id]);
+          editTextClaimBtn.classList.toggle("hidden", !canTextClaim);
+        }
         document.getElementById("savePlayerBtn").innerHTML = "&#10003; Save Player Picks";
+      }
+      if (playerModalMode !== "commissioner") {
+        const editTextClaimBtn = document.getElementById("editPlayerTextClaimBtn");
+        if (editTextClaimBtn) editTextClaimBtn.classList.add("hidden");
       }
 
       renderPlayerEditorBody();
@@ -3844,6 +4063,7 @@
         }
         const btn = e.target.closest("[data-jump-bracket]");
         if (!btn) return;
+        userChoseBracketView = true;
         bracketView = btn.dataset.jumpBracket;
         renderBracket();
         switchTab("bracket");
@@ -3896,8 +4116,16 @@
         }
       });
 
+      // Personal claimed-user highlight pill sign-out/switch button
+      document.getElementById("mySignedInClearBtn").addEventListener("click", () => {
+        clearMyPlayerSession();
+        renderAll();
+        showToast("Cleared personal highlight on this device.");
+      });
+
       // Bracket selector
       document.getElementById("bracketViewSelect").addEventListener("change", e => {
+        userChoseBracketView = true;
         bracketView = e.target.value;
         renderBracket();
       });
@@ -3936,6 +4164,11 @@
             await refreshCloudState();
             showToast("Approved " + p.name + "!");
           } catch (err) { showToast(err.message || "Could not approve player."); }
+          return;
+        }
+        const textClaimBtn = e.target.closest("[data-text-claim]");
+        if (textClaimBtn) {
+          openSmsModal(textClaimBtn.dataset.textClaim, "sms", { claimOnly: true });
           return;
         }
         const copyClaimBtn = e.target.closest("[data-copy-claim]");
@@ -3991,6 +4224,25 @@
       }
       document.getElementById("playerManageList").addEventListener("click", handleCommListClick);
       document.getElementById("pendingApprovalsList").addEventListener("click", handleCommListClick);
+
+      document.getElementById("editPlayerTextClaimBtn").addEventListener("click", () => {
+        if (!draftPlayer || !draftPlayer.id) return;
+        const pid = draftPlayer.id;
+        const typedPhone = document.getElementById("editPlayerPhone").value.trim();
+        closePlayerModal();
+        openSmsModal(pid, "sms", { claimOnly: true, phoneOverride: typedPhone });
+      });
+      document.getElementById("commQuickClaimTextBtn").addEventListener("click", () => {
+        if (!quickClaimOffer || !quickClaimOffer.id) return;
+        const offer = quickClaimOffer;
+        quickClaimOffer = null;
+        document.getElementById("commQuickClaimBanner").classList.add("hidden");
+        openSmsModal(offer.id, "sms", { claimOnly: true, phoneOverride: offer.phone || "" });
+      });
+      document.getElementById("commQuickClaimDismissBtn").addEventListener("click", () => {
+        quickClaimOffer = null;
+        document.getElementById("commQuickClaimBanner").classList.add("hidden");
+      });
 
       // Modal events (Commissioner / Self-Entry / Player PIN Edit)
       document.getElementById("closeModalBtn").addEventListener("click", closePlayerModal);
@@ -4050,6 +4302,9 @@
                 p_email: emailVal || null
               });
               if (error) throw error;
+              if (data && data.id) {
+                saveMyPlayerSession({ id: data.id, name: data.name || name, pendingClaim: false });
+              }
               await refreshCloudState();
               closePlayerModal();
               showToast(data && data.approved === false
@@ -4086,6 +4341,7 @@
                 p_picks: picksPayload
               });
               if (error) throw error;
+              saveMyPlayerSession({ id: draftPlayer.id, name: name, pendingClaim: false });
               await refreshCloudState();
               closePlayerModal();
               showToast("Updated " + name + "'s unlocked picks in Live Cloud!");
@@ -4123,10 +4379,21 @@
             return;
           }
           try {
-            await cloudUpsertPlayer(draftPlayer.id, name, tbNormSave, picksPayload, draftPlayer.approved !== false, phoneArg, rawEmail);
+            const wasUnclaimed = !draftPlayer.is_claimed;
+            const resData = await cloudUpsertPlayer(draftPlayer.id, name, tbNormSave, picksPayload, draftPlayer.approved !== false, phoneArg, rawEmail);
+            const savedId = (resData && resData.id) || draftPlayer.id;
             await refreshCloudState();
+            const savedPlayer = allManagedPlayers().find(x => x.id === savedId || cleanKey(x.name) === cleanKey(name));
+            if (phoneArg && savedPlayer && !savedPlayer.is_claimed && claimCodesMap[savedPlayer.id] && wasUnclaimed) {
+              quickClaimOffer = { id: savedPlayer.id, name: savedPlayer.name, phone: phoneArg };
+            } else {
+              quickClaimOffer = null;
+            }
             closePlayerModal();
-            showToast("Saved " + name + "'s picks to Live Cloud!");
+            renderCommissioner();
+            showToast(quickClaimOffer
+              ? ("Saved " + name + "! Tap 'Text " + name + " Their Claim Link' to send their 1-tap claim text!")
+              : ("Saved " + name + "'s picks to Live Cloud!"));
           } catch (err) {
             showToast(err.message || "Could not save player to cloud.");
           }
@@ -4407,6 +4674,8 @@
             });
             if (error) throw error;
             const pName = (data && data.player_name) ? data.player_name : "your bracket";
+            // Remember pending claim locally so the moment a Commissioner approves it, this user's row highlights automatically!
+            saveMyPlayerSession({ id: playerId, name: pName, pendingClaim: true });
             const box = document.getElementById("claimRequestConfirmBox");
             box.textContent = "Request submitted for " + pName + "! Once Jeremy or Alan approves in Commissioner Mode, your 4–6 digit PIN is immediately active.";
             box.classList.remove("hidden");
@@ -4444,6 +4713,9 @@
             p_email: emailVal || null
           });
           if (error) throw error;
+          if (data && data.id) {
+            saveMyPlayerSession({ id: data.id, name: data.name || "", pendingClaim: false });
+          }
           await refreshCloudState();
           closeClaimModal();
           if (data && data.id) {
@@ -4461,6 +4733,8 @@
         const pin = document.getElementById("editOwnPinInput").value.trim();
         if (!pid) { showToast("Select your name first."); return; }
         if (cloudEnabled && !/^\d{4,6}$/.test(pin)) { showToast("Enter your 4 to 6 digit PIN."); return; }
+        const target = (activePool().players || []).find(p => p.id === pid);
+        if (target) saveMyPlayerSession({ id: target.id, name: target.name, pendingClaim: false });
         closeClaimModal();
         openPlayerModal(pid, "player_edit", pin);
       });
@@ -4583,16 +4857,20 @@
       });
       document.getElementById("smsPhoneInput").addEventListener("input", e => {
         e.target.value = formatUsPhoneInput(e.target.value);
+        refreshSmsSavePhoneUi();
       });
       document.getElementById("smsPlayerSelect").addEventListener("change", () => {
+        smsClaimOnlyMode = false;
         smsMessageDirty = false;
         autofillCommissionerContactForPlayer(document.getElementById("smsPlayerSelect").value, "sms");
         refreshSmsModalUi();
       });
       document.getElementById("smsIncludePdfCheck").addEventListener("change", () => {
+        if (document.getElementById("smsIncludePdfCheck").checked) smsClaimOnlyMode = false;
         refreshSmsModalUi();
       });
       document.getElementById("smsIncludeClaimCheck").addEventListener("change", () => {
+        if (!document.getElementById("smsIncludeClaimCheck").checked) smsClaimOnlyMode = false;
         smsMessageDirty = false;
         refreshSmsModalUi();
       });
@@ -4604,7 +4882,10 @@
         refreshSmsModalUi();
       });
       document.getElementById("smsPrimarySendBtn").addEventListener("click", () => handleSmsPrimarySend());
-      document.getElementById("smsLinkOnlyBtn").addEventListener("click", () => launchSmsComposer());
+      document.getElementById("smsLinkOnlyBtn").addEventListener("click", async () => {
+        await maybeSaveEditedSmsPhone();
+        launchSmsComposer();
+      });
       document.getElementById("smsCopyMsgBtn").addEventListener("click", async () => {
         const txt = document.getElementById("smsMessagePreview").value;
         await copyTextReliable(txt);
@@ -5915,6 +6196,52 @@
       return claimCodesMap[p.id] || "";
     }
 
+    function refreshSmsSavePhoneUi() {
+      const wrap = document.getElementById("smsSavePhoneWrap");
+      const check = document.getElementById("smsSavePhoneCheck");
+      const label = document.getElementById("smsSavePhoneLabel");
+      if (!wrap || !check || !label) return;
+      const selVal = document.getElementById("smsPlayerSelect").value;
+      const p = (selVal && selVal !== "general") ? allManagedPlayers().find(x => x.id === selVal) : null;
+      const phone10 = normalizeUsPhone10(document.getElementById("smsPhoneInput").value);
+      const savedPhone10 = (p && playerContactsMap[p.id] && playerContactsMap[p.id].phone)
+        ? normalizeUsPhone10(playerContactsMap[p.id].phone)
+        : null;
+      const shouldOffer = Boolean(cloudEnabled && isCommAuthed && p && phone10 && phone10 !== savedPhone10);
+      wrap.classList.toggle("hidden", !shouldOffer);
+      if (shouldOffer) {
+        label.innerHTML = "&#128190; Save this cell phone number privately for <strong>" + esc(p.name) + "</strong>";
+      }
+    }
+
+    async function maybeSaveEditedSmsPhone() {
+      const wrap = document.getElementById("smsSavePhoneWrap");
+      const check = document.getElementById("smsSavePhoneCheck");
+      if (!wrap || wrap.classList.contains("hidden") || !check || !check.checked) return;
+      if (!cloudEnabled || !isCommAuthed || !sbClient) return;
+      const selVal = document.getElementById("smsPlayerSelect").value;
+      const p = (selVal && selVal !== "general") ? allManagedPlayers().find(x => x.id === selVal) : null;
+      const phone10 = normalizeUsPhone10(document.getElementById("smsPhoneInput").value);
+      if (!p || !phone10) return;
+      try {
+        await cloudUpsertPlayer(
+          p.id,
+          p.name,
+          normalizeTiebreakerTotal(p.tiebreaker),
+          { bowls: p.bowls || {}, cfp: p.cfp || {} },
+          p.approved !== false,
+          phone10,
+          null
+        );
+        if (!playerContactsMap[p.id]) playerContactsMap[p.id] = { claim_code: claimCodesMap[p.id] || "", phone: "", email: "" };
+        playerContactsMap[p.id].phone = phone10;
+        refreshSmsSavePhoneUi();
+        renderCommissioner();
+      } catch (_err) {
+        // Non-blocking: still proceed with opening SMS
+      }
+    }
+
     async function refreshSmsModalUi() {
       const selVal = document.getElementById("smsPlayerSelect").value;
       const isPlayer = Boolean(selVal && selVal !== "general");
@@ -5938,7 +6265,8 @@
         claimCard.classList.toggle("is-on", Boolean(claimCode && claimCheck.checked));
       }
 
-      const pool = activePool();
+      refreshSmsSavePhoneUi();
+
       const p = isPlayer ? allManagedPlayers().find(x => x.id === selVal) : null;
       smsCurrentUrl = await buildSmsTargetUrl(selVal);
 
@@ -5951,18 +6279,27 @@
       if (isPlayer && check.checked) {
         primaryBtn.innerHTML = "&#128241; Send Text + 1-Page Bracket PDF";
         linkOnlyBtn.classList.remove("hidden");
+      } else if (smsClaimOnlyMode && claimCode && claimCheck && claimCheck.checked) {
+        primaryBtn.innerHTML = "&#128241; Send 1-Tap Claim Text (SMS)";
+        linkOnlyBtn.classList.add("hidden");
       } else {
         primaryBtn.innerHTML = "&#128241; Open Text Message (SMS)";
         linkOnlyBtn.classList.add("hidden");
       }
 
       if (!smsMessageDirty) {
-        const claimSuffix = (claimCode && claimCheck && claimCheck.checked)
-          ? ("\nClaim your bracket in 1 tap to set your PIN & edit unlocked picks: " + getBaseShareOriginUrl() + "?claim=" + encodeURIComponent(claimCode))
-          : "";
-        const msg = isPlayer && p
-          ? ("Hey " + p.name + "! Here's your live 6th Annual Dapper Dan 2026 Bowl Pick'em & 1-Page Bracket link (scores update live from ESPN): " + smsCurrentUrl + claimSuffix)
-          : ("6th Annual Dapper Dan 2026 Bowl Pick'em & CFP Live Leaderboard (auto-updates from ESPN): " + smsCurrentUrl);
+        const claimUrl = claimCode ? (getBaseShareOriginUrl() + "?claim=" + encodeURIComponent(claimCode)) : "";
+        let msg = "";
+        if (isPlayer && p && smsClaimOnlyMode && claimCode && claimCheck && claimCheck.checked) {
+          msg = "Hey " + p.name + "! Tap this link to claim your 6th Annual Dapper Dan 2026 bracket and set your PIN: " + claimUrl;
+        } else if (isPlayer && p) {
+          const claimSuffix = (claimCode && claimCheck && claimCheck.checked)
+            ? ("\nClaim your bracket in 1 tap to set your PIN & edit unlocked picks: " + claimUrl)
+            : "";
+          msg = "Hey " + p.name + "! Here's your live 6th Annual Dapper Dan 2026 Bowl Pick'em & 1-Page Bracket link (scores update live from ESPN): " + smsCurrentUrl + claimSuffix;
+        } else {
+          msg = "6th Annual Dapper Dan 2026 Bowl Pick'em & CFP Live Leaderboard (auto-updates from ESPN): " + smsCurrentUrl;
+        }
         document.getElementById("smsMessagePreview").value = msg;
       }
     }
@@ -6033,7 +6370,8 @@
       }
     }
 
-    function openSmsModal(preselectPlayerId, initialMode) {
+    function openSmsModal(preselectPlayerId, initialMode, opts) {
+      const options = opts || {};
       const players = allManagedPlayers().filter(p => p.approved !== false);
 
       // Populate SMS selector
@@ -6049,14 +6387,17 @@
         players.map(p => '<option value="player:' + esc(p.id) + '">&#127919; ' + esc(p.name) + ' (Bracket + 1-Page PDF)</option>').join("");
 
       const eDateSel = document.getElementById("emailDateSelect");
-      const opts = getScheduleDateOptions();
-      eDateSel.innerHTML = opts.map(o => '<option value="' + esc(o.date) + '">' + esc(o.label) + '</option>').join("");
+      const optsDates = getScheduleDateOptions();
+      eDateSel.innerHTML = optsDates.map(o => '<option value="' + esc(o.date) + '">' + esc(o.label) + '</option>').join("");
       eDateSel.value = getDefaultScheduleDate();
+
+      smsClaimOnlyMode = Boolean(options.claimOnly);
+      document.getElementById("smsSavePhoneCheck").checked = true;
 
       if (preselectPlayerId && preselectPlayerId !== "general" && players.some(p => p.id === preselectPlayerId)) {
         pSel.value = preselectPlayerId;
         eSel.value = "player:" + preselectPlayerId;
-        document.getElementById("smsIncludePdfCheck").checked = true;
+        document.getElementById("smsIncludePdfCheck").checked = !smsClaimOnlyMode;
         document.getElementById("emailIncBracketCheck").checked = true;
         document.getElementById("emailIncLbCheck").checked = false;
         document.getElementById("emailIncDayCheck").checked = false;
@@ -6064,6 +6405,7 @@
         document.getElementById("smsIncludeClaimCheck").checked = hasClaim;
         document.getElementById("emailIncClaimCheck").checked = hasClaim;
       } else {
+        smsClaimOnlyMode = false;
         pSel.value = "general";
         eSel.value = "general";
         document.getElementById("smsIncludePdfCheck").checked = false;
@@ -6080,6 +6422,9 @@
         (preselectPlayerId && preselectPlayerId !== "general") ? preselectPlayerId : null,
         null
       );
+      if (options.phoneOverride) {
+        document.getElementById("smsPhoneInput").value = formatUsPhoneInput(options.phoneOverride);
+      }
       switchShareModalMode(initialMode || "sms");
       document.getElementById("smsModal").classList.remove("hidden");
       document.body.style.overflow = "hidden";
@@ -6181,6 +6526,7 @@
     }
 
     async function handleSmsPrimarySend() {
+      await maybeSaveEditedSmsPhone();
       const selVal = document.getElementById("smsPlayerSelect").value;
       const includePdf = document.getElementById("smsIncludePdfCheck").checked && selVal && selVal !== "general";
       if (!includePdf) {
@@ -6657,6 +7003,7 @@
         const match = (activePool().players || []).find(p => cleanKey(p.name) === targetKey);
         if (match) {
           welcomePlayerId = match.id;
+          userChoseBracketView = true;
           bracketView = match.id;
           renderBracket();
           switchTab("bracket");
