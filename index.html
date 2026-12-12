@@ -873,6 +873,58 @@
       .masthead-actions .btn { padding: 0.42rem 0.65rem; font-size: 0.78rem; }
     }
 
+    .pdf-modal-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1rem;
+    }
+    @media (max-width: 720px) {
+      .pdf-modal-grid { grid-template-columns: 1fr; }
+    }
+    .pdf-option-card {
+      background: #fff;
+      border: 1.5px solid var(--border);
+      border-top: 3.5px solid var(--gold);
+      border-radius: 14px;
+      padding: 1rem 1.05rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.7rem;
+      box-shadow: var(--shadow);
+    }
+    .pdf-option-card h3 {
+      margin: 0;
+      font-size: 1rem;
+      color: var(--navy);
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+    .pdf-option-card p {
+      margin: 0;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    .pdf-guarantee-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 0.18rem 0.55rem;
+      border-radius: 999px;
+      background: var(--gold-soft);
+      color: #7A5800;
+      border: 1px solid var(--gold);
+      width: fit-content;
+    }
+    .pdf-btn-row {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      margin-top: auto;
+    }
+
     /* ================= CLEAN PRINT STANDINGS ================= */
     @media print {
       body { background: #fff !important; color: #000 !important; }
@@ -904,6 +956,7 @@
         </div>
         <div class="masthead-actions">
           <button type="button" class="btn btn-gold btn-sm hidden" id="installPwaBtn">&#128242; Install App</button>
+          <button type="button" class="btn btn-gold btn-sm" id="openPdfModalBtn">&#128196; Print / PDF</button>
           <button type="button" class="btn btn-ghost-light btn-sm" id="refreshBtn">&#128260; Refresh Live Scores</button>
         </div>
       </div>
@@ -952,6 +1005,7 @@
         <div class="card-header">
           <h2>&#127942; Live Family Standings</h2>
           <div style="display:flex;gap:0.45rem;flex-wrap:wrap;" class="no-print">
+            <button type="button" class="btn btn-ghost-light btn-sm" id="lbGamesPdfBtn">&#128196; Games of Day PDF</button>
             <button type="button" class="btn btn-gold btn-sm" id="printStandingsBtn">&#128424;&#65039; Print Standings</button>
           </div>
         </div>
@@ -967,6 +1021,7 @@
                 <th>Status</th>
                 <th>Champion Pick</th>
                 <th>Tiebreaker</th>
+                <th class="no-print" style="text-align:right;">1-Page PDF</th>
               </tr>
             </thead>
             <tbody id="leaderboardBody"></tbody>
@@ -991,6 +1046,7 @@
         </div>
         <div style="display:flex;gap:0.5rem;align-items:center;flex-wrap:wrap;">
           <input type="search" id="gameSearchInput" class="search-input" placeholder="Search team or bowl..." aria-label="Search team or bowl" />
+          <button type="button" class="btn btn-gold btn-sm" id="gamesDayPdfBtn">&#128196; Games of the Day (1-Page PDF)</button>
           <label style="display:inline-flex;align-items:center;gap:0.35rem;font-size:0.82rem;font-weight:700;color:var(--navy);cursor:pointer;">
             <input type="checkbox" id="toggleInlineOverrides" style="width:18px;height:18px;accent-color:#0B1F3A;" />
             Winner Overrides
@@ -1003,9 +1059,13 @@
     <!-- TAB 3: CFP BRACKET -->
     <section id="tab-bracket" class="hidden">
       <div class="bracket-controls">
-        <div>
-          <label for="bracketViewSelect" style="font-size:0.78rem;font-weight:800;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:4px;">Viewing Bracket</label>
-          <select id="bracketViewSelect" class="bracket-select"></select>
+        <div style="display:flex;align-items:flex-end;gap:0.6rem;flex-wrap:wrap;">
+          <div>
+            <label for="bracketViewSelect" style="font-size:0.78rem;font-weight:800;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:4px;">Viewing Bracket</label>
+            <select id="bracketViewSelect" class="bracket-select"></select>
+          </div>
+          <button type="button" class="btn btn-gold btn-sm" id="bracketDownloadPdfBtn" style="min-height:44px;">&#128196; Print My Bracket (1-Page PDF)</button>
+          <button type="button" class="btn btn-navy btn-sm" id="bracketPrintNowBtn" style="min-height:44px;">&#128424;&#65039; Print Now</button>
         </div>
         <div style="display:flex;gap:0.65rem;flex-wrap:wrap;font-size:0.78rem;font-weight:700;">
           <span class="pick-chip won">&#10003; Correct</span>
@@ -1121,6 +1181,56 @@
     </section>
   </main>
 
+  <!-- PRINT / EXPORT 1-PAGE PDF MODAL -->
+  <div class="modal-backdrop hidden" id="pdfModal" role="dialog" aria-modal="true" aria-labelledby="pdfModalTitle">
+    <div class="modal-dialog" style="width:min(820px, 100%);">
+      <div class="modal-header">
+        <h2 id="pdfModalTitle">&#128196; Print &amp; Export 1-Page PDF Sheets</h2>
+        <button type="button" class="btn btn-ghost-light btn-sm" id="closePdfModalBtn">&times; Close</button>
+      </div>
+      <div class="modal-body">
+        <div class="pdf-modal-grid">
+          <!-- Sheet 1: Games of the Day -->
+          <div class="pdf-option-card">
+            <span class="pdf-guarantee-pill">&#10003; STRICT 1-PAGE US LETTER LANDSCAPE</span>
+            <h3>&#128197; Games of the Day Sheet</h3>
+            <p>
+              Shows every game scheduled on the chosen date with kickoff time, TV network, stadium, live/final scores, pick split, and <strong>who picked who</strong> for every player in the pool.
+            </p>
+            <div class="field-group">
+              <label for="pdfDateSelect">Select Game Date</label>
+              <select id="pdfDateSelect" class="field-input"></select>
+            </div>
+            <div class="pdf-btn-row">
+              <button type="button" class="btn btn-gold" id="downloadDayPdfBtn" style="flex:1;">&#11015;&#65039; Download 1-Page PDF</button>
+              <button type="button" class="btn btn-navy" id="printDayPdfBtn">&#128424;&#65039; Print Now</button>
+            </div>
+          </div>
+
+          <!-- Sheet 2: Full Player Bracket & 37 Bowls -->
+          <div class="pdf-option-card">
+            <span class="pdf-guarantee-pill">&#10003; STRICT 1-PAGE US LETTER LANDSCAPE</span>
+            <h3>&#127942; Full Player Bracket &amp; 37 Bowls</h3>
+            <p>
+              Complete single-page entry sheet with Rank, Points, W&ndash;L, Max Possible, Tiebreaker, <strong>all 37 non-CFP bowl picks</strong>, and the <strong>full visual 12-team CFP bracket</strong>.
+            </p>
+            <div class="field-group">
+              <label for="pdfPlayerSelect">Select Player</label>
+              <select id="pdfPlayerSelect" class="field-input"></select>
+            </div>
+            <div class="pdf-btn-row">
+              <button type="button" class="btn btn-gold" id="downloadBracketPdfBtn" style="flex:1;">&#11015;&#65039; Download 1-Page PDF</button>
+              <button type="button" class="btn btn-navy" id="printBracketPdfBtn">&#128424;&#65039; Print Now</button>
+            </div>
+          </div>
+        </div>
+        <p style="margin:0.85rem 0 0;font-size:0.78rem;color:var(--muted);text-align:center;">
+          100% vector PDF generated directly on your device (works completely offline on Windows, Mac, iPhone &amp; Android) &mdash; guaranteed <strong>1 page max</strong>!
+        </p>
+      </div>
+    </div>
+  </div>
+
   <!-- PLAYER EDITOR MODAL -->
   <div class="modal-backdrop hidden" id="playerModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
     <div class="modal-dialog">
@@ -1176,43 +1286,43 @@
     // 1. AUTHORITATIVE 2026-2027 SCHEDULE (37 NON-CFP BOWLS + 11 CFP GAMES = 48)
     // =========================================================================
     const BOWL_GAMES = [
-      { id: "b1",  num: 1,  name: "Cricket Celebration",              t1: "SC State",           t2: "Prairie View A&M",   dt: "Sat., Dec. 12 · 12:00 PM", date: "2026-12-12" },
-      { id: "b2",  num: 2,  name: "IS4S Salute to Veterans",          t1: "Kennesaw State",     t2: "Tulsa",              dt: "Tue., Dec. 15 · 5:30 PM",  date: "2026-12-15" },
-      { id: "b3",  num: 3,  name: "Frisco Football Classic",          t1: "North Texas",        t2: "Buffalo",            dt: "Tue., Dec. 15 · 9:00 PM",  date: "2026-12-15" },
-      { id: "b4",  num: 4,  name: "TransPerfect San Juan",            t1: "Fresno State",       t2: "South Alabama",      dt: "Wed., Dec. 16 · 7:30 PM",  date: "2026-12-16" },
-      { id: "b5",  num: 5,  name: "CURE Auto Insurance Boca Raton",   t1: "UConn",              t2: "Florida Atlantic",   dt: "Fri., Dec. 18 · 11:00 AM", date: "2026-12-18" },
-      { id: "b6",  num: 6,  name: "Union Home Mortgage Gasparilla",   t1: "Cincinnati",         t2: "(13) Alabama",       dt: "Fri., Dec. 18 · 2:30 PM",  date: "2026-12-18" },
-      { id: "b7",  num: 7,  name: "Myrtle Beach",                     t1: "Appalachian State",  t2: "Middle Tennessee",   dt: "Mon., Dec. 21 · 11:00 AM", date: "2026-12-21" },
-      { id: "b8",  num: 8,  name: "Famous Idaho Potato",              t1: "Western Michigan",   t2: "Texas State",        dt: "Mon., Dec. 21 · 2:30 PM",  date: "2026-12-21" },
-      { id: "b9",  num: 9,  name: "Sanders Grossman Law Puerto Rico", t1: "Delaware",           t2: "Miami (OH)",         dt: "Tue., Dec. 22 · 1:30 PM",  date: "2026-12-22" },
-      { id: "b10", num: 10, name: "StaffDNA Cure",                    t1: "Toledo",             t2: "Georgia Southern",   dt: "Tue., Dec. 22 · 5:00 PM",  date: "2026-12-22" },
-      { id: "b11", num: 11, name: "Radiance Tech Independence",       t1: "Arizona State",      t2: "(22) Washington",    dt: "Tue., Dec. 22 · 8:30 PM",  date: "2026-12-22" },
-      { id: "b12", num: 12, name: "AWM New Orleans",                  t1: "Louisiana",          t2: "Jacksonville State", dt: "Wed., Dec. 23 · 2:00 PM",  date: "2026-12-23" },
-      { id: "b13", num: 13, name: "Lockheed Martin Armed Forces",     t1: "UTSA",               t2: "Air Force",          dt: "Wed., Dec. 23 · 5:30 PM",  date: "2026-12-23" },
-      { id: "b14", num: 14, name: "SDCCU Poinsettia",                 t1: "Stanford",           t2: "Oregon State",       dt: "Wed., Dec. 23 · 7:30 PM",  date: "2026-12-23" },
-      { id: "b15", num: 15, name: "Frisco Bowl",                      t1: "Liberty",            t2: "New Mexico",         dt: "Wed., Dec. 23 · 9:00 PM",  date: "2026-12-23" },
-      { id: "b16", num: 16, name: "Isleta New Mexico",                t1: "Wyoming",            t2: "Tulane",             dt: "Thu., Dec. 24 · 2:30 PM",  date: "2026-12-24" },
-      { id: "b17", num: 17, name: "Sheraton Hawai'i",                 t1: "San Diego State",    t2: "UNLV",               dt: "Thu., Dec. 24 · 7:00 PM",  date: "2026-12-24" },
-      { id: "b18", num: 18, name: "Bad Boy Mowers Pinstripe",         t1: "Virginia",           t2: "Northwestern",       dt: "Sat., Dec. 26 · 12:00 PM", date: "2026-12-26" },
-      { id: "b19", num: 19, name: "Wasabi Fenway",                    t1: "James Madison",      t2: "Pitt",               dt: "Sat., Dec. 26 · 2:00 PM",  date: "2026-12-26" },
-      { id: "b20", num: 20, name: "Duke's Mayo",                      t1: "Illinois",           t2: "North Carolina",     dt: "Sat., Dec. 26 · 3:30 PM",  date: "2026-12-26" },
-      { id: "b21", num: 21, name: "68 Ventures",                      t1: "Marshall",           t2: "Central Michigan",   dt: "Sat., Dec. 26 · 5:30 PM",  date: "2026-12-26" },
-      { id: "b22", num: 22, name: "Cactus Bowl",                      t1: "Minnesota",          t2: "UCF",                dt: "Sat., Dec. 26 · 7:30 PM",  date: "2026-12-26" },
-      { id: "b23", num: 23, name: "Freedom Mortgage Military",        t1: "Army",               t2: "Virginia Tech",      dt: "Mon., Dec. 28 · 2:00 PM",  date: "2026-12-28" },
-      { id: "b24", num: 24, name: "The Onion Holiday",                t1: "Duke",               t2: "(16) Arizona",       dt: "Mon., Dec. 28 · 5:00 PM",  date: "2026-12-28" },
-      { id: "b25", num: 25, name: "JLab Birmingham",                  t1: "East Carolina",      t2: "South Carolina",     dt: "Tue., Dec. 29 · 2:00 PM",  date: "2026-12-29" },
-      { id: "b26", num: 26, name: "Pop-Tarts",                        t1: "Oklahoma State",     t2: "Clemson",            dt: "Tue., Dec. 29 · 5:30 PM",  date: "2026-12-29" },
-      { id: "b27", num: 27, name: "Valero Alamo",                     t1: "(18) Houston",       t2: "(17) Oregon",        dt: "Tue., Dec. 29 · 9:00 PM",  date: "2026-12-29" },
-      { id: "b28", num: 28, name: "TaxSlayer Gator",                  t1: "Louisville",         t2: "(23) Auburn",        dt: "Wed., Dec. 30 · 11:30 AM", date: "2026-12-30" },
-      { id: "b29", num: 29, name: "Liberty Mutual Music City",        t1: "Penn State",         t2: "(24) Kentucky",      dt: "Wed., Dec. 30 · 3:00 PM",  date: "2026-12-30" },
-      { id: "b30", num: 30, name: "ReliaQuest",                       t1: "(19) Florida",       t2: "Nebraska",           dt: "Thu., Dec. 31 · 12:00 PM", date: "2026-12-31" },
-      { id: "b31", num: 31, name: "Old El Paso Sun",                  t1: "SMU",                t2: "(15) UCLA",          dt: "Thu., Dec. 31 · 2:00 PM",  date: "2026-12-31" },
-      { id: "b32", num: 32, name: "Las Vegas",                        t1: "(12) USC",           t2: "(21) Ole Miss",      dt: "Thu., Dec. 31 · 3:45 PM",  date: "2026-12-31" },
-      { id: "b33", num: 33, name: "Kinder's Texas",                   t1: "Baylor",             t2: "Missouri",           dt: "Thu., Dec. 31 · 7:30 PM",  date: "2026-12-31" },
-      { id: "b34", num: 34, name: "Citrus",                           t1: "(14) Oklahoma",      t2: "(25) Wisconsin",     dt: "Sat., Jan. 2 · 12:00 PM",  date: "2027-01-02" },
-      { id: "b35", num: 35, name: "First Responder",                  t1: "Memphis",            t2: "Louisiana Tech",     dt: "Sat., Jan. 2 · 3:30 PM",   date: "2027-01-02" },
-      { id: "b36", num: 36, name: "Arizona",                          t1: "Ohio",               t2: "North Dakota State", dt: "Sat., Jan. 2 · 4:30 PM",   date: "2027-01-02" },
-      { id: "b37", num: 37, name: "Liberty Bowl",                     t1: "Iowa State",         t2: "LSU",                dt: "Sat., Jan. 2 · 7:30 PM",   date: "2027-01-02" }
+      { id: "b1",  num: 1,  name: "Cricket Celebration",              t1: "SC State",           t2: "Prairie View A&M",   dt: "Sat., Dec. 12 · 12:00 PM", date: "2026-12-12", tv: "ABC",   loc: "Atlanta, GA" },
+      { id: "b2",  num: 2,  name: "IS4S Salute to Veterans",          t1: "Kennesaw State",     t2: "Tulsa",              dt: "Tue., Dec. 15 · 5:30 PM",  date: "2026-12-15", tv: "ESPN",  loc: "Montgomery, AL" },
+      { id: "b3",  num: 3,  name: "Frisco Football Classic",          t1: "North Texas",        t2: "Buffalo",            dt: "Tue., Dec. 15 · 9:00 PM",  date: "2026-12-15", tv: "ESPN",  loc: "Frisco, TX" },
+      { id: "b4",  num: 4,  name: "TransPerfect San Juan",            t1: "Fresno State",       t2: "South Alabama",      dt: "Wed., Dec. 16 · 7:30 PM",  date: "2026-12-16", tv: "CBSSN", loc: "San Juan, PR" },
+      { id: "b5",  num: 5,  name: "CURE Auto Insurance Boca Raton",   t1: "UConn",              t2: "Florida Atlantic",   dt: "Fri., Dec. 18 · 11:00 AM", date: "2026-12-18", tv: "ESPN",  loc: "Boca Raton, FL" },
+      { id: "b6",  num: 6,  name: "Union Home Mortgage Gasparilla",   t1: "Cincinnati",         t2: "(13) Alabama",       dt: "Fri., Dec. 18 · 2:30 PM",  date: "2026-12-18", tv: "ESPN",  loc: "Tampa, FL" },
+      { id: "b7",  num: 7,  name: "Myrtle Beach",                     t1: "Appalachian State",  t2: "Middle Tennessee",   dt: "Mon., Dec. 21 · 11:00 AM", date: "2026-12-21", tv: "ESPN",  loc: "Conway, SC" },
+      { id: "b8",  num: 8,  name: "Famous Idaho Potato",              t1: "Western Michigan",   t2: "Texas State",        dt: "Mon., Dec. 21 · 2:30 PM",  date: "2026-12-21", tv: "ESPN",  loc: "Boise, ID" },
+      { id: "b9",  num: 9,  name: "Sanders Grossman Law Puerto Rico", t1: "Delaware",           t2: "Miami (OH)",         dt: "Tue., Dec. 22 · 1:30 PM",  date: "2026-12-22", tv: "ESPN",  loc: "Bayamon, PR" },
+      { id: "b10", num: 10, name: "StaffDNA Cure",                    t1: "Toledo",             t2: "Georgia Southern",   dt: "Tue., Dec. 22 · 5:00 PM",  date: "2026-12-22", tv: "ESPN",  loc: "Orlando, FL" },
+      { id: "b11", num: 11, name: "Radiance Tech Independence",       t1: "Arizona State",      t2: "(22) Washington",    dt: "Tue., Dec. 22 · 8:30 PM",  date: "2026-12-22", tv: "ESPN",  loc: "Shreveport, LA" },
+      { id: "b12", num: 12, name: "AWM New Orleans",                  t1: "Louisiana",          t2: "Jacksonville State", dt: "Wed., Dec. 23 · 2:00 PM",  date: "2026-12-23", tv: "ESPN",  loc: "New Orleans, LA" },
+      { id: "b13", num: 13, name: "Lockheed Martin Armed Forces",     t1: "UTSA",               t2: "Air Force",          dt: "Wed., Dec. 23 · 5:30 PM",  date: "2026-12-23", tv: "ESPN",  loc: "Fort Worth, TX" },
+      { id: "b14", num: 14, name: "SDCCU Poinsettia",                 t1: "Stanford",           t2: "Oregon State",       dt: "Wed., Dec. 23 · 7:30 PM",  date: "2026-12-23", tv: "CW",    loc: "San Diego, CA" },
+      { id: "b15", num: 15, name: "Frisco Bowl",                      t1: "Liberty",            t2: "New Mexico",         dt: "Wed., Dec. 23 · 9:00 PM",  date: "2026-12-23", tv: "ESPN",  loc: "Frisco, TX" },
+      { id: "b16", num: 16, name: "Isleta New Mexico",                t1: "Wyoming",            t2: "Tulane",             dt: "Thu., Dec. 24 · 2:30 PM",  date: "2026-12-24", tv: "ESPN",  loc: "Albuquerque, NM" },
+      { id: "b17", num: 17, name: "Sheraton Hawai'i",                 t1: "San Diego State",    t2: "UNLV",               dt: "Thu., Dec. 24 · 7:00 PM",  date: "2026-12-24", tv: "ESPN",  loc: "Honolulu, HI" },
+      { id: "b18", num: 18, name: "Bad Boy Mowers Pinstripe",         t1: "Virginia",           t2: "Northwestern",       dt: "Sat., Dec. 26 · 12:00 PM", date: "2026-12-26", tv: "ABC",   loc: "Bronx, NY" },
+      { id: "b19", num: 19, name: "Wasabi Fenway",                    t1: "James Madison",      t2: "Pitt",               dt: "Sat., Dec. 26 · 2:00 PM",  date: "2026-12-26", tv: "ESPN",  loc: "Boston, MA" },
+      { id: "b20", num: 20, name: "Duke's Mayo",                      t1: "Illinois",           t2: "North Carolina",     dt: "Sat., Dec. 26 · 3:30 PM",  date: "2026-12-26", tv: "ABC",   loc: "Charlotte, NC" },
+      { id: "b21", num: 21, name: "68 Ventures",                      t1: "Marshall",           t2: "Central Michigan",   dt: "Sat., Dec. 26 · 5:30 PM",  date: "2026-12-26", tv: "ESPN",  loc: "Mobile, AL" },
+      { id: "b22", num: 22, name: "Cactus Bowl",                      t1: "Minnesota",          t2: "UCF",                dt: "Sat., Dec. 26 · 7:30 PM",  date: "2026-12-26", tv: "ABC",   loc: "Tempe, AZ" },
+      { id: "b23", num: 23, name: "Freedom Mortgage Military",        t1: "Army",               t2: "Virginia Tech",      dt: "Mon., Dec. 28 · 2:00 PM",  date: "2026-12-28", tv: "ESPN",  loc: "Annapolis, MD" },
+      { id: "b24", num: 24, name: "The Onion Holiday",                t1: "Duke",               t2: "(16) Arizona",       dt: "Mon., Dec. 28 · 5:00 PM",  date: "2026-12-28", tv: "CW",    loc: "San Diego, CA" },
+      { id: "b25", num: 25, name: "JLab Birmingham",                  t1: "East Carolina",      t2: "South Carolina",     dt: "Tue., Dec. 29 · 2:00 PM",  date: "2026-12-29", tv: "ESPN",  loc: "Birmingham, AL" },
+      { id: "b26", num: 26, name: "Pop-Tarts",                        t1: "Oklahoma State",     t2: "Clemson",            dt: "Tue., Dec. 29 · 5:30 PM",  date: "2026-12-29", tv: "ESPN",  loc: "Orlando, FL" },
+      { id: "b27", num: 27, name: "Valero Alamo",                     t1: "(18) Houston",       t2: "(17) Oregon",        dt: "Tue., Dec. 29 · 9:00 PM",  date: "2026-12-29", tv: "ESPN",  loc: "San Antonio, TX" },
+      { id: "b28", num: 28, name: "TaxSlayer Gator",                  t1: "Louisville",         t2: "(23) Auburn",        dt: "Wed., Dec. 30 · 11:30 AM", date: "2026-12-30", tv: "ESPN",  loc: "Jacksonville, FL" },
+      { id: "b29", num: 29, name: "Liberty Mutual Music City",        t1: "Penn State",         t2: "(24) Kentucky",      dt: "Wed., Dec. 30 · 3:00 PM",  date: "2026-12-30", tv: "ESPN",  loc: "Nashville, TN" },
+      { id: "b30", num: 30, name: "ReliaQuest",                       t1: "(19) Florida",       t2: "Nebraska",           dt: "Thu., Dec. 31 · 12:00 PM", date: "2026-12-31", tv: "ESPN",  loc: "Tampa, FL" },
+      { id: "b31", num: 31, name: "Old El Paso Sun",                  t1: "SMU",                t2: "(15) UCLA",          dt: "Thu., Dec. 31 · 2:00 PM",  date: "2026-12-31", tv: "CBS",   loc: "El Paso, TX" },
+      { id: "b32", num: 32, name: "Las Vegas",                        t1: "(12) USC",           t2: "(21) Ole Miss",      dt: "Thu., Dec. 31 · 3:45 PM",  date: "2026-12-31", tv: "ESPN",  loc: "Las Vegas, NV" },
+      { id: "b33", num: 33, name: "Kinder's Texas",                   t1: "Baylor",             t2: "Missouri",           dt: "Thu., Dec. 31 · 7:30 PM",  date: "2026-12-31", tv: "ESPN",  loc: "Houston, TX" },
+      { id: "b34", num: 34, name: "Citrus",                           t1: "(14) Oklahoma",      t2: "(25) Wisconsin",     dt: "Sat., Jan. 2 · 12:00 PM",  date: "2027-01-02", tv: "ABC",   loc: "Orlando, FL" },
+      { id: "b35", num: 35, name: "First Responder",                  t1: "Memphis",            t2: "Louisiana Tech",     dt: "Sat., Jan. 2 · 3:30 PM",   date: "2027-01-02", tv: "ABC",   loc: "Dallas, TX" },
+      { id: "b36", num: 36, name: "Arizona",                          t1: "Ohio",               t2: "North Dakota State", dt: "Sat., Jan. 2 · 4:30 PM",   date: "2027-01-02", tv: "CW",    loc: "Tucson, AZ" },
+      { id: "b37", num: 37, name: "Liberty Bowl",                     t1: "Iowa State",         t2: "LSU",                dt: "Sat., Jan. 2 · 7:30 PM",   date: "2027-01-02", tv: "ABC",   loc: "Memphis, TN" }
     ];
 
     const CFP_TEAMS = {
@@ -1231,17 +1341,17 @@
     };
 
     const CFP_GAMES = [
-      { id: "r1_1",     num: 38, round: "r1",    name: "CFP First Round · At Texas",     shortName: "At Texas",              dt: "Sat., Dec. 19 · 3:30 PM",  date: "2026-12-19", t1: "Boise State", t2: "Texas",      feeders: null,              noteKey: null },
-      { id: "r1_2",     num: 39, round: "r1",    name: "CFP First Round · At BYU",       shortName: "At BYU",                dt: "Fri., Dec. 18 · 8:00 PM",  date: "2026-12-18", t1: "Indiana",     t2: "BYU",        feeders: null,              noteKey: null },
-      { id: "r1_3",     num: 40, round: "r1",    name: "CFP First Round · At Tennessee", shortName: "At Tennessee",          dt: "Sat., Dec. 19 · 12:00 PM", date: "2026-12-19", t1: "Iowa",        t2: "Tennessee",  feeders: null,              noteKey: null },
-      { id: "r1_4",     num: 41, round: "r1",    name: "CFP First Round · At Miami",     shortName: "At Miami",              dt: "Sat., Dec. 19 · 7:30 PM",  date: "2026-12-19", t1: "Texas Tech",  t2: "Miami (FL)", feeders: null,              noteKey: null },
-      { id: "qf_1",     num: 42, round: "qf",    name: "CFP Quarterfinal · Rose Bowl",   shortName: "Rose Bowl",             dt: "Fri., Jan. 1 · 8:00 PM",   date: "2027-01-01", t1: "Wake Forest", t2: null,         feeders: [null, "r1_1"],    noteKey: "rose bowl" },
-      { id: "qf_2",     num: 43, round: "qf",    name: "CFP Quarterfinal · Peach Bowl",  shortName: "Peach Bowl",            dt: "Fri., Jan. 1 · 4:00 PM",   date: "2027-01-01", t1: "Georgia",     t2: null,         feeders: [null, "r1_2"],    noteKey: "peach bowl" },
-      { id: "qf_3",     num: 44, round: "qf",    name: "CFP Quarterfinal · Cotton Bowl", shortName: "Cotton Bowl",           dt: "Fri., Jan. 1 · 12:00 PM",  date: "2027-01-01", t1: "Notre Dame",  t2: null,         feeders: [null, "r1_3"],    noteKey: "cotton bowl" },
-      { id: "qf_4",     num: 45, round: "qf",    name: "CFP Quarterfinal · Fiesta Bowl", shortName: "Fiesta Bowl",           dt: "Wed., Dec. 30 · 7:30 PM",  date: "2026-12-30", t1: "Utah",        t2: null,         feeders: [null, "r1_4"],    noteKey: "fiesta bowl" },
-      { id: "sf_1",     num: 46, round: "sf",    name: "CFP Semifinal · Orange Bowl",    shortName: "Orange Bowl",           dt: "Thu., Jan. 14 · 7:30 PM",  date: "2027-01-14", t1: null,          t2: null,         feeders: ["qf_1", "qf_2"],  noteKey: "orange bowl" },
-      { id: "sf_2",     num: 47, round: "sf",    name: "CFP Semifinal · Sugar Bowl",     shortName: "Sugar Bowl",            dt: "Fri., Jan. 15 · 7:30 PM",  date: "2027-01-15", t1: null,          t2: null,         feeders: ["qf_3", "qf_4"],  noteKey: "sugar bowl" },
-      { id: "champion", num: 48, round: "champ", name: "CFP National Championship",      shortName: "National Championship", dt: "Mon., Jan. 25 · 7:30 PM",  date: "2027-01-25", t1: null,          t2: null,         feeders: ["sf_1", "sf_2"],  noteKey: "national championship" }
+      { id: "r1_1",     num: 38, round: "r1",    name: "CFP First Round · At Texas",     shortName: "At Texas",              dt: "Sat., Dec. 19 · 3:30 PM",  date: "2026-12-19", tv: "TNT",  loc: "Austin, TX",        t1: "Boise State", t2: "Texas",      feeders: null,              noteKey: null },
+      { id: "r1_2",     num: 39, round: "r1",    name: "CFP First Round · At BYU",       shortName: "At BYU",                dt: "Fri., Dec. 18 · 8:00 PM",  date: "2026-12-18", tv: "ESPN", loc: "Provo, UT",         t1: "Indiana",     t2: "BYU",        feeders: null,              noteKey: null },
+      { id: "r1_3",     num: 40, round: "r1",    name: "CFP First Round · At Tennessee", shortName: "At Tennessee",          dt: "Sat., Dec. 19 · 12:00 PM", date: "2026-12-19", tv: "ABC",  loc: "Knoxville, TN",     t1: "Iowa",        t2: "Tennessee",  feeders: null,              noteKey: null },
+      { id: "r1_4",     num: 41, round: "r1",    name: "CFP First Round · At Miami",     shortName: "At Miami",              dt: "Sat., Dec. 19 · 7:30 PM",  date: "2026-12-19", tv: "TNT",  loc: "Miami Gardens, FL", t1: "Texas Tech",  t2: "Miami (FL)", feeders: null,              noteKey: null },
+      { id: "qf_1",     num: 42, round: "qf",    name: "CFP Quarterfinal · Rose Bowl",   shortName: "Rose Bowl",             dt: "Fri., Jan. 1 · 8:00 PM",   date: "2027-01-01", tv: "ESPN", loc: "Pasadena, CA",      t1: "Wake Forest", t2: null,         feeders: [null, "r1_1"],    noteKey: "rose bowl" },
+      { id: "qf_2",     num: 43, round: "qf",    name: "CFP Quarterfinal · Peach Bowl",  shortName: "Peach Bowl",            dt: "Fri., Jan. 1 · 4:00 PM",   date: "2027-01-01", tv: "ABC",  loc: "Atlanta, GA",       t1: "Georgia",     t2: null,         feeders: [null, "r1_2"],    noteKey: "peach bowl" },
+      { id: "qf_3",     num: 44, round: "qf",    name: "CFP Quarterfinal · Cotton Bowl", shortName: "Cotton Bowl",           dt: "Fri., Jan. 1 · 12:00 PM",  date: "2027-01-01", tv: "TNT",  loc: "Arlington, TX",     t1: "Notre Dame",  t2: null,         feeders: [null, "r1_3"],    noteKey: "cotton bowl" },
+      { id: "qf_4",     num: 45, round: "qf",    name: "CFP Quarterfinal · Fiesta Bowl", shortName: "Fiesta Bowl",           dt: "Wed., Dec. 30 · 7:30 PM",  date: "2026-12-30", tv: "TNT",  loc: "Glendale, AZ",      t1: "Utah",        t2: null,         feeders: [null, "r1_4"],    noteKey: "fiesta bowl" },
+      { id: "sf_1",     num: 46, round: "sf",    name: "CFP Semifinal · Orange Bowl",    shortName: "Orange Bowl",           dt: "Thu., Jan. 14 · 7:30 PM",  date: "2027-01-14", tv: "TNT",  loc: "Miami Gardens, FL", t1: null,          t2: null,         feeders: ["qf_1", "qf_2"],  noteKey: "orange bowl" },
+      { id: "sf_2",     num: 47, round: "sf",    name: "CFP Semifinal · Sugar Bowl",     shortName: "Sugar Bowl",            dt: "Fri., Jan. 15 · 7:30 PM",  date: "2027-01-15", tv: "ABC",  loc: "New Orleans, LA",   t1: null,          t2: null,         feeders: ["qf_3", "qf_4"],  noteKey: "sugar bowl" },
+      { id: "champion", num: 48, round: "champ", name: "CFP National Championship",      shortName: "National Championship", dt: "Mon., Jan. 25 · 7:30 PM",  date: "2027-01-25", tv: "ABC",  loc: "Las Vegas, NV",     t1: null,          t2: null,         feeders: ["sf_1", "sf_2"],  noteKey: "national championship" }
     ];
 
     const CFP_KEYS = CFP_GAMES.map(g => g.id);
@@ -1684,7 +1794,17 @@
           const st = (comp.status && comp.status.type) || {};
           const state = st.state || "pre"; // 'pre' | 'in' | 'post'
           const detail = st.shortDetail || st.description || "";
-          return { ev, comp, comps, note, state, detail };
+          const b = comp.broadcasts && comp.broadcasts[0];
+          const tv = (b && b.names && b.names[0]) || comp.broadcast || "";
+          const v = comp.venue || {};
+          const addr = v.address || {};
+          const loc = [addr.city, addr.state].filter(Boolean).join(", ");
+          return { ev, comp, comps, note, state, detail, tv, loc };
+        }
+        function getCompRecord(c) {
+          if (!c || !Array.isArray(c.records) || !c.records.length) return "";
+          const ov = c.records.find(r => r.type === "total" || r.name === "overall") || c.records[0];
+          return ov && ov.summary ? String(ov.summary) : "";
         }
 
         const parsedEvents = events.map(parseEspnEvent);
@@ -1713,6 +1833,10 @@
               detail: found.detail,
               s1: found.state === "pre" ? null : s1,
               s2: found.state === "pre" ? null : s2,
+              rec1: getCompRecord(c1),
+              rec2: getCompRecord(c2),
+              tv: found.tv || g.tv || "",
+              loc: found.loc || g.loc || "",
               winner: winner,
               espnId: found.ev.id
             };
@@ -1776,6 +1900,10 @@
               detail: found.detail,
               s1: found.state === "pre" ? null : s1,
               s2: found.state === "pre" ? null : s2,
+              rec1: getCompRecord(c1),
+              rec2: getCompRecord(c2),
+              tv: found.tv || g.tv || "",
+              loc: found.loc || g.loc || "",
               t1Name: t1Name,
               t2Name: t2Name,
               winnerName: winnerName,
@@ -2056,7 +2184,7 @@
       // Table body
       const tbody = document.getElementById("leaderboardBody");
       if (!rows.length) {
-        tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:2rem;color:var(--muted);">No players added yet. Open the <strong>Commissioner</strong> tab to add players!</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;padding:2rem;color:var(--muted);">No players added yet. Open the <strong>Commissioner</strong> tab to add players!</td></tr>';
       } else {
         tbody.innerHTML = rows.map(r => {
           const medal = r.rank === 1 ? "&#129351;" : r.rank === 2 ? "&#129352;" : r.rank === 3 ? "&#129353;" : ("#" + r.rank);
@@ -2072,6 +2200,7 @@
             '<td><span class="status-pill ' + r.statusClass + '">' + r.status + '</span></td>' +
             '<td><span class="champ-chip ' + champCls + '">' + champIcon + esc(champTxt) + '</span></td>' +
             '<td>' + (r.player.tiebreaker ? esc(r.player.tiebreaker) : "—") + '</td>' +
+            '<td class="no-print" style="text-align:right;"><button type="button" class="btn btn-outline btn-sm" data-dl-player-pdf="' + esc(r.player.id) + '" title="Download 1-Page Bracket PDF">&#128196; PDF</button></td>' +
           '</tr>';
         }).join("");
       }
@@ -2571,8 +2700,13 @@
       // Print standings
       document.getElementById("printStandingsBtn").addEventListener("click", () => window.print());
 
-      // Leaderboard jump to bracket
+      // Leaderboard jump to bracket OR 1-click 1-Page Player PDF download
       document.getElementById("leaderboardBody").addEventListener("click", e => {
+        const pdfBtn = e.target.closest("[data-dl-player-pdf]");
+        if (pdfBtn) {
+          triggerPlayerPdf(pdfBtn.dataset.dlPlayerPdf, false);
+          return;
+        }
         const btn = e.target.closest("[data-jump-bracket]");
         if (!btn) return;
         bracketView = btn.dataset.jumpBracket;
@@ -2789,6 +2923,953 @@
         deferredInstallPrompt = null;
         document.getElementById("installPwaBtn").classList.add("hidden");
       });
+
+      // Print / Export 1-Page PDF Modal & Quick Buttons
+      document.getElementById("openPdfModalBtn").addEventListener("click", () => openPdfModal());
+      document.getElementById("lbGamesPdfBtn").addEventListener("click", () => openPdfModal("games"));
+      document.getElementById("gamesDayPdfBtn").addEventListener("click", () => openPdfModal("games"));
+      document.getElementById("closePdfModalBtn").addEventListener("click", closePdfModal);
+      document.getElementById("pdfModal").addEventListener("click", e => {
+        if (e.target.id === "pdfModal") closePdfModal();
+      });
+
+      document.getElementById("downloadDayPdfBtn").addEventListener("click", () => {
+        const d = document.getElementById("pdfDateSelect").value;
+        triggerDayPdf(d, false);
+      });
+      document.getElementById("printDayPdfBtn").addEventListener("click", () => {
+        const d = document.getElementById("pdfDateSelect").value;
+        triggerDayPdf(d, true);
+      });
+      document.getElementById("downloadBracketPdfBtn").addEventListener("click", () => {
+        const pid = document.getElementById("pdfPlayerSelect").value;
+        triggerPlayerPdf(pid, false);
+      });
+      document.getElementById("printBracketPdfBtn").addEventListener("click", () => {
+        const pid = document.getElementById("pdfPlayerSelect").value;
+        triggerPlayerPdf(pid, true);
+      });
+
+      function resolveBracketTargetPlayerId() {
+        const players = activePool().players || [];
+        if (bracketView && bracketView !== "official" && players.some(p => p.id === bracketView)) {
+          return bracketView;
+        }
+        return players.length ? players[0].id : null;
+      }
+      document.getElementById("bracketDownloadPdfBtn").addEventListener("click", () => {
+        const pid = resolveBracketTargetPlayerId();
+        if (!pid) { showToast("Add a player first to export a bracket PDF."); return; }
+        triggerPlayerPdf(pid, false);
+      });
+      document.getElementById("bracketPrintNowBtn").addEventListener("click", () => {
+        const pid = resolveBracketTargetPlayerId();
+        if (!pid) { showToast("Add a player first to print a bracket PDF."); return; }
+        triggerPlayerPdf(pid, true);
+      });
+    }
+
+    // =========================================================================
+    // 9B. ZERO-DEPENDENCY PURE-JS VECTOR PDF 1.4 ENGINE (STRICT 1-PAGE GUARANTEE)
+    // =========================================================================
+    function sanitizePdfText(str) {
+      return String(str == null ? "" : str)
+        .replace(/[\u2018\u2019\u02BB\u0060]/g, "'")
+        .replace(/[\u201C\u201D]/g, '"')
+        .replace(/[\u2013\u2014]/g, "-")
+        .replace(/[\u00B7\u2022]/g, "|")
+        .replace(/\u2026/g, "...")
+        .replace(/[^\x20-\x7E]/g, "");
+    }
+
+    function pdfEsc(str) {
+      return sanitizePdfText(str)
+        .replace(/\\/g, "\\\\")
+        .replace(/\(/g, "\\(")
+        .replace(/\)/g, "\\)");
+    }
+
+    // Proportional Helvetica character widths (in 1/1000 em units)
+    const HELV_NARROW = " !',.:;Iijl|tfr()[]1";
+    const HELV_WIDE = "MW@%mwQOGCD";
+    function measurePdfText(str, font, size) {
+      const s = sanitizePdfText(str);
+      const boldMul = font === "B" ? 1.06 : 1.0;
+      let units = 0;
+      for (let i = 0; i < s.length; i++) {
+        const ch = s[i];
+        if (ch === "i" || ch === "l" || ch === "!" || ch === "|" || ch === "." || ch === "," || ch === ":" || ch === ";" || ch === "'") units += 278;
+        else if (ch === " " || ch === "I" || ch === "j" || ch === "f" || ch === "t" || ch === "r" || ch === "(" || ch === ")" || ch === "[" || ch === "]") units += 333;
+        else if (HELV_WIDE.indexOf(ch) >= 0) units += (ch === "W" || ch === "M" ? 889 : 778);
+        else if (ch >= "A" && ch <= "Z") units += 667;
+        else if (ch >= "0" && ch <= "9") units += 556;
+        else units += 535;
+      }
+      return (units / 1000) * size * boldMul;
+    }
+
+    function hexToRgbPdf(hex) {
+      const h = String(hex || "#000000").replace("#", "");
+      const r = parseInt(h.slice(0, 2), 16) / 255;
+      const g = parseInt(h.slice(2, 4), 16) / 255;
+      const b = parseInt(h.slice(4, 6), 16) / 255;
+      return r.toFixed(3) + " " + g.toFixed(3) + " " + b.toFixed(3);
+    }
+
+    function createSinglePagePdf(width, height, title) {
+      const ops = [];
+      const n = v => Number(v).toFixed(2);
+
+      function setFill(hex) { ops.push(hexToRgbPdf(hex) + " rg"); }
+      function setStroke(hex, lw) {
+        ops.push(hexToRgbPdf(hex) + " RG");
+        if (lw != null) ops.push(n(lw) + " w");
+      }
+
+      function fillRect(x, y, w, h, hex) {
+        setFill(hex);
+        ops.push(n(x) + " " + n(y) + " " + n(w) + " " + n(h) + " re f");
+      }
+
+      function strokeRect(x, y, w, h, hex, lw) {
+        setStroke(hex, lw == null ? 0.75 : lw);
+        ops.push(n(x) + " " + n(y) + " " + n(w) + " " + n(h) + " re S");
+      }
+
+      function roundRect(x, y, w, h, r, fillHex, strokeHex, lw) {
+        const rad = Math.min(r || 0, w / 2, h / 2);
+        const k = rad * 0.55228475;
+        if (fillHex) setFill(fillHex);
+        if (strokeHex) setStroke(strokeHex, lw == null ? 0.8 : lw);
+        ops.push(
+          n(x + rad) + " " + n(y) + " m " +
+          n(x + w - rad) + " " + n(y) + " l " +
+          n(x + w - rad + k) + " " + n(y) + " " + n(x + w) + " " + n(y + rad - k) + " " + n(x + w) + " " + n(y + rad) + " c " +
+          n(x + w) + " " + n(y + h - rad) + " l " +
+          n(x + w) + " " + n(y + h - rad + k) + " " + n(x + w - rad + k) + " " + n(y + h) + " " + n(x + w - rad) + " " + n(y + h) + " c " +
+          n(x + rad) + " " + n(y + h) + " l " +
+          n(x + rad - k) + " " + n(y + h) + " " + n(x) + " " + n(y + h - rad + k) + " " + n(x) + " " + n(y + h - rad) + " c " +
+          n(x) + " " + n(y + rad) + " l " +
+          n(x) + " " + n(y + rad - k) + " " + n(x + rad - k) + " " + n(y) + " " + n(x + rad) + " " + n(y) + " c h " +
+          (fillHex && strokeHex ? "B" : fillHex ? "f" : "S")
+        );
+      }
+
+      function line(x1, y1, x2, y2, hex, lw) {
+        setStroke(hex, lw == null ? 0.75 : lw);
+        ops.push(n(x1) + " " + n(y1) + " m " + n(x2) + " " + n(y2) + " l S");
+      }
+
+      function poly(pts, fillHex, strokeHex, lw) {
+        if (!pts.length) return;
+        if (fillHex) setFill(fillHex);
+        if (strokeHex) setStroke(strokeHex, lw == null ? 0.75 : lw);
+        const segs = [n(pts[0][0]) + " " + n(pts[0][1]) + " m"];
+        for (let i = 1; i < pts.length; i++) segs.push(n(pts[i][0]) + " " + n(pts[i][1]) + " l");
+        segs.push("h " + (fillHex && strokeHex ? "B" : fillHex ? "f" : "S"));
+        ops.push(segs.join(" "));
+      }
+
+      function drawStar(cx, cy, rOut, rIn, hex) {
+        const pts = [];
+        for (let i = 0; i < 10; i++) {
+          const ang = (Math.PI / 180) * (90 + i * 36);
+          const rr = i % 2 === 0 ? rOut : rIn;
+          pts.push([cx + rr * Math.cos(ang), cy + rr * Math.sin(ang)]);
+        }
+        poly(pts, hex, null);
+      }
+
+      function drawTrophy(cx, cy, sc) {
+        const s = sc || 1;
+        // Cup goblet
+        poly([
+          [cx - 8 * s, cy + 10 * s], [cx + 8 * s, cy + 10 * s],
+          [cx + 6.5 * s, cy + 2 * s], [cx + 2.5 * s, cy - 2.5 * s],
+          [cx - 2.5 * s, cy - 2.5 * s], [cx - 6.5 * s, cy + 2 * s]
+        ], "#F2C94C", "#C59B27", 0.6);
+        // Rim
+        roundRect(cx - 9 * s, cy + 9 * s, 18 * s, 2.2 * s, 1 * s, "#D4AF37", null);
+        // Handles
+        strokeRect(cx - 10.5 * s, cy + 3 * s, 3.5 * s, 5.5 * s, "#F2C94C", 1.1 * s);
+        strokeRect(cx + 7 * s, cy + 3 * s, 3.5 * s, 5.5 * s, "#F2C94C", 1.1 * s);
+        // Stem & pedestal
+        fillRect(cx - 1.8 * s, cy - 7.5 * s, 3.6 * s, 5.2 * s, "#D4AF37");
+        roundRect(cx - 6.5 * s, cy - 10.2 * s, 13 * s, 3.0 * s, 1.0 * s, "#F2C94C", "#C59B27", 0.5);
+        drawStar(cx, cy + 4.4 * s, 2.8 * s, 1.2 * s, "#08172C");
+      }
+
+      function clipToWidth(str, maxW, font, size) {
+        let s = sanitizePdfText(str);
+        if (!maxW || measurePdfText(s, font, size) <= maxW) return s;
+        while (s.length > 2 && measurePdfText(s + "..", font, size) > maxW) {
+          s = s.slice(0, -1);
+        }
+        return s.trim() + "..";
+      }
+
+      function fitText(str, x, y, maxW, font, size, minSize, hex, align) {
+        let s = sanitizePdfText(str);
+        let sz = size;
+        const floor = minSize || 5.4;
+        while (sz > floor && measurePdfText(s, font, sz) > maxW) {
+          sz -= 0.25;
+        }
+        s = clipToWidth(s, maxW, font, sz);
+        const tw = measurePdfText(s, font, sz);
+        let tx = x;
+        if (align === "center") tx = x + (maxW - tw) / 2;
+        else if (align === "right") tx = x + maxW - tw;
+        setFill(hex || "#0F1E33");
+        ops.push("BT /" + (font === "B" ? "F2" : "F1") + " " + n(sz) + " Tf " + n(tx) + " " + n(y) + " Td (" + pdfEsc(s) + ") Tj ET");
+      }
+
+      function buildBytes() {
+        const stream = ops.join("\n") + "\n";
+        const enc = new TextEncoder();
+        const streamBytes = enc.encode(stream);
+
+        const objs = [
+          "1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n",
+          "2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n",
+          "3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 " + width + " " + height + "] /Resources << /Font << /F1 4 0 R /F2 5 0 R >> >> /Contents 6 0 R >>\nendobj\n",
+          "4 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>\nendobj\n",
+          "5 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>\nendobj\n",
+          "6 0 obj\n<< /Length " + streamBytes.length + " >>\nstream\n" + stream + "endstream\nendobj\n",
+          "7 0 obj\n<< /Title (" + pdfEsc(title || "Dapper Dan 2026") + ") /Producer (Dapper Dan 2026 Vector PDF Engine) >>\nendobj\n"
+        ];
+
+        const header = "%PDF-1.4\n%\xE2\xE3\xCF\xD3\n";
+        const chunks = [enc.encode(header)];
+        const offsets = [0];
+        let pos = chunks[0].length;
+
+        for (let i = 0; i < objs.length; i++) {
+          offsets.push(pos);
+          const b = enc.encode(objs[i]);
+          chunks.push(b);
+          pos += b.length;
+        }
+
+        let xref = "xref\n0 " + (objs.length + 1) + "\n0000000000 65535 f \r\n";
+        for (let i = 1; i <= objs.length; i++) {
+          xref += String(offsets[i]).padStart(10, "0") + " 00000 n \r\n";
+        }
+        xref += "trailer\n<< /Size " + (objs.length + 1) + " /Root 1 0 R /Info 7 0 R >>\nstartxref\n" + pos + "\n%%EOF\n";
+        chunks.push(enc.encode(xref));
+
+        let total = 0;
+        for (let i = 0; i < chunks.length; i++) total += chunks[i].length;
+        const out = new Uint8Array(total);
+        let off = 0;
+        for (let i = 0; i < chunks.length; i++) {
+          out.set(chunks[i], off);
+          off += chunks[i].length;
+        }
+        return out;
+      }
+
+      return { fillRect, strokeRect, roundRect, line, poly, drawStar, drawTrophy, fitText, buildBytes };
+    }
+
+    // Helper: list all unique schedule dates with friendly labels & CFP notes
+    function getScheduleDateOptions() {
+      const map = {};
+      function addGame(date, isCfp, round) {
+        if (!map[date]) map[date] = { date: date, count: 0, cfpRounds: new Set() };
+        map[date].count++;
+        if (isCfp) map[date].cfpRounds.add(round);
+      }
+      BOWL_GAMES.forEach(g => addGame(g.date, false, null));
+      CFP_GAMES.forEach(g => addGame(g.date, true, g.round));
+
+      const roundLabel = { r1: "CFP First Round", qf: "CFP Quarterfinals", sf: "CFP Semifinal", champ: "CFP National Championship" };
+      const months = ["Jan.", "Feb.", "Mar.", "Apr.", "May", "Jun.", "Jul.", "Aug.", "Sep.", "Oct.", "Nov.", "Dec."];
+      const days = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+
+      return Object.keys(map).sort().map(iso => {
+        const parts = iso.split("-").map(Number);
+        const dtObj = new Date(parts[0], parts[1] - 1, parts[2]);
+        const dStr = days[dtObj.getDay()] + ", " + months[dtObj.getMonth()] + " " + dtObj.getDate();
+        const info = map[iso];
+        const rTags = Array.from(info.cfpRounds).map(r => roundLabel[r]).filter(Boolean);
+        const tagSuffix = rTags.length ? (" - " + rTags.join(" / ")) : "";
+        const gWord = info.count === 1 ? "game" : "games";
+        return {
+          date: iso,
+          count: info.count,
+          shortDate: dStr + ", " + parts[0],
+          label: dStr + tagSuffix + " (" + info.count + " " + gWord + ")"
+        };
+      });
+    }
+
+    function getDefaultScheduleDate() {
+      const opts = getScheduleDateOptions();
+      const now = new Date();
+      const localIso = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0") + "-" + String(now.getDate()).padStart(2, "0");
+      const exact = opts.find(o => o.date === localIso);
+      if (exact) return exact.date;
+      const next = opts.find(o => o.date > localIso);
+      return next ? next.date : opts[0].date;
+    }
+
+    // -------------------------------------------------------------------------
+    // PDF #1: GAMES OF THE DAY (STRICT 1-PAGE US LETTER LANDSCAPE 792 x 612 pt)
+    // -------------------------------------------------------------------------
+    function buildGamesOfDayPdf(dateIso) {
+      const pool = activePool();
+      const players = pool.players || [];
+      const sc = pool.scoring || DEFAULT_POOL.scoring;
+      const official = getOfficialState();
+      const mw = pool.manualWinners || {};
+      const dateOpt = getScheduleDateOptions().find(o => o.date === dateIso) || { date: dateIso, shortDate: dateIso, count: 0 };
+
+      // Collect all games on this date (Bowls + CFP)
+      const dayGames = [];
+      BOWL_GAMES.filter(g => g.date === dateIso).forEach(g => {
+        const lr = liveResults[g.id] || {};
+        const isOv = mw[g.id] === 1 || mw[g.id] === 2;
+        const winSide = official.bowlWinners[g.id];
+        const state = isOv ? "post" : (lr.state || "pre");
+        const timePart = (g.dt.split("·")[1] || g.dt).trim() + " ET";
+        dayGames.push({
+          id: g.id, num: g.num, isCfp: false, pts: sc.bowl,
+          title: "#" + g.num + " " + g.name,
+          time: timePart,
+          tv: lr.tv || g.tv || "TBD",
+          loc: lr.loc || g.loc || "",
+          t1: g.t1, t2: g.t2,
+          rec1: lr.rec1 || "", rec2: lr.rec2 || "",
+          s1: lr.s1, s2: lr.s2,
+          state: state,
+          detail: isOv ? "FINAL (MANUAL)" : state === "post" ? "FINAL" : state === "in" ? ("LIVE " + lr.detail) : timePart,
+          winSide: winSide,
+          winName: winSide === 1 ? g.t1 : winSide === 2 ? g.t2 : null
+        });
+      });
+
+      CFP_GAMES.filter(g => g.date === dateIso).forEach(g => {
+        const lr = liveResults[g.id] || {};
+        const m = official.cfpMatchups[g.id];
+        const timePart = (g.dt.split("·")[1] || g.dt).trim() + " ET";
+        dayGames.push({
+          id: g.id, num: g.num, isCfp: true, pts: sc[g.round],
+          title: g.name.replace("·", "-"),
+          time: timePart,
+          tv: lr.tv || g.tv || "TBD",
+          loc: lr.loc || g.loc || "",
+          t1: m.t1 ? formatCfpTeam(m.t1) : "TBD",
+          t2: m.t2 ? formatCfpTeam(m.t2) : "TBD",
+          rawT1: m.t1, rawT2: m.t2,
+          rec1: lr.rec1 || "", rec2: lr.rec2 || "",
+          s1: m.s1, s2: m.s2,
+          state: m.state,
+          detail: m.isOverride ? "FINAL (MANUAL)" : m.state === "post" ? "FINAL" : m.state === "in" ? ("LIVE " + m.detail) : timePart,
+          winSide: m.winner && m.t1 === m.winner ? 1 : m.winner && m.t2 === m.winner ? 2 : null,
+          winName: m.winner
+        });
+      });
+
+      const W = 792, H = 612;
+      const pdf = createSinglePagePdf(W, H, "Dapper Dan 2026 - Games of the Day (" + dateIso + ")");
+
+      // Page Ice Background
+      pdf.fillRect(0, 0, W, H, "#F4F7FB");
+
+      // Masthead Banner (y = 556..612)
+      pdf.fillRect(0, 556, W, 56, "#0B1F3A");
+      pdf.poly([[W - 255, 556], [W - 232, 612], [W, 612], [W, 556]], "#143056", null);
+      pdf.fillRect(0, 608.5, W, 3.5, "#D4AF37");
+      pdf.fillRect(0, 556, W, 2.5, "#D4AF37");
+      pdf.drawTrophy(34, 584, 1.05);
+
+      pdf.fitText("6th Annual Dapper Dan 2026-2027 - GAMES OF THE DAY", 56, 588, 470, "B", 16.5, 11, "#FFFFFF", "left");
+      pdf.fitText(dateOpt.shortDate + "  |  " + dayGames.length + " Game" + (dayGames.length === 1 ? "" : "s") + " Scheduled  |  All Times Eastern (ET)", 56, 571, 470, "B", 8.8, 7, "#F2C94C", "left");
+      pdf.fitText("Who Picked Who - Green = Won  |  Red = Lost  |  Gold = Pending", 56, 561, 470, "R", 7.2, 6, "#C8D8EC", "left");
+
+      // Right masthead pills
+      pdf.roundRect(W - 94, 591, 74, 13.5, 6.5, "#D4AF37", null);
+      pdf.fitText("PAGE 1 OF 1", W - 94, 595, 74, "B", 7.2, 6, "#08172C", "center");
+
+      pdf.roundRect(W - 226, 564, 206, 22, 4, "#08172C", "#D4AF37", 1.0);
+      const syncStamp = lastSyncTime ? ("Synced " + lastSyncTime.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })) : "Official Schedule";
+      pdf.fitText(players.length + " Player" + (players.length === 1 ? "" : "s") + " in Pool  |  " + syncStamp, W - 222, 572, 198, "B", 8.2, 6.5, "#F2C94C", "center");
+
+      // Body area: y = 26..548 (522 pt height), x = 18..774 (756 pt width)
+      const marginX = 18;
+      const bodyW = W - marginX * 2; // 756
+      const bodyTop = 548;
+      const bodyBot = 28;
+      const availH = bodyTop - bodyBot; // 520
+
+      if (!dayGames.length) {
+        pdf.roundRect(marginX, 240, bodyW, 90, 8, "#FFFFFF", "#143056", 1.0);
+        pdf.fitText("No bowl or CFP games scheduled on " + dateIso + ".", marginX + 20, 282, bodyW - 40, "B", 13, 9, "#0B1F3A", "center");
+      } else {
+        const nGames = dayGames.length;
+        const gapY = nGames >= 5 ? 6 : 9;
+        const cardH = Math.min(138, (availH - (nGames - 1) * gapY) / nGames);
+        const startY = bodyTop;
+
+        dayGames.forEach((g, idx) => {
+          const cyTop = startY - idx * (cardH + gapY);
+          const cyBot = cyTop - cardH;
+          const hdrH = cardH < 102 ? 17.5 : 20;
+          const innerH = cardH - hdrH;
+
+          // Card frame
+          pdf.roundRect(marginX, cyBot, bodyW, cardH, 5, "#FFFFFF", g.isCfp ? "#C59B27" : "#143056", g.isCfp ? 1.25 : 0.9);
+          // Card Navy Header Strip
+          pdf.fillRect(marginX + 0.5, cyTop - hdrH, bodyW - 1, hdrH - 0.5, g.isCfp ? "#0B1F3A" : "#143056");
+          pdf.fillRect(marginX + 0.5, cyTop - hdrH, bodyW - 1, 1.4, "#D4AF37");
+
+          // Game title, Kickoff, TV pill, Location
+          const hy = cyTop - hdrH + (hdrH - 7.5) / 2;
+          pdf.fitText(g.title + " (" + g.pts + " pt" + (g.pts === 1 ? "" : "s") + ")", marginX + 7, hy, 280, "B", 8.6, 6.6, "#FFFFFF", "left");
+
+          // TV pill
+          pdf.roundRect(marginX + 292, cyTop - hdrH + 3.2, 42, hdrH - 6.4, 3, "#D4AF37", null);
+          pdf.fitText(g.tv, marginX + 292, hy, 42, "B", 7.2, 5.8, "#08172C", "center");
+
+          // Time + Location
+          const metaTxt = g.time + (g.loc ? ("  |  " + g.loc) : "");
+          pdf.fitText(metaTxt, marginX + 340, hy, 200, "R", 7.6, 6.0, "#D8E6F7", "left");
+
+          // Compute player picks & split for this game
+          let c1Picks = 0, c2Picks = 0;
+          const pickEntries = players.map(p => {
+            let team = "No pick";
+            let status = "none"; // won | lost | pending | none
+            if (!g.isCfp) {
+              const side = p.bowls ? p.bowls[g.id] : null;
+              if (side === 1) { c1Picks++; team = stripRank(g.t1); status = g.winSide ? (g.winSide === 1 ? "won" : "lost") : "pending"; }
+              else if (side === 2) { c2Picks++; team = stripRank(g.t2); status = g.winSide ? (g.winSide === 2 ? "won" : "lost") : "pending"; }
+            } else {
+              const pt = p.cfp ? p.cfp[g.id] : "";
+              if (pt) {
+                team = pt;
+                if (g.rawT1 && pt === g.rawT1) c1Picks++;
+                else if (g.rawT2 && pt === g.rawT2) c2Picks++;
+                if (g.winName) status = pt === g.winName ? "won" : "lost";
+                else if (official.eliminatedCfp.has(pt)) status = "lost";
+                else status = "pending";
+              }
+            }
+            return { name: p.name, team: team, status: status };
+          });
+
+          // Split badge & Game status pill on right of card header
+          const splitTxt = "Split: " + c1Picks + "-" + c2Picks;
+          pdf.roundRect(marginX + bodyW - 196, cyTop - hdrH + 3.2, 74, hdrH - 6.4, 3, "#08172C", "#D4AF37", 0.6);
+          pdf.fitText(splitTxt, marginX + bodyW - 196, hy, 74, "B", 7.1, 5.8, "#F2C94C", "center");
+
+          const stBg = g.state === "in" ? "#DC2626" : g.state === "post" ? "#D4AF37" : "#244775";
+          const stFg = g.state === "post" ? "#08172C" : "#FFFFFF";
+          pdf.roundRect(marginX + bodyW - 116, cyTop - hdrH + 3.2, 110, hdrH - 6.4, 3, stBg, null);
+          pdf.fitText(g.detail, marginX + bodyW - 114, hy, 106, "B", 7.0, 5.6, stFg, "center");
+
+          // Left Zone: Matchup (246 pt wide) | Right Zone: Who Picked Who (510 pt wide)
+          const leftW = 246;
+          const divX = marginX + leftW;
+          pdf.line(divX, cyBot + 3, divX, cyTop - hdrH - 3, "#CFD9E6", 0.75);
+
+          // Draw 2 team rows cleanly inside left zone
+          const padY = 6;
+          const teamRowH = Math.min(34, (innerH - padY * 2 - 4) / 2);
+          const t1Y = cyBot + innerH - padY - teamRowH;
+          const t2Y = t1Y - 4 - teamRowH;
+
+          function drawMatchTeam(ty, label, rec, score, isWin, isLose) {
+            const bg = isWin ? "#FDF6DC" : "#F6F9FC";
+            const bd = isWin ? "#C59B27" : "#DCE5F0";
+            pdf.roundRect(marginX + 6, ty, leftW - 12, teamRowH, 4, bg, bd, isWin ? 1.0 : 0.55);
+            const sp = splitRank(label);
+            let tx = marginX + 12;
+            let avail = leftW - 58;
+            if (sp.rank) {
+              pdf.roundRect(tx, ty + (teamRowH - 12) / 2, 18, 12, 2.5, isWin ? "#D4AF37" : "#0B1F3A", null);
+              pdf.fitText(sp.rank, tx, ty + (teamRowH - 6.8) / 2, 18, "B", 7.2, 5.8, isWin ? "#08172C" : "#F2C94C", "center");
+              tx += 22;
+              avail -= 22;
+            }
+            const nameFull = sp.name + (rec ? (" (" + rec + ")") : "") + (isWin ? " [W]" : "");
+            pdf.fitText(nameFull, tx, ty + (teamRowH - 8) / 2, avail, isWin ? "B" : "B", 8.8, 6.4, isLose ? "#8E9CAE" : "#0F1E33", "left");
+            const scTxt = score != null ? String(score) : "-";
+            pdf.fitText(scTxt, marginX + leftW - 38, ty + (teamRowH - 9) / 2, 26, "B", 10.2, 7.5, isWin ? "#0B1F3A" : "#56687E", "right");
+          }
+
+          drawMatchTeam(t1Y, g.t1, g.rec1, g.s1, g.winSide === 1, g.winSide === 2);
+          drawMatchTeam(t2Y, g.t2, g.rec2, g.s2, g.winSide === 2, g.winSide === 1);
+
+          // Right Zone: Who Picked Who dynamic responsive grid (1 to 30+ players guaranteed to fit!)
+          const rightX = divX + 7;
+          const rightW = bodyW - leftW - 14; // 496 pt
+          const pCount = pickEntries.length;
+
+          // Mini header inside right zone
+          const lblH = 11;
+          pdf.fitText("WHO PICKED WHO (" + pCount + " PLAYER" + (pCount === 1 ? "" : "S") + ")", rightX, cyTop - hdrH - 9.5, rightW, "B", 6.8, 5.8, "#56687E", "left");
+
+          const gridTop = cyTop - hdrH - lblH - 2;
+          const gridH = Math.max(20, gridTop - (cyBot + 5));
+
+          if (!pCount) {
+            pdf.fitText("No players in pool yet.", rightX, cyBot + gridH / 2, rightW, "R", 8.5, 7, "#56687E", "left");
+          } else {
+            // Dynamically pick columns so chips always stay readable and fit in gridH
+            let cols = pCount <= 2 ? pCount : pCount <= 6 ? 3 : pCount <= 12 ? 4 : pCount <= 20 ? 5 : 6;
+            const rows = Math.ceil(pCount / cols);
+            const cGapX = 4;
+            const cGapY = rows >= 4 ? 2.5 : 4;
+            const chipW = (rightW - (cols - 1) * cGapX) / cols;
+            const chipH = Math.min(26, (gridH - (rows - 1) * cGapY) / rows);
+            const singleLine = chipH < 17.5;
+
+            pickEntries.forEach((pe, pi) => {
+              const rIdx = Math.floor(pi / cols);
+              const cIdx = pi % cols;
+              const px = rightX + cIdx * (chipW + cGapX);
+              const py = gridTop - (rIdx + 1) * chipH - rIdx * cGapY;
+
+              const bg = pe.status === "won" ? "#DCFCE7" : pe.status === "lost" ? "#FEE2E2" : pe.status === "pending" ? "#FDF6DC" : "#F1F5F9";
+              const bd = pe.status === "won" ? "#15803D" : pe.status === "lost" ? "#B91C1C" : pe.status === "pending" ? "#D4AF37" : "#CBD5E1";
+              const fg = pe.status === "won" ? "#166534" : pe.status === "lost" ? "#991B1B" : "#0F1E33";
+              const tag = pe.status === "won" ? "[W] " : pe.status === "lost" ? "[L] " : "";
+
+              pdf.roundRect(px, py, chipW, chipH, 3, bg, bd, 0.65);
+
+              if (singleLine) {
+                const lineTxt = tag + pe.name + ": " + pe.team;
+                pdf.fitText(lineTxt, px + 3.5, py + (chipH - 6.2) / 2, chipW - 7, "B", 6.8, 5.2, fg, "left");
+              } else {
+                const topFs = chipH < 21 ? 6.8 : 7.3;
+                const botFs = chipH < 21 ? 6.5 : 7.0;
+                pdf.fitText(pe.name, px + 4.5, py + chipH - (topFs + 1.2), chipW - 9, "B", topFs, 5.4, "#0B1F3A", "left");
+                pdf.fitText(tag + pe.team, px + 4.5, py + 2.5, chipW - 9, "R", botFs, 5.2, fg, "left");
+              }
+            });
+          }
+        });
+      }
+
+      // Footer (y = 8..22)
+      pdf.line(marginX, 22, W - marginX, 22, "#D4AF37", 0.8);
+      pdf.fitText("6th Annual Dapper Dan 2026-2027 Bowl Pick'em  |  Games of the Day (" + dateOpt.shortDate + ")  |  Live scores via ESPN", marginX, 11, 520, "R", 7.0, 6.0, "#56687E", "left");
+      pdf.fitText("Strict 1-Page Sheet  |  Page 1 of 1", W - marginX - 180, 11, 180, "B", 7.0, 6.0, "#143056", "right");
+
+      return pdf.buildBytes();
+    }
+
+    // -------------------------------------------------------------------------
+    // PDF #2: FULL PLAYER BRACKET + ALL 37 BOWLS (STRICT 1-PAGE 792 x 612 pt)
+    // -------------------------------------------------------------------------
+    function buildPlayerBracketPdf(playerId) {
+      const { rows, official } = computeStandings();
+      const row = rows.find(r => r.player.id === playerId) || rows[0];
+      if (!row) return null;
+
+      const player = row.player;
+      const pbowls = player.bowls || {};
+      const pcfp = player.cfp || {};
+
+      const W = 792, H = 612;
+      const pdf = createSinglePagePdf(W, H, "Dapper Dan 2026 - " + player.name + " 1-Page Bracket");
+
+      // Background
+      pdf.fillRect(0, 0, W, H, "#F4F7FB");
+
+      // ================= MASTHEAD (y = 556..612, 56 pt) =================
+      pdf.fillRect(0, 556, W, 56, "#0B1F3A");
+      pdf.poly([[W - 418, 556], [W - 400, 612], [W, 612], [W, 556]], "#143056", null);
+      pdf.fillRect(0, 608.5, W, 3.5, "#D4AF37");
+      pdf.fillRect(0, 556, W, 2.5, "#D4AF37");
+      pdf.drawTrophy(30, 584, 1.0);
+
+      pdf.fitText("6th Annual Dapper Dan 2026-2027", 50, 590, 260, "B", 14.5, 11, "#FFFFFF", "left");
+      // Player Name Gold Pill
+      pdf.roundRect(50, 565, 165, 19, 4, "#D4AF37", null);
+      pdf.fitText("ENTRY: " + player.name.toUpperCase(), 54, 571, 157, "B", 9.6, 7.0, "#08172C", "left");
+      pdf.fitText("ALL 37 BOWLS + 12-TEAM CFP BRACKET", 222, 571, 165, "B", 7.2, 6.0, "#F2C94C", "left");
+
+      // 6 KPI boxes in masthead right side (x = 398..776)
+      const kpis = [
+        { lbl: "RANK", val: "#" + row.rank, w: 46, gold: true },
+        { lbl: "POINTS", val: String(row.points), w: 50, gold: false },
+        { lbl: "RECORD", val: row.correct + "-" + row.wrong, w: 54, gold: false },
+        { lbl: "MAX PTS", val: String(row.maxPossible), w: 52, gold: false },
+        { lbl: "TIEBREAK", val: player.tiebreaker || "-", w: 54, gold: false },
+        { lbl: "CHAMPION PICK", val: pcfp.champion ? formatCfpTeam(pcfp.champion) : "TBD", w: 102, gold: true }
+      ];
+      let kx = 396;
+      kpis.forEach(k => {
+        pdf.roundRect(kx, 564, k.w, 38, 4, k.gold ? "#08172C" : "#0B1F3A", k.gold ? "#D4AF37" : "#325684", k.gold ? 1.1 : 0.75);
+        pdf.fitText(k.lbl, kx + 2, 591.5, k.w - 4, "B", 5.8, 5.0, "#C7D8EE", "center");
+        pdf.fitText(k.val, kx + 3, 572, k.w - 6, "B", k.lbl === "CHAMPION PICK" ? 8.2 : 10.5, 6.4, k.gold ? "#F2C94C" : "#FFFFFF", "center");
+        kx += k.w + 4;
+      });
+
+      const marginX = 16;
+      const fullW = W - marginX * 2; // 760
+
+      // ================= TOP HALF: ALL 37 NON-CFP BOWLS (y = 304..548) =================
+      const bowlTop = 548;
+      pdf.roundRect(marginX, bowlTop - 15, fullW, 15, 3, "#0B1F3A", null);
+      pdf.fillRect(marginX, bowlTop - 15, fullW, 1.5, "#D4AF37");
+      const bPickedCount = BOWL_GAMES.filter(g => pbowls[g.id] === 1 || pbowls[g.id] === 2).length;
+      pdf.fitText("PART 1: ALL 37 NON-CFP BOWL PICKS (" + bPickedCount + "/37 SELECTED)", marginX + 7, bowlTop - 10.5, 340, "B", 7.8, 6.5, "#F2C94C", "left");
+      pdf.fitText("Legend: [W] Correct (Green)  |  [L] Missed (Red)  |  Pending (Gold)  |  Live/Final score shown on right", marginX + 350, bowlTop - 10.5, fullW - 357, "R", 6.8, 5.8, "#D8E6F7", "right");
+
+      const colGap = 8;
+      const colW = (fullW - colGap * 2) / 3; // 248 pt each
+      const colSlices = [
+        BOWL_GAMES.slice(0, 13),  // #1..#13 (13 rows)
+        BOWL_GAMES.slice(13, 25), // #14..#25 (12 rows)
+        BOWL_GAMES.slice(25, 37)  // #26..#37 (12 rows)
+      ];
+
+      const tblTop = bowlTop - 17; // 531
+      const colHdrH = 12.5;
+      const tblBot = 304;
+      const rowH = (tblTop - colHdrH - tblBot) / 13; // ~16.5 pt per row!
+
+      const wNum = 16;
+      const wBowl = 104;
+      const wPick = 96;
+      const wSt = colW - wNum - wBowl - wPick; // 32
+
+      colSlices.forEach((slice, cIdx) => {
+        const cx = marginX + cIdx * (colW + colGap);
+
+        // Column header
+        pdf.fillRect(cx, tblTop - colHdrH, colW, colHdrH, "#143056");
+        pdf.fitText("#", cx, tblTop - colHdrH + 3.8, wNum, "B", 6.6, 5.5, "#F2C94C", "center");
+        pdf.fitText("BOWL GAME", cx + wNum + 3, tblTop - colHdrH + 3.8, wBowl - 4, "B", 6.6, 5.5, "#FFFFFF", "left");
+        pdf.fitText("PICKED TEAM", cx + wNum + wBowl + 3, tblTop - colHdrH + 3.8, wPick - 4, "B", 6.6, 5.5, "#FFFFFF", "left");
+        pdf.fitText("RES", cx + wNum + wBowl + wPick, tblTop - colHdrH + 3.8, wSt, "B", 6.6, 5.5, "#F2C94C", "center");
+
+        slice.forEach((g, rIdx) => {
+          const ry = tblTop - colHdrH - (rIdx + 1) * rowH;
+          const rowBg = rIdx % 2 === 0 ? "#FFFFFF" : "#EFF4FA";
+          pdf.fillRect(cx, ry, colW, rowH, rowBg);
+          pdf.line(cx, ry, cx + colW, ry, "#D5E0EC", 0.45);
+
+          const side = pbowls[g.id];
+          const winSide = official.bowlWinners[g.id];
+          const lr = liveResults[g.id] || {};
+          const pickedTeam = side === 1 ? g.t1 : side === 2 ? g.t2 : "No pick";
+
+          let pillBg = "#F1F5F9", pillBd = "#CBD5E1", pillFg = "#64748B", stTxt = "-", stFg = "#64748B";
+          if (side === 1 || side === 2) {
+            if (winSide) {
+              const ok = side === winSide;
+              pillBg = ok ? "#DCFCE7" : "#FEE2E2";
+              pillBd = ok ? "#15803D" : "#B91C1C";
+              pillFg = ok ? "#166534" : "#991B1B";
+              stTxt = (lr.s1 != null && lr.s2 != null) ? ((ok ? "W " : "L ") + lr.s1 + "-" + lr.s2) : (ok ? "[W]" : "[L]");
+              stFg = ok ? "#15803D" : "#B91C1C";
+            } else {
+              pillBg = "#FDF6DC";
+              pillBd = "#D4AF37";
+              pillFg = "#0B1F3A";
+              stTxt = (lr.state === "in" && lr.s1 != null && lr.s2 != null) ? (lr.s1 + "-" + lr.s2) : "...";
+              stFg = lr.state === "in" ? "#DC2626" : "#8A6500";
+            }
+          }
+
+          const ty = ry + (rowH - 6.6) / 2;
+          pdf.fitText(String(g.num), cx, ty, wNum, "B", 6.5, 5.5, "#56687E", "center");
+          pdf.fitText(g.name, cx + wNum + 2.5, ty, wBowl - 4, "R", 6.6, 5.3, "#0F1E33", "left");
+
+          // Picked team tinted pill
+          pdf.roundRect(cx + wNum + wBowl + 1.5, ry + 1.8, wPick - 3, rowH - 3.6, 2.5, pillBg, pillBd, 0.55);
+          pdf.fitText(stripRank(pickedTeam), cx + wNum + wBowl + 4, ty, wPick - 8, "B", 6.8, 5.4, pillFg, "left");
+
+          // Result / Score
+          pdf.fitText(stTxt, cx + wNum + wBowl + wPick + 1, ty, wSt - 2, "B", 6.0, 4.9, stFg, "center");
+        });
+
+        // Fill 13th row in cols 2 & 3 with clean summary strips so all 3 columns align perfectly
+        if (slice.length === 12) {
+          const ry = tblTop - colHdrH - 13 * rowH;
+          pdf.fillRect(cx, ry, colW, rowH, "#0B1F3A");
+          const msg = cIdx === 1
+            ? ("Status: " + row.status.toUpperCase() + "  |  Points: " + row.points + " (Max " + row.maxPossible + ")")
+            : ("Bowls Decided: " + BOWL_GAMES.filter(g => official.bowlWinners[g.id]).length + "/37  |  Tiebreaker: " + (player.tiebreaker || "-"));
+          pdf.fitText(msg, cx + 6, ry + (rowH - 6.4) / 2, colW - 12, "B", 6.6, 5.5, "#F2C94C", "center");
+        }
+
+        // Crisp outer column border
+        pdf.strokeRect(cx, tblBot, colW, tblTop - tblBot, "#143056", 0.85);
+      });
+
+      // ================= BOTTOM HALF: FULL VISUAL 12-TEAM CFP BRACKET (y = 26..296) =================
+      const brTop = 296;
+      pdf.roundRect(marginX, brTop - 15, fullW, 15, 3, "#0B1F3A", null);
+      pdf.fillRect(marginX, brTop - 15, fullW, 1.5, "#D4AF37");
+      pdf.fitText("PART 2: 12-TEAM COLLEGE FOOTBALL PLAYOFF BRACKET", marginX + 7, brTop - 10.5, 360, "B", 7.8, 6.5, "#F2C94C", "left");
+      pdf.fitText("Seeds 1-4 Receive First-Round Byes  |  Highlighted slots show " + player.name + "'s advancing picks", marginX + 370, brTop - 10.5, fullW - 377, "R", 6.8, 5.8, "#D8E6F7", "right");
+
+      // Subtle bracket arena backdrop
+      pdf.roundRect(marginX, 26, fullW, brTop - 17 - 26, 4, "#FFFFFF", "#CFD9E6", 0.75);
+
+      const bColW = 172;
+      const bGapX = (fullW - 12 - bColW * 4) / 3; // ~20 pt
+      const colXs = [0, 1, 2, 3].map(i => marginX + 6 + i * (bColW + bGapX));
+
+      // Round Headers (y = 260..275)
+      const rHdrY = 260;
+      const rHdrH = 15;
+      const rHeaders = [
+        ["FIRST ROUND", "Dec 18-19"],
+        ["QUARTERFINALS", "Dec 30-Jan 1"],
+        ["SEMIFINALS", "Jan 14-15"],
+        ["CHAMPIONSHIP", "Jan 25"]
+      ];
+      rHeaders.forEach((rh, i) => {
+        const isFinal = i === 3;
+        pdf.roundRect(colXs[i], rHdrY, bColW, rHdrH, 3, isFinal ? "#08172C" : "#143056", null);
+        pdf.fillRect(colXs[i] + 1, rHdrY, bColW - 2, 1.5, "#D4AF37");
+        pdf.fitText(rh[0] + " (" + rh[1] + ")", colXs[i] + 3, rHdrY + 4.5, bColW - 6, "B", 6.9, 5.6, isFinal ? "#F2C94C" : "#FFFFFF", "center");
+      });
+
+      const slotH = 15.5; // boxH = 31 pt
+      const tierYs = [228, 173, 118, 63]; // 55 pt vertical pitch -> plenty of breathing room!
+      const sfYs = [(tierYs[0] + tierYs[1]) / 2, (tierYs[2] + tierYs[3]) / 2]; // 200.5, 90.5
+      const champY = 200.5;
+
+      // Orthogonal Connector Lines FIRST
+      // R1 -> QF bottom slot
+      for (let i = 0; i < 4; i++) {
+        const x1 = colXs[0] + bColW, x2 = colXs[1], xm = (x1 + x2) / 2;
+        const yFrom = tierYs[i], yTo = tierYs[i] - slotH / 2;
+        pdf.line(x1, yFrom, xm, yFrom, "#143056", 0.9);
+        pdf.line(xm, yFrom, xm, yTo, "#143056", 0.9);
+        pdf.line(xm, yTo, x2, yTo, "#143056", 0.9);
+      }
+      // QF -> SF
+      [[0, 1], [2, 3]].forEach((pair, si) => {
+        const x1 = colXs[1] + bColW, x2 = colXs[2], xm = (x1 + x2) / 2;
+        const yT = tierYs[pair[0]], yB = tierYs[pair[1]];
+        const sfTop = sfYs[si] + slotH / 2, sfBot = sfYs[si] - slotH / 2;
+        pdf.line(x1, yT, xm, yT, "#143056", 0.9);
+        pdf.line(xm, yT, xm, sfTop, "#143056", 0.9);
+        pdf.line(xm, sfTop, x2, sfTop, "#143056", 0.9);
+        pdf.line(x1, yB, xm, yB, "#143056", 0.9);
+        pdf.line(xm, yB, xm, sfBot, "#143056", 0.9);
+        pdf.line(xm, sfBot, x2, sfBot, "#143056", 0.9);
+      });
+      // SF -> Championship (Gold connectors!)
+      {
+        const x1 = colXs[2] + bColW, x2 = colXs[3], xm = (x1 + x2) / 2;
+        const cTop = champY + slotH / 2, cBot = champY - slotH / 2;
+        pdf.line(x1, sfYs[0], xm, sfYs[0], "#C59B27", 1.25);
+        pdf.line(xm, sfYs[0], xm, cTop, "#C59B27", 1.25);
+        pdf.line(xm, cTop, x2, cTop, "#C59B27", 1.25);
+        pdf.line(x1, sfYs[1], xm, sfYs[1], "#C59B27", 1.25);
+        pdf.line(xm, sfYs[1], xm, cBot, "#C59B27", 1.25);
+        pdf.line(xm, cBot, x2, cBot, "#C59B27", 1.25);
+      }
+
+      function drawBracketMatchCard(x, yc, title, t1, t2, pickedTeam, officialWinner, isGoldCard) {
+        const boxH = slotH * 2;
+        const yb = yc - boxH / 2;
+        const yt = yc + boxH / 2;
+
+        // Title cleanly above card
+        pdf.fitText(title, x + 1, yt + 3.2, bColW - 2, "B", 6.6, 5.5, "#143056", "left");
+
+        function drawSlot(sy, teamName, isTop) {
+          const isPicked = Boolean(teamName && pickedTeam && teamName === pickedTeam);
+          let bg = isTop ? "#F1F5FA" : "#FFFFFF";
+          let fg = "#0F1E33";
+          let mark = "";
+          if (isPicked) {
+            if (officialWinner) {
+              const ok = officialWinner === teamName;
+              bg = ok ? "#DCFCE7" : "#FEE2E2";
+              fg = ok ? "#166534" : "#991B1B";
+              mark = ok ? "[W]" : "[L]";
+            } else if (official.eliminatedCfp.has(teamName)) {
+              bg = "#FEE2E2"; fg = "#991B1B"; mark = "[L]";
+            } else {
+              bg = "#FDF6DC"; fg = "#0B1F3A"; mark = "*";
+            }
+          } else if (teamName && official.eliminatedCfp.has(teamName)) {
+            fg = "#8E9CAE";
+          }
+
+          pdf.fillRect(x, sy, bColW, slotH, bg);
+          if (!teamName) {
+            pdf.fitText("TBD", x + 6, sy + 4.5, bColW - 12, "R", 7.0, 6.0, "#8E9CAE", "left");
+            return;
+          }
+          const info = CFP_TEAMS[teamName];
+          let tx = x + 4;
+          let avail = bColW - 24;
+          if (info) {
+            pdf.roundRect(tx, sy + 2.4, 15, slotH - 4.8, 2, isPicked ? "#D4AF37" : "#0B1F3A", null);
+            pdf.fitText(String(info.seed), tx, sy + 4.6, 15, "B", 6.4, 5.2, isPicked ? "#08172C" : "#F2C94C", "center");
+            tx += 18;
+            avail -= 18;
+          }
+          pdf.fitText(teamName, tx, sy + 4.6, avail, isPicked ? "B" : "R", 7.4, 5.8, fg, "left");
+          if (mark) {
+            pdf.fitText(mark, x + bColW - 20, sy + 4.6, 17, "B", 6.4, 5.2, fg, "right");
+          }
+        }
+
+        drawSlot(yc, t1, true);
+        drawSlot(yb, t2, false);
+        pdf.strokeRect(x, yb, bColW, boxH, isGoldCard ? "#C59B27" : "#143056", isGoldCard ? 1.25 : 0.85);
+        pdf.line(x, yc, x + bColW, yc, "#9FB1C8", 0.65);
+        return yb;
+      }
+
+      // Draw Round 1
+      CFP_GAMES.filter(g => g.round === "r1").forEach((g, i) => {
+        drawBracketMatchCard(colXs[0], tierYs[i], g.shortName + " (" + g.dt.split("·")[0].trim() + ")", g.t1, g.t2, pcfp[g.id], official.cfpMatchups[g.id].winner, false);
+      });
+      // Draw Quarterfinals
+      CFP_GAMES.filter(g => g.round === "qf").forEach((g, i) => {
+        drawBracketMatchCard(colXs[1], tierYs[i], g.shortName + " (" + g.dt.split("·")[0].trim() + ")", g.t1, pcfp[g.feeders[1]] || null, pcfp[g.id], official.cfpMatchups[g.id].winner, false);
+      });
+      // Draw Semifinals
+      CFP_GAMES.filter(g => g.round === "sf").forEach((g, i) => {
+        drawBracketMatchCard(colXs[2], sfYs[i], g.shortName + " (" + g.dt.split("·")[0].trim() + ")", pcfp[g.feeders[0]] || null, pcfp[g.feeders[1]] || null, pcfp[g.id], official.cfpMatchups[g.id].winner, false);
+      });
+      // Draw National Championship
+      const chGame = CFP_GAMES[10];
+      const chBot = drawBracketMatchCard(colXs[3], champY, "National Championship (Jan 25)", pcfp.sf_1 || null, pcfp.sf_2 || null, pcfp.champion, official.cfpMatchups.champion.winner, true);
+
+      // Clean Gold Arrow -> Crowned National Champion Card (y = 84..162, zero line overlap!)
+      const cardX = colXs[3];
+      const cardTop = chBot - 20; // 165
+      const cardH = 74;
+      const cardBot = cardTop - cardH; // 91
+      const midX = cardX + bColW / 2;
+
+      pdf.line(midX, chBot - 1, midX, cardTop + 8, "#C59B27", 1.5);
+      pdf.poly([[midX - 5, cardTop + 9], [midX + 5, cardTop + 9], [midX, cardTop + 2]], "#D4AF37", null);
+
+      pdf.roundRect(cardX, cardBot, bColW, cardH, 5, "#08172C", "#D4AF37", 1.4);
+      pdf.fillRect(cardX + 1, cardTop - 17, bColW - 2, 16, "#D4AF37");
+      pdf.drawStar(cardX + 13, cardTop - 9, 3.6, 1.5, "#08172C");
+      pdf.drawStar(cardX + bColW - 13, cardTop - 9, 3.6, 1.5, "#08172C");
+      pdf.fitText("NATIONAL CHAMPION", cardX + 20, cardTop - 12, bColW - 40, "B", 7.8, 6.2, "#08172C", "center");
+
+      pdf.drawTrophy(midX, cardBot + 41, 0.78);
+
+      const champLabel = pcfp.champion ? formatCfpTeam(pcfp.champion) : "TBD";
+      const chStatus = row.champState;
+      const chBg = chStatus === "won" ? "#DCFCE7" : chStatus === "lost" ? "#FEE2E2" : "#FDF6DC";
+      const chFg = chStatus === "won" ? "#166534" : chStatus === "lost" ? "#991B1B" : "#08172C";
+      pdf.roundRect(cardX + 10, cardBot + 7, bColW - 20, 19, 3.5, chBg, "#F2C94C", 0.9);
+      pdf.fitText(champLabel, cardX + 14, cardBot + 13, bColW - 28, "B", 10.0, 7.2, chFg, "center");
+
+      // Tiebreaker Card cleanly below Champion Card (y = 36..82)
+      pdf.roundRect(cardX, 36, bColW, 46, 4, "#F6F9FC", "#143056", 0.9);
+      pdf.fillRect(cardX + 0.5, 68, bColW - 1, 13.5, "#143056");
+      pdf.fitText("TIEBREAKER (TOTAL PTS)", cardX + 4, 72, bColW - 8, "B", 6.6, 5.5, "#F2C94C", "center");
+      pdf.roundRect(midX - 36, 42, 72, 19, 3, "#FDF6DC", "#C59B27", 0.8);
+      pdf.fitText(player.tiebreaker ? String(player.tiebreaker) : "-", midX - 34, 48, 68, "B", 10.5, 7.5, "#08172C", "center");
+
+      // Footer (y = 8..20)
+      pdf.line(marginX, 20, W - marginX, 20, "#D4AF37", 0.8);
+      pdf.fitText("6th Annual Dapper Dan 2026-2027 Bowl Pick'em  |  Complete 48-Game Entry for " + player.name + "  |  Live scores via ESPN", marginX, 9.5, 530, "R", 6.8, 5.8, "#56687E", "left");
+      pdf.fitText("Strict 1-Page Bracket  |  Page 1 of 1", W - marginX - 180, 9.5, 180, "B", 6.8, 5.8, "#143056", "right");
+
+      return pdf.buildBytes();
+    }
+
+    function downloadPdfBytes(bytes, filename) {
+      const blob = new Blob([bytes], { type: "application/pdf" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 15000);
+    }
+
+    function printPdfBytes(bytes, filename) {
+      const blob = new Blob([bytes], { type: "application/pdf" });
+      const url = URL.createObjectURL(blob);
+      const win = window.open(url, "_blank");
+      if (!win) {
+        downloadPdfBytes(bytes, filename);
+        showToast("Popup blocked — downloaded 1-Page PDF ready to print!");
+        return;
+      }
+      setTimeout(() => {
+        try { win.focus(); win.print(); } catch (_e) {}
+      }, 650);
+    }
+
+    function triggerDayPdf(dateIso, printNow) {
+      const d = dateIso || getDefaultScheduleDate();
+      const bytes = buildGamesOfDayPdf(d);
+      const fname = "Dapper_Dan_2026_Games_" + d + ".pdf";
+      if (printNow) {
+        printPdfBytes(bytes, fname);
+        showToast("Opened 1-Page Games Sheet for printing!");
+      } else {
+        downloadPdfBytes(bytes, fname);
+        showToast("Downloaded " + fname + " (1 Page)!");
+      }
+    }
+
+    function triggerPlayerPdf(playerId, printNow) {
+      const pool = activePool();
+      const p = (pool.players || []).find(x => x.id === playerId) || (pool.players || [])[0];
+      if (!p) { showToast("No players in pool yet."); return; }
+      const bytes = buildPlayerBracketPdf(p.id);
+      const safeName = sanitizePdfText(p.name).replace(/[^A-Za-z0-9]+/g, "_").replace(/^_|_$/g, "") || "Player";
+      const fname = "Dapper_Dan_2026_Bracket_" + safeName + ".pdf";
+      if (printNow) {
+        printPdfBytes(bytes, fname);
+        showToast("Opened " + p.name + "'s 1-Page Bracket for printing!");
+      } else {
+        downloadPdfBytes(bytes, fname);
+        showToast("Downloaded " + fname + " (1 Page)!");
+      }
+    }
+
+    function openPdfModal(focusKind) {
+      const dateSel = document.getElementById("pdfDateSelect");
+      const opts = getScheduleDateOptions();
+      const defDate = getDefaultScheduleDate();
+      dateSel.innerHTML = opts.map(o => '<option value="' + esc(o.date) + '">' + esc(o.label) + '</option>').join("");
+      dateSel.value = defDate;
+
+      const pSel = document.getElementById("pdfPlayerSelect");
+      const players = activePool().players || [];
+      pSel.innerHTML = players.length
+        ? players.map(p => '<option value="' + esc(p.id) + '">' + esc(p.name) + '</option>').join("")
+        : '<option value="">No players yet</option>';
+      if (bracketView && bracketView !== "official" && players.some(p => p.id === bracketView)) {
+        pSel.value = bracketView;
+      }
+
+      document.getElementById("pdfModal").classList.remove("hidden");
+      document.body.style.overflow = "hidden";
+      if (focusKind === "games") dateSel.focus();
+    }
+
+    function closePdfModal() {
+      document.getElementById("pdfModal").classList.add("hidden");
+      document.body.style.overflow = "";
+    }
+
+    if (typeof window !== "undefined") {
+      window.__DapperDanPdf = {
+        buildGamesOfDayPdf,
+        buildPlayerBracketPdf,
+        getScheduleDateOptions,
+        getDefaultScheduleDate
+      };
     }
 
     // =========================================================================
