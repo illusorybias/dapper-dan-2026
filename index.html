@@ -1061,6 +1061,88 @@
       box-shadow: var(--shadow-lg);
       overflow: hidden;
     }
+    .tab-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 20px;
+      height: 20px;
+      padding: 0 6px;
+      border-radius: 999px;
+      background: #DC2626;
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 900;
+      line-height: 1;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.28);
+    }
+    .submode-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.35rem;
+      background: var(--surface-alt);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 0.25rem;
+    }
+    .submode-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 800;
+      font-size: 0.8rem;
+      padding: 0.5rem 0.55rem;
+      border-radius: 8px;
+      cursor: pointer;
+      min-height: 38px;
+      transition: background 0.15s, color 0.15s;
+    }
+    .submode-btn.active {
+      background: var(--navy);
+      color: #fff;
+      box-shadow: 0 2px 6px rgba(11, 31, 58, 0.2);
+    }
+    .claim-approved-banner {
+      border: 2px solid var(--green-border);
+      background: linear-gradient(135deg, #ECFDF5 0%, #FEFCE8 100%);
+      border-radius: var(--radius);
+      padding: 0.9rem 1rem;
+      margin-bottom: 1rem;
+      box-shadow: var(--shadow);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+    .activity-log-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      max-height: 280px;
+      overflow-y: auto;
+      padding-top: 0.65rem;
+    }
+    .activity-log-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 0.65rem;
+      padding: 0.5rem 0.65rem;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.8rem;
+    }
+    .activity-log-row strong {
+      color: var(--navy);
+    }
+    .activity-log-time {
+      font-size: 0.72rem;
+      color: var(--muted);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
 
     /* ================= CLEAN PRINT STANDINGS ================= */
     @media print {
@@ -1113,7 +1195,7 @@
           <span>&#127919;</span><span>CFP Bracket</span>
         </button>
         <button type="button" class="tab-btn" role="tab" data-tab="commissioner" aria-selected="false" id="commissionerTabBtn">
-          <span id="commissionerTabIcon">&#128274;</span><span>Commissioner</span>
+          <span id="commissionerTabIcon">&#128274;</span><span>Commissioner</span><span id="commPendingBadge" class="tab-badge hidden">0</span>
         </button>
       </nav>
     </div>
@@ -1244,29 +1326,66 @@
           <span style="font-size:0.75rem;color:var(--gold-bright);font-weight:700;">Supabase Verified</span>
         </div>
         <div class="card-body" style="display:flex;flex-direction:column;gap:0.85rem;">
-          <p style="margin:0;font-size:0.88rem;color:var(--muted);">
-            Pool administration is protected by server-enforced Commissioner login. Enter your authorized Commissioner email to receive a passwordless <strong>6-digit sign-in code / magic link</strong>.
-          </p>
           <div id="commNotAuthorizedBox" class="hidden" style="padding:0.7rem 0.85rem;border-radius:10px;background:var(--red-bg);border:1.5px solid var(--red-border);color:var(--red);font-size:0.84rem;display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;">
             <span id="commNotAuthMsg">Signed in, but this email is not listed as a Commissioner.</span>
             <button type="button" class="btn btn-danger btn-sm" id="commUnauthorizedSignOutBtn">Sign Out</button>
           </div>
-          <div class="field-group">
-            <label for="commEmailInput">Commissioner Email</label>
-            <input type="email" id="commEmailInput" class="field-input" placeholder="commissioner@example.com" autocomplete="email" />
-          </div>
-          <button type="button" class="btn btn-gold" id="commSendOtpBtn" style="min-height:46px;">
-            &#128231; Send 6-Digit Sign-In Code / Magic Link
-          </button>
 
-          <div id="commOtpStep" class="hidden" style="border-top:1.5px dashed var(--border);padding-top:0.85rem;display:flex;flex-direction:column;gap:0.65rem;">
-            <div class="field-group">
-              <label for="commOtpInput">Enter 6-Digit Code From Email (or click the Magic Link in your inbox)</label>
-              <input type="text" id="commOtpInput" class="field-input" placeholder="123456" inputmode="numeric" maxlength="8" style="letter-spacing:0.25em;text-align:center;font-size:1.1rem;" />
-            </div>
-            <button type="button" class="btn btn-navy" id="commVerifyOtpBtn" style="min-height:46px;">
-              &#10003; Verify Code &amp; Unlock Commissioner Mode
+          <div class="share-mode-tabs" role="tablist" aria-label="Commissioner sign-in method">
+            <button type="button" class="share-mode-tab active" role="tab" id="commAuthTabPwd" data-comm-auth-tab="password" aria-selected="true">
+              &#128273; Email + Password
             </button>
+            <button type="button" class="share-mode-tab" role="tab" id="commAuthTabMagic" data-comm-auth-tab="magic" aria-selected="false">
+              &#128231; Magic Link
+            </button>
+          </div>
+
+          <!-- AUTH TAB 1: EMAIL + PASSWORD (DEFAULT) -->
+          <div id="commAuthPanelPwd" style="display:flex;flex-direction:column;gap:0.75rem;">
+            <p style="margin:0;font-size:0.85rem;color:var(--muted);">
+              Sign in instantly with your authorized Commissioner email and password.
+            </p>
+            <div class="field-group">
+              <label for="commPwdEmailInput">Commissioner Email</label>
+              <input type="email" id="commPwdEmailInput" class="field-input" placeholder="commissioner@example.com" autocomplete="email" />
+            </div>
+            <div class="field-group">
+              <label for="commPwdInput">Password</label>
+              <input type="password" id="commPwdInput" class="field-input" placeholder="Enter your Commissioner password" autocomplete="current-password" />
+            </div>
+            <button type="button" class="btn btn-gold" id="commSignInPwdBtn" style="min-height:46px;">
+              &#128273; Sign In to Commissioner Mode
+            </button>
+            <p style="margin:0;font-size:0.78rem;color:var(--muted);background:var(--surface-alt);border:1px solid var(--border);border-radius:8px;padding:0.55rem 0.7rem;">
+              &#128161; <strong>First time?</strong> Sign in with <strong>Magic Link</strong> once, then set your Commissioner password inside!
+            </p>
+          </div>
+
+          <!-- AUTH TAB 2: MAGIC LINK / 6-DIGIT OTP -->
+          <div id="commAuthPanelMagic" class="hidden" style="display:flex;flex-direction:column;gap:0.75rem;">
+            <p style="margin:0;font-size:0.85rem;color:var(--muted);">
+              Enter your authorized Commissioner email to receive a passwordless <strong>Magic Link / 6-digit sign-in code</strong>.
+            </p>
+            <div class="field-group">
+              <label for="commEmailInput">Commissioner Email</label>
+              <input type="email" id="commEmailInput" class="field-input" placeholder="commissioner@example.com" autocomplete="email" />
+            </div>
+            <button type="button" class="btn btn-gold" id="commSendOtpBtn" style="min-height:46px;">
+              &#128231; Send Magic Link / 6-Digit Code
+            </button>
+
+            <div id="commOtpStep" class="hidden" style="border-top:1.5px dashed var(--border);padding-top:0.85rem;display:flex;flex-direction:column;gap:0.65rem;">
+              <div class="field-group">
+                <label for="commOtpInput">Enter 6-Digit Code From Email (or click the Magic Link in your inbox)</label>
+                <input type="text" id="commOtpInput" class="field-input" placeholder="123456" inputmode="numeric" maxlength="8" style="letter-spacing:0.25em;text-align:center;font-size:1.1rem;" />
+              </div>
+              <button type="button" class="btn btn-navy" id="commVerifyOtpBtn" style="min-height:46px;">
+                &#10003; Verify Code &amp; Unlock Commissioner Mode
+              </button>
+            </div>
+            <p style="margin:0;font-size:0.78rem;color:var(--muted);background:var(--surface-alt);border:1px solid var(--border);border-radius:8px;padding:0.55rem 0.7rem;">
+              &#128161; <strong>First time?</strong> Sign in with Magic Link once, then tap <strong>Set / Change Password</strong> inside Commissioner Mode for instant future logins!
+            </p>
           </div>
 
           <p style="margin:0;font-size:0.78rem;color:var(--muted);text-align:center;">
@@ -1283,7 +1402,36 @@
             <div style="font-size:0.88rem;color:var(--green);font-weight:800;">
               &#9989; Signed in as Commissioner: <span id="commSignedInEmail"></span> &middot; Live Cloud Sync Active
             </div>
-            <button type="button" class="btn btn-outline btn-sm" id="commSignOutBtn">Sign Out</button>
+            <div style="display:flex;gap:0.45rem;flex-wrap:wrap;align-items:center;">
+              <button type="button" class="btn btn-navy btn-sm" id="commOpenSetPwdBtn">&#128273; Set / Change Password</button>
+              <button type="button" class="btn btn-outline btn-sm" id="commSignOutBtn">Sign Out</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Claim Approval Confirmation Action Bar (Appears immediately after approving a claim!) -->
+        <div id="claimApprovedBanner" class="claim-approved-banner hidden">
+          <div style="font-size:0.9rem;color:var(--navy);font-weight:800;" id="claimApprovedMsg">
+            &#9989; Approved Claim!
+          </div>
+          <div style="display:flex;gap:0.45rem;flex-wrap:wrap;align-items:center;">
+            <button type="button" class="btn btn-gold btn-sm" id="claimTextPlayerBtn">&#128241; Text Player Confirmation</button>
+            <button type="button" class="btn btn-navy btn-sm" id="claimTextCoCommBtn">&#128241; Text Co-Commissioner</button>
+            <button type="button" class="btn btn-outline btn-sm" id="claimApprovedDismissBtn" aria-label="Dismiss">&times;</button>
+          </div>
+        </div>
+
+        <!-- Pending Claim Requests Queue (v6.2 Self-Service Claims Awaiting Commissioner Approval!) -->
+        <div id="pendingClaimRequestsCard" class="card hidden" style="border:2px solid var(--gold);box-shadow:var(--shadow-lg);">
+          <div class="card-header" style="background:linear-gradient(135deg, var(--navy-dark) 0%, #78550A 100%);">
+            <h3>&#128276; Pending Claim Requests</h3>
+            <span id="pendingClaimRequestsCount" style="font-size:0.8rem;font-weight:900;color:var(--gold-bright);">0 waiting</span>
+          </div>
+          <div class="card-body">
+            <p style="margin:0 0 0.65rem;font-size:0.82rem;color:var(--muted);">
+              Family members requested to claim their pre-entered bracket. Verify their cell phone below and tap <strong>Approve Claim</strong> to activate their PIN immediately!
+            </p>
+            <div class="player-manage-list" id="pendingClaimRequestsList"></div>
           </div>
         </div>
 
@@ -1432,6 +1580,37 @@
                   <span style="font-size:0.75rem;color:var(--muted);">Holds new self-entries in Pending queue until Jeremy or Alan approves.</span>
                 </div>
               </label>
+            </div>
+          </div>
+
+          <!-- Instant Phone Push Alerts (Optional Free ntfy.sh — Commissioners Only!) -->
+          <div class="card hidden" id="commNtfyCard">
+            <div class="card-header">
+              <h3>&#128276; Instant Phone Push Alerts (Free ntfy.sh)</h3>
+            </div>
+            <div class="card-body" style="display:flex;flex-direction:column;gap:0.6rem;">
+              <p style="margin:0;font-size:0.79rem;color:var(--muted);">
+                Optional: subscribe to a private topic in the free <strong>ntfy</strong> phone app and save the topic name below to ping both Commissioners whenever a bracket claim is approved!
+              </p>
+              <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
+                <input type="text" id="commNtfyTopicInput" class="field-input" placeholder="e.g., dapper-dan-2026-alerts-9284" maxlength="80" style="flex:1;min-width:170px;" autocomplete="off" />
+                <button type="button" class="btn btn-navy btn-sm" id="saveNtfyTopicBtn">&#128190; Save</button>
+                <button type="button" class="btn btn-outline btn-sm" id="testNtfyBtn">Test</button>
+              </div>
+              <div class="sms-privacy-note">&#128274; Saved strictly in private Commissioner settings (never visible publicly).</div>
+            </div>
+          </div>
+
+          <!-- Collapsible Commissioner Activity & Approval Log -->
+          <div class="card hidden" id="commActivityCard">
+            <div class="card-body" style="padding:0.75rem 1rem;">
+              <details id="commActivityDetails">
+                <summary style="cursor:pointer;font-weight:800;font-size:0.9rem;color:var(--navy);display:flex;align-items:center;justify-content:space-between;list-style:none;">
+                  <span>&#128203; Commissioner Activity &amp; Approval Log</span>
+                  <span id="commActivityCount" style="font-size:0.75rem;color:var(--muted);font-weight:700;">0 events</span>
+                </summary>
+                <div class="activity-log-list" id="commActivityList"></div>
+              </details>
             </div>
           </div>
         </div>
@@ -1676,15 +1855,31 @@
           </button>
         </div>
 
-        <!-- TAB 1: CLAIM WITH 1-TIME CODE -->
+        <!-- TAB 1: CLAIM PRE-ENTERED BRACKET (BY NAME REQUEST OR 1-TIME CODE) -->
         <div id="claimPanelClaim" style="display:flex;flex-direction:column;gap:0.75rem;">
-          <p style="margin:0;font-size:0.84rem;color:var(--muted);">
-            Did Jeremy or Alan pre-enter your picks? Enter your 8-character <strong>Claim Code</strong> and choose a personal <strong>4–6 digit PIN</strong> so you can edit unlocked games before kickoff!
+          <div class="submode-toggle" role="tablist" aria-label="Claim method">
+            <button type="button" class="submode-btn active" id="claimSubBtnRequest" data-claim-submode="request" aria-selected="true">
+              &#128276; Request Claim by Name
+            </button>
+            <button type="button" class="submode-btn" id="claimSubBtnCode" data-claim-submode="code" aria-selected="false">
+              &#128273; I Have a 1-Time Claim Code
+            </button>
+          </div>
+
+          <p id="claimModeIntro" style="margin:0;font-size:0.84rem;color:var(--muted);">
+            Did Jeremy or Alan pre-enter your picks? Select your name below, enter your cell phone, and pick a <strong>4–6 digit PIN</strong>. Once approved, your PIN unlocks your bracket!
           </p>
-          <div class="field-group">
-            <label for="claimCodeInput">Claim Code</label>
+
+          <div class="field-group" id="claimNameRequestWrap">
+            <label for="claimPlayerSelect">Select Your Unclaimed Name</label>
+            <select id="claimPlayerSelect" class="field-input"></select>
+          </div>
+
+          <div class="field-group hidden" id="claimCodeWrap">
+            <label for="claimCodeInput">8-Character Claim Code</label>
             <input type="text" id="claimCodeInput" class="field-input" placeholder="e.g., K7M9P2Q4" maxlength="12" style="text-transform:uppercase;letter-spacing:0.15em;" autocomplete="off" />
           </div>
+
           <div class="field-group">
             <label for="claimPhoneInput">Cell Phone Number <span style="color:var(--red);">*</span> (Required)</label>
             <input type="tel" id="claimPhoneInput" class="field-input" placeholder="(555) 123-4567" inputmode="tel" maxlength="20" autocomplete="tel" />
@@ -1699,8 +1894,11 @@
             <input type="password" id="claimNewPinInput" class="field-input" placeholder="4–6 digits (e.g., 1234)" inputmode="numeric" maxlength="6" autocomplete="new-password" />
           </div>
           <div class="sms-privacy-note">&#128274; Your phone &amp; email are strictly private &mdash; visible only to Commissioners, never shown on the public leaderboard.</div>
+
+          <div id="claimRequestConfirmBox" class="hidden" style="padding:0.75rem 0.9rem;border-radius:10px;background:var(--green-bg);border:1.5px solid var(--green-border);color:var(--green);font-size:0.84rem;font-weight:700;"></div>
+
           <button type="button" class="btn btn-gold" id="submitClaimBtn" style="min-height:46px;">
-            &#128273; Claim My Bracket
+            &#128276; Request to Claim Bracket
           </button>
         </div>
 
@@ -1721,6 +1919,32 @@
             &#9999;&#65039; Unlock &amp; Edit Unlocked Picks
           </button>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SET / CHANGE COMMISSIONER PASSWORD MODAL -->
+  <div class="modal-backdrop hidden" id="setPasswordModal" role="dialog" aria-modal="true" aria-labelledby="setPwdModalTitle">
+    <div class="modal-dialog" style="width:min(460px, 100%);">
+      <div class="modal-header">
+        <h2 id="setPwdModalTitle">&#128273; Set Commissioner Password</h2>
+        <button type="button" class="btn btn-ghost-light btn-sm" id="closeSetPwdModalBtn">&times; Close</button>
+      </div>
+      <div class="modal-body" style="display:flex;flex-direction:column;gap:0.8rem;">
+        <p style="margin:0;font-size:0.84rem;color:var(--muted);">
+          Set a private password for your Commissioner account so you can sign in instantly without waiting for a Magic Link email.
+        </p>
+        <div class="field-group">
+          <label for="newCommPwdInput">New Password (8+ characters)</label>
+          <input type="password" id="newCommPwdInput" class="field-input" placeholder="Minimum 8 characters" minlength="8" autocomplete="new-password" />
+        </div>
+        <div class="field-group">
+          <label for="confirmCommPwdInput">Confirm New Password</label>
+          <input type="password" id="confirmCommPwdInput" class="field-input" placeholder="Re-enter password" minlength="8" autocomplete="new-password" />
+        </div>
+        <button type="button" class="btn btn-gold" id="saveCommPwdBtn" style="min-height:46px;">
+          &#128190; Save Commissioner Password
+        </button>
       </div>
     </div>
   </div>
@@ -2131,6 +2355,11 @@
     let isCommAuthed = false;
     let claimCodesMap = {}; // playerId -> claim_code (Commissioners only)
     let playerContactsMap = {}; // playerId -> { claim_code, phone, email } (Commissioners only — NEVER public!)
+    let claimRequestsList = []; // pending/recent claim requests (Commissioners only)
+    let activityLogList = []; // commissioner activity & approval log (Commissioners only)
+    let commNtfyTopic = ""; // optional private ntfy.sh push topic (Commissioners only)
+    let claimSubMode = "request"; // 'request' | 'code'
+    let lastApprovedClaim = null; // { player_name, phone, email, reviewed_by }
     let cloudSettings = { scoring_mode: "standard", allow_self_entry: true, require_approval: false };
     let sharedPool = null;
     let isViewingShared = false;
@@ -3124,6 +3353,17 @@
         commTabIcon.innerHTML = (inCloud && !isComm) ? "&#128274;" : "&#9881;&#65039;";
       }
 
+      // Live badge count on Commissioner tab whenever signed-in Commissioner has pending claim requests (or pending approvals)
+      const pendingClaimReqs = (claimRequestsList || []).filter(r => r.status === "pending");
+      const managedAll = allManagedPlayers();
+      const pendingPlayers = managedAll.filter(p => p.approved === false);
+      const totalBadgeCount = (inCloud && isComm) ? (pendingClaimReqs.length + pendingPlayers.length) : 0;
+      const commBadge = document.getElementById("commPendingBadge");
+      if (commBadge) {
+        commBadge.textContent = String(totalBadgeCount);
+        commBadge.classList.toggle("hidden", totalBadgeCount === 0);
+      }
+
       // Toggle Auth Gate vs Full Commissioner Workspace
       const authGate = document.getElementById("commAuthGate");
       const commWs = document.getElementById("commWorkspace");
@@ -3150,13 +3390,91 @@
         document.getElementById("commSignedInEmail").textContent = authUser.email || "";
       }
 
-      // Cloud Governance Card
+      // Claim Approval Confirmation Bar (1-Tap SMS to Player & Co-Commissioner)
+      const approvedBanner = document.getElementById("claimApprovedBanner");
+      if (approvedBanner) {
+        if (inCloud && isComm && lastApprovedClaim && lastApprovedClaim.player_name) {
+          approvedBanner.classList.remove("hidden");
+          document.getElementById("claimApprovedMsg").textContent =
+            "Approved " + lastApprovedClaim.player_name + "'s Claim! Their PIN is now active.";
+          document.getElementById("claimTextPlayerBtn").textContent =
+            "Text " + lastApprovedClaim.player_name + " Confirmation";
+          const coComm = getCoCommissionerContact();
+          document.getElementById("claimTextCoCommBtn").textContent =
+            coComm && coComm.name ? ("Text " + coComm.name + " (Co-Comm)") : "Text Co-Commissioner";
+        } else {
+          approvedBanner.classList.add("hidden");
+        }
+      }
+
+      // Pending Claim Requests Queue (v6.2 Self-Service Claims)
+      const claimReqCard = document.getElementById("pendingClaimRequestsCard");
+      if (claimReqCard) {
+        claimReqCard.classList.toggle("hidden", !(inCloud && isComm && pendingClaimReqs.length > 0));
+        if (inCloud && isComm && pendingClaimReqs.length > 0) {
+          document.getElementById("pendingClaimRequestsCount").textContent =
+            pendingClaimReqs.length + " waiting";
+          document.getElementById("pendingClaimRequestsList").innerHTML = pendingClaimReqs.map(req => {
+            const fmtPhone = req.phone ? formatUsPhoneInput(req.phone) : "No phone";
+            const fmtTime = req.created_at ? formatShortLocalTimestamp(req.created_at) : "";
+            return '<div class="player-manage-row">' +
+              '<div class="pm-info">' +
+                '<strong>' + esc(req.player_name || "Unknown Player") + ' <span class="claim-badge pending">Claim Requested</span></strong>' +
+                '<span>&#128241; ' + esc(fmtPhone) + (req.email ? (' · &#9993;&#65039; ' + esc(req.email)) : '') + (fmtTime ? (' · ' + esc(fmtTime)) : '') + '</span>' +
+              '</div>' +
+              '<div class="pm-actions">' +
+                '<button type="button" class="btn btn-gold btn-sm" data-approve-claim-req="' + esc(req.id) + '">&#10003; Approve Claim</button>' +
+                '<button type="button" class="btn btn-danger btn-sm" data-deny-claim-req="' + esc(req.id) + '">&#10005; Deny</button>' +
+              '</div>' +
+            '</div>';
+          }).join("");
+        }
+      }
+
+      // Cloud Governance, ntfy.sh Push Alerts, & Activity Log Cards
       const govCard = document.getElementById("cloudGovernanceCard");
       if (govCard) {
         govCard.classList.toggle("hidden", !inCloud);
         if (inCloud) {
           document.getElementById("govAllowSelfEntry").checked = Boolean(cloudSettings.allow_self_entry);
           document.getElementById("govRequireApproval").checked = Boolean(cloudSettings.require_approval);
+        }
+      }
+      const ntfyCard = document.getElementById("commNtfyCard");
+      if (ntfyCard) {
+        ntfyCard.classList.toggle("hidden", !(inCloud && isComm));
+        const ntfyInput = document.getElementById("commNtfyTopicInput");
+        if (inCloud && isComm && ntfyInput && document.activeElement !== ntfyInput) {
+          ntfyInput.value = commNtfyTopic || "";
+        }
+      }
+      const actCard = document.getElementById("commActivityCard");
+      if (actCard) {
+        actCard.classList.toggle("hidden", !(inCloud && isComm));
+        if (inCloud && isComm) {
+          const logs = activityLogList || [];
+          document.getElementById("commActivityCount").textContent =
+            logs.length + " event" + (logs.length === 1 ? "" : "s");
+          document.getElementById("commActivityList").innerHTML = logs.length
+            ? logs.map(ev => {
+                const labelMap = {
+                  claim_requested: "Claim Requested",
+                  claim_approved: "Claim Approved",
+                  claim_denied: "Claim Denied"
+                };
+                const badgeCls = ev.action === "claim_approved" ? "claimed" : ev.action === "claim_denied" ? "unclaimed" : "pending";
+                const label = labelMap[ev.action] || ev.action;
+                const actorTxt = ev.actor_email ? (" by " + ev.actor_email) : "";
+                return '<div class="activity-log-row">' +
+                  '<div>' +
+                    '<strong>' + esc(ev.player_name || "Pool") + '</strong> ' +
+                    '<span class="claim-badge ' + badgeCls + '">' + esc(label) + '</span>' +
+                    '<div style="color:var(--muted);margin-top:2px;">' + esc((ev.details || "") + actorTxt) + '</div>' +
+                  '</div>' +
+                  '<span class="activity-log-time">' + esc(formatShortLocalTimestamp(ev.created_at)) + '</span>' +
+                '</div>';
+              }).join("")
+            : '<div style="font-size:0.8rem;color:var(--muted);padding:0.25rem 0;">No claim activity logged yet.</div>';
         }
       }
 
@@ -3181,8 +3499,7 @@
       }
 
       const pool = activePool();
-      const managed = allManagedPlayers();
-      const pendingPlayers = managed.filter(p => p.approved === false);
+      const managed = managedAll;
       const approvedPlayers = managed.filter(p => p.approved !== false);
       const sc = pool.scoring || DEFAULT_POOL.scoring;
       const mwCount = Object.keys(pool.manualWinners || {}).length;
@@ -3859,7 +4176,7 @@
         });
       });
 
-      // Cloud Governance Toggles & Local -> Cloud 1-Click Sync
+      // Cloud Governance Toggles, Local -> Cloud Sync, Pending Claim Queue & ntfy.sh Controls
       document.getElementById("govAllowSelfEntry").addEventListener("change", e => {
         saveCloudSettings({ allow_self_entry: e.target.checked });
       });
@@ -3867,6 +4184,119 @@
         saveCloudSettings({ require_approval: e.target.checked });
       });
       document.getElementById("syncLocalToCloudBtn").addEventListener("click", () => syncLocalBrowserPlayersToCloud());
+
+      document.getElementById("pendingClaimRequestsList").addEventListener("click", async e => {
+        const approveBtn = e.target.closest("[data-approve-claim-req]");
+        if (approveBtn) {
+          await handleReviewClaimRequest(approveBtn.dataset.approveClaimReq, true);
+          return;
+        }
+        const denyBtn = e.target.closest("[data-deny-claim-req]");
+        if (denyBtn) {
+          await handleReviewClaimRequest(denyBtn.dataset.denyClaimReq, false);
+        }
+      });
+      document.getElementById("claimTextPlayerBtn").addEventListener("click", () => {
+        if (!lastApprovedClaim) return;
+        const msg = "Hi " + lastApprovedClaim.player_name +
+          "! Your Dapper Dan 2026 bracket claim is approved — your PIN is active at " + getBaseShareOriginUrl();
+        launchDirectSms(lastApprovedClaim.phone || "", msg);
+      });
+      document.getElementById("claimTextCoCommBtn").addEventListener("click", () => {
+        if (!lastApprovedClaim) return;
+        const coComm = getCoCommissionerContact();
+        const msg = "FYI: I just approved " + lastApprovedClaim.player_name + "'s Dapper Dan 2026 bracket claim!";
+        launchDirectSms((coComm && coComm.phone) ? coComm.phone : "", msg);
+      });
+      document.getElementById("claimApprovedDismissBtn").addEventListener("click", () => {
+        lastApprovedClaim = null;
+        document.getElementById("claimApprovedBanner").classList.add("hidden");
+      });
+
+      document.getElementById("saveNtfyTopicBtn").addEventListener("click", async () => {
+        if (!sbClient || !cloudEnabled || !isCommAuthed) return;
+        const topic = document.getElementById("commNtfyTopicInput").value.trim().replace(/\s+/g, "-");
+        try {
+          const { error } = await sbClient
+            .from("commissioner_settings")
+            .upsert({ id: 1, ntfy_topic: topic || null, updated_at: new Date().toISOString() }, { onConflict: "id" });
+          if (error) throw error;
+          commNtfyTopic = topic;
+          showToast(topic ? ("Saved private ntfy.sh push topic: " + topic) : "Cleared ntfy.sh push topic.");
+        } catch (err) {
+          showToast(err.message || "Could not save ntfy.sh topic.");
+        }
+      });
+      document.getElementById("testNtfyBtn").addEventListener("click", async () => {
+        const topic = document.getElementById("commNtfyTopicInput").value.trim().replace(/\s+/g, "-");
+        if (!topic) { showToast("Enter a private ntfy.sh topic name first."); return; }
+        const ok = await sendNtfyNotification("Dapper Dan 2026 Test Alert", "Commissioner instant push alerts are active!", topic);
+        showToast(ok ? "Test alert sent to ntfy.sh/" + topic + "!" : "Could not reach ntfy.sh — check connection.");
+      });
+
+      // Cloud Commissioner Auth Switcher (Email + Password Default | Magic Link)
+      document.querySelectorAll("[data-comm-auth-tab]").forEach(btn => {
+        btn.addEventListener("click", () => switchCommAuthTab(btn.dataset.commAuthTab));
+      });
+      async function handleCommPasswordSignIn() {
+        if (!sbClient) return;
+        const email = document.getElementById("commPwdEmailInput").value.trim().toLowerCase();
+        const password = document.getElementById("commPwdInput").value;
+        if (!email || !email.includes("@")) {
+          showToast("Enter your authorized Commissioner email address.");
+          document.getElementById("commPwdEmailInput").focus();
+          return;
+        }
+        if (!password) {
+          showToast("Enter your Commissioner password (or use Magic Link first time).");
+          document.getElementById("commPwdInput").focus();
+          return;
+        }
+        try {
+          const { error } = await sbClient.auth.signInWithPassword({ email: email, password: password });
+          if (error) throw error;
+          document.getElementById("commPwdInput").value = "";
+          await syncAuthSession();
+          await refreshCloudState();
+          showToast(isCommAuthed ? "Commissioner Mode Unlocked!" : "Signed in, but this email is not a Commissioner.");
+        } catch (err) {
+          showToast(err.message || "Invalid email or password.");
+        }
+      }
+      document.getElementById("commSignInPwdBtn").addEventListener("click", handleCommPasswordSignIn);
+      document.getElementById("commPwdInput").addEventListener("keydown", e => {
+        if (e.key === "Enter") handleCommPasswordSignIn();
+      });
+
+      // Set / Change Commissioner Password Modal
+      document.getElementById("commOpenSetPwdBtn").addEventListener("click", openSetPasswordModal);
+      document.getElementById("closeSetPwdModalBtn").addEventListener("click", closeSetPasswordModal);
+      document.getElementById("setPasswordModal").addEventListener("click", e => {
+        if (e.target.id === "setPasswordModal") closeSetPasswordModal();
+      });
+      document.getElementById("saveCommPwdBtn").addEventListener("click", async () => {
+        if (!sbClient || !isCommAuthed) return;
+        const p1 = document.getElementById("newCommPwdInput").value;
+        const p2 = document.getElementById("confirmCommPwdInput").value;
+        if (p1.length < 8) {
+          showToast("Password must be at least 8 characters.");
+          document.getElementById("newCommPwdInput").focus();
+          return;
+        }
+        if (p1 !== p2) {
+          showToast("Passwords do not match.");
+          document.getElementById("confirmCommPwdInput").focus();
+          return;
+        }
+        try {
+          const { error } = await sbClient.auth.updateUser({ password: p1 });
+          if (error) throw error;
+          closeSetPasswordModal();
+          showToast("Commissioner password saved! You can now sign in with Email + Password.");
+        } catch (err) {
+          showToast(err.message || "Could not update password.");
+        }
+      });
 
       // Cloud Commissioner OTP / Magic Link Auth Controls
       document.getElementById("commSendOtpBtn").addEventListener("click", async () => {
@@ -3910,6 +4340,10 @@
         isCommAuthed = false;
         claimCodesMap = {};
         playerContactsMap = {};
+        claimRequestsList = [];
+        activityLogList = [];
+        commNtfyTopic = "";
+        lastApprovedClaim = null;
         renderAll();
         showToast("Signed out of Commissioner Mode.");
       }
@@ -3932,6 +4366,9 @@
       document.querySelectorAll("[data-claim-mode]").forEach(btn => {
         btn.addEventListener("click", () => switchClaimModalMode(btn.dataset.claimMode));
       });
+      document.querySelectorAll("[data-claim-submode]").forEach(btn => {
+        btn.addEventListener("click", () => switchClaimSubMode(btn.dataset.claimSubmode));
+      });
       document.getElementById("claimPhoneInput").addEventListener("input", e => {
         e.target.value = formatUsPhoneInput(e.target.value);
       });
@@ -3939,10 +4376,50 @@
         e.target.value = formatUsPhoneInput(e.target.value);
       });
       document.getElementById("submitClaimBtn").addEventListener("click", async () => {
-        const code = document.getElementById("claimCodeInput").value.trim().toUpperCase();
         const phone10 = normalizeUsPhone10(document.getElementById("claimPhoneInput").value);
         const emailVal = document.getElementById("claimEmailInput").value.trim().toLowerCase();
         const pin = document.getElementById("claimNewPinInput").value.trim();
+
+        if (claimSubMode === "request") {
+          const playerId = document.getElementById("claimPlayerSelect").value;
+          if (!playerId) { showToast("Select your unclaimed name from the dropdown."); return; }
+          if (!phone10) {
+            showToast("Please enter a valid 10-digit cell phone number (required).");
+            document.getElementById("claimPhoneInput").focus();
+            return;
+          }
+          if (emailVal && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(emailVal)) {
+            showToast("Please enter a valid email address (or leave it blank).");
+            document.getElementById("claimEmailInput").focus();
+            return;
+          }
+          if (!/^\d{4,6}$/.test(pin)) { showToast("Choose a 4 to 6 digit PIN."); return; }
+          if (!cloudEnabled || !sbClient) {
+            showToast("Claim requests activate once Live Cloud is connected!");
+            return;
+          }
+          try {
+            const { data, error } = await sbClient.rpc("request_player_claim", {
+              p_player_id: playerId,
+              p_pin: pin,
+              p_phone: phone10,
+              p_email: emailVal || null
+            });
+            if (error) throw error;
+            const pName = (data && data.player_name) ? data.player_name : "your bracket";
+            const box = document.getElementById("claimRequestConfirmBox");
+            box.textContent = "Request submitted for " + pName + "! Once Jeremy or Alan approves in Commissioner Mode, your 4–6 digit PIN is immediately active.";
+            box.classList.remove("hidden");
+            document.getElementById("claimNewPinInput").value = "";
+            showToast("Claim request submitted for " + pName + "!");
+          } catch (err) {
+            showToast(err.message || "Could not submit claim request.");
+          }
+          return;
+        }
+
+        // Mode 2: Instant 1-Time Claim Code
+        const code = document.getElementById("claimCodeInput").value.trim().toUpperCase();
         if (!code) { showToast("Enter your 8-character Claim Code."); return; }
         if (!phone10) {
           showToast("Please enter a valid 10-digit cell phone number (required).");
@@ -5758,6 +6235,138 @@
     // =========================================================================
     // 9D. SUPABASE LIVE CLOUD ENGINE + CLAIM MODAL (GRACEFUL OFFLINE FALLBACK)
     // =========================================================================
+    function formatShortLocalTimestamp(isoStr) {
+      if (!isoStr) return "";
+      try {
+        const d = new Date(isoStr);
+        if (isNaN(d.getTime())) return "";
+        return d.toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+      } catch (_e) { return ""; }
+    }
+
+    function launchDirectSms(phoneRaw, bodyText) {
+      const digits = cleanPhoneDigits(phoneRaw || "");
+      const sep = isAppleDevice() ? "&body=" : "?body=";
+      const uri = "sms:" + digits + (bodyText ? (sep + encodeURIComponent(bodyText)) : "");
+      window.location.href = uri;
+      showToast("Opening your text message app!");
+    }
+
+    function getCoCommissionerContact() {
+      const players = allManagedPlayers();
+      const myEmail = (authUser && authUser.email ? authUser.email : "").toLowerCase();
+      const jeremy = players.find(p => cleanKey(p.name) === "jeremy");
+      const alan = players.find(p => cleanKey(p.name) === "alan");
+      const jerInfo = jeremy ? (playerContactsMap[jeremy.id] || {}) : {};
+      const alaInfo = alan ? (playerContactsMap[alan.id] || {}) : {};
+
+      const isAlanSignedIn =
+        (alaInfo.email && myEmail && alaInfo.email.toLowerCase() === myEmail) ||
+        myEmail.includes("alan");
+      const isJeremySignedIn =
+        (jerInfo.email && myEmail && jerInfo.email.toLowerCase() === myEmail) ||
+        myEmail.includes("jeremy");
+
+      if (isAlanSignedIn && jeremy) {
+        return { name: jeremy.name, phone: jerInfo.phone || "" };
+      }
+      if (isJeremySignedIn && alan) {
+        return { name: alan.name, phone: alaInfo.phone || "" };
+      }
+      if (alan && alaInfo.phone) return { name: alan.name, phone: alaInfo.phone };
+      if (jeremy && jerInfo.phone) return { name: jeremy.name, phone: jerInfo.phone };
+      return { name: "Co-Commissioner", phone: "" };
+    }
+
+    async function sendNtfyNotification(title, body, explicitTopic) {
+      const topic = (explicitTopic !== undefined ? explicitTopic : commNtfyTopic || "").trim();
+      if (!topic) return false;
+      try {
+        const res = await fetch("https://ntfy.sh/" + encodeURIComponent(topic), {
+          method: "POST",
+          headers: { Title: title || "Dapper Dan 2026" },
+          body: body || ""
+        });
+        return Boolean(res && res.ok);
+      } catch (_e) {
+        return false;
+      }
+    }
+
+    async function handleReviewClaimRequest(reqId, approve) {
+      if (!sbClient || !cloudEnabled || !isCommAuthed) return;
+      try {
+        const { data, error } = await sbClient.rpc("commissioner_review_claim_request", {
+          p_request_id: reqId,
+          p_approve: Boolean(approve)
+        });
+        if (error) throw error;
+        if (approve && data) {
+          lastApprovedClaim = {
+            player_name: data.player_name || "Player",
+            phone: data.phone || "",
+            email: data.email || "",
+            reviewed_by: data.reviewed_by || ""
+          };
+          // Fire optional private ntfy.sh push alert silently without blocking UI!
+          if (commNtfyTopic) {
+            sendNtfyNotification(
+              "Dapper Dan 2026 Claim Approved",
+              (data.reviewed_by || "Commissioner") + " approved " + lastApprovedClaim.player_name + "'s bracket claim!"
+            );
+          }
+          await refreshCloudState();
+          showToast("Approved " + lastApprovedClaim.player_name + "'s claim! Tap below to text confirmation.");
+        } else {
+          await refreshCloudState();
+          showToast("Denied claim request for " + ((data && data.player_name) || "player") + ".");
+        }
+      } catch (err) {
+        showToast(err.message || "Could not review claim request.");
+      }
+    }
+
+    function switchCommAuthTab(tab) {
+      const isMagic = tab === "magic";
+      document.getElementById("commAuthTabPwd").classList.toggle("active", !isMagic);
+      document.getElementById("commAuthTabMagic").classList.toggle("active", isMagic);
+      document.getElementById("commAuthTabPwd").setAttribute("aria-selected", String(!isMagic));
+      document.getElementById("commAuthTabMagic").setAttribute("aria-selected", String(isMagic));
+      document.getElementById("commAuthPanelPwd").classList.toggle("hidden", isMagic);
+      document.getElementById("commAuthPanelMagic").classList.toggle("hidden", !isMagic);
+    }
+
+    function openSetPasswordModal() {
+      document.getElementById("newCommPwdInput").value = "";
+      document.getElementById("confirmCommPwdInput").value = "";
+      document.getElementById("setPasswordModal").classList.remove("hidden");
+      document.body.style.overflow = "hidden";
+      setTimeout(() => document.getElementById("newCommPwdInput").focus(), 40);
+    }
+
+    function closeSetPasswordModal() {
+      document.getElementById("setPasswordModal").classList.add("hidden");
+      document.body.style.overflow = "";
+    }
+
+    function switchClaimSubMode(submode) {
+      claimSubMode = submode === "code" ? "code" : "request";
+      const isCode = claimSubMode === "code";
+      document.getElementById("claimSubBtnRequest").classList.toggle("active", !isCode);
+      document.getElementById("claimSubBtnCode").classList.toggle("active", isCode);
+      document.getElementById("claimSubBtnRequest").setAttribute("aria-selected", String(!isCode));
+      document.getElementById("claimSubBtnCode").setAttribute("aria-selected", String(isCode));
+      document.getElementById("claimNameRequestWrap").classList.toggle("hidden", isCode);
+      document.getElementById("claimCodeWrap").classList.toggle("hidden", !isCode);
+      document.getElementById("claimRequestConfirmBox").classList.add("hidden");
+      document.getElementById("claimModeIntro").innerHTML = isCode
+        ? "Have an 8-character <strong>1-Time Claim Code</strong> from Jeremy or Alan? Enter it below with your cell phone and a personal <strong>4–6 digit PIN</strong> for instant access!"
+        : "Did Jeremy or Alan pre-enter your picks? Select your name below, enter your cell phone, and pick a <strong>4–6 digit PIN</strong>. Once approved, your PIN unlocks your bracket!";
+      document.getElementById("submitClaimBtn").innerHTML = isCode
+        ? "&#128273; Claim My Bracket"
+        : "&#128276; Request to Claim Bracket";
+    }
+
     function switchClaimModalMode(mode) {
       const isEdit = mode === "edit";
       document.getElementById("claimTabClaim").classList.toggle("active", !isEdit);
@@ -5772,11 +6381,20 @@
       sel.innerHTML = players.length
         ? players.map(p => '<option value="' + esc(p.id) + '">' + esc(p.name) + '</option>').join("")
         : '<option value="">No players in pool yet</option>';
+
+      const claimSel = document.getElementById("claimPlayerSelect");
+      const unclaimed = players.filter(p => !p.is_claimed);
+      claimSel.innerHTML = unclaimed.length
+        ? unclaimed.map(p => '<option value="' + esc(p.id) + '">' + esc(p.name) + '</option>').join("")
+        : '<option value="">All current brackets are already claimed</option>';
+
       document.getElementById("claimCodeInput").value = (prefillCode || "").toUpperCase();
       document.getElementById("claimPhoneInput").value = "";
       document.getElementById("claimEmailInput").value = "";
       document.getElementById("claimNewPinInput").value = "";
       document.getElementById("editOwnPinInput").value = "";
+      document.getElementById("claimRequestConfirmBox").classList.add("hidden");
+      switchClaimSubMode(prefillCode ? "code" : "request");
       switchClaimModalMode(mode || "claim");
       document.getElementById("claimModal").classList.remove("hidden");
       document.body.style.overflow = "hidden";
@@ -5871,9 +6489,28 @@
           });
           claimCodesMap = codeMap;
           playerContactsMap = contactMap;
+
+          // v6.2 Commissioner Pending Claim Queue, Activity Log & Private ntfy.sh Topic
+          try {
+            const [reqRes, actRes, ntfyRes] = await Promise.all([
+              sbClient.rpc("commissioner_list_claim_requests"),
+              sbClient.rpc("commissioner_list_activity_log"),
+              sbClient.from("commissioner_settings").select("ntfy_topic").eq("id", 1).maybeSingle()
+            ]);
+            claimRequestsList = (!reqRes.error && Array.isArray(reqRes.data)) ? reqRes.data : [];
+            activityLogList = (!actRes.error && Array.isArray(actRes.data)) ? actRes.data : [];
+            commNtfyTopic = (!ntfyRes.error && ntfyRes.data && ntfyRes.data.ntfy_topic) ? String(ntfyRes.data.ntfy_topic) : "";
+          } catch (_v62Err) {
+            claimRequestsList = [];
+            activityLogList = [];
+            commNtfyTopic = "";
+          }
         } else {
           claimCodesMap = {};
           playerContactsMap = {};
+          claimRequestsList = [];
+          activityLogList = [];
+          commNtfyTopic = "";
         }
 
         renderAll();
@@ -5941,6 +6578,8 @@
           .channel("dapper-dan-live")
           .on("postgres_changes", { event: "*", schema: "public", table: "players" }, () => { refreshCloudState(); })
           .on("postgres_changes", { event: "*", schema: "public", table: "pool_settings" }, () => { refreshCloudState(); })
+          .on("postgres_changes", { event: "*", schema: "public", table: "claim_requests" }, () => { if (isCommAuthed) refreshCloudState(); })
+          .on("postgres_changes", { event: "*", schema: "public", table: "commissioner_activity_log" }, () => { if (isCommAuthed) refreshCloudState(); })
           .subscribe();
       } catch (_e) {}
     }
