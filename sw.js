@@ -1,8 +1,9 @@
-const CACHE_NAME = 'dapper-dan-2026-v6-5';
+const CACHE_NAME = 'dapper-dan-2026-v6-6';
 const APP_SHELL = [
   './',
   './index.html',
   './manifest.webmanifest',
+  './vendor/supabase.min.js',
   './icon-192.png',
   './icon-512.png'
 ];
@@ -30,30 +31,27 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
 
-  // Always fetch live ESPN scores and Supabase cloud requests network-first (zero stale cache)
-  if (url.hostname.includes('espn.com') || url.hostname.includes('supabase.co') || url.hostname.includes('supabase.in')) {
-    event.respondWith(
-      fetch(event.request, { cache: 'no-store' }).catch(() =>
-        new Response(JSON.stringify({ events: [], offline: true }), {
-          headers: { 'Content-Type': 'application/json' }
-        })
-      )
-    );
-    return;
-  }
+  // CRITICAL (iOS Safari / Mobile WebKit): Bypass SW completely for ALL cross-origin
+  // requests (supabase.co, espn.com, ntfy.sh, CDNs) and ALL non-GET requests (POST RPCs)!
+  if (url.origin !== self.location.origin) return;
+  if (event.request.method !== 'GET') return;
 
-  // Network-first for HTML/app shell so updates roll out cleanly, with offline cache fallback
-  if (event.request.method === 'GET') {
-    event.respondWith(
-      fetch(event.request)
-        .then((response) => {
-          if (response && response.ok && url.origin === self.location.origin) {
-            const clone = response.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
-          }
-          return response;
-        })
-        .catch(() => caches.match(event.request).then((cached) => cached || caches.match('./index.html')))
-    );
-  }
+  // Network-first for same-origin app shell & navigations (handles /?claim=CODE & /?player=Name cleanly)
+  event.respondWith(
+    fetch(event.request)
+      .then((response) => {
+        if (response && response.ok && response.type === 'basic') {
+          const clone = response.clone();
+          const cacheKey = event.request.mode === 'navigate' ? './index.html' : event.request;
+          caches.open(CACHE_NAME).then((cache) => cache.put(cacheKey, clone));
+        }
+        return response;
+      })
+      .catch(() => {
+        if (event.request.mode === 'navigate') {
+          return caches.match('./index.html').then((cached) => cached || caches.match('./'));
+        }
+        return caches.match(event.request).then((cached) => cached || caches.match('./index.html'));
+      })
+  );
 });

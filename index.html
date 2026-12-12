@@ -1337,6 +1337,18 @@
     </div>
   </div>
 
+  <!-- Mobile / Restricted Network Cloud Fallback Banner (Hidden unless Cloud fails to load) -->
+  <div class="shared-banner hidden no-print" id="cloudFallbackBanner" style="background:#FFF7ED;border-bottom-color:#FB923C;color:#7C2D12;">
+    <div class="container shared-banner-inner">
+      <div>
+        <strong>&#9888;&#65039; Slow or blocked network?</strong> Live Cloud couldn't connect on this browser &mdash; tap <strong>Retry</strong> or open this link in <strong>Safari / Chrome</strong>.
+      </div>
+      <div class="shared-banner-actions">
+        <button type="button" class="btn btn-navy btn-sm" id="retryCloudBtn">&#128260; Retry Live Cloud</button>
+      </div>
+    </div>
+  </div>
+
   <!-- View-Only Shared Link Banner -->
   <div class="shared-banner hidden" id="sharedBanner">
     <div class="container shared-banner-inner">
@@ -2102,7 +2114,7 @@
             <input type="text" id="editPlayerName" class="field-input" placeholder="e.g., Alan" maxlength="40" />
           </div>
           <div class="field-group">
-            <label for="editPlayerTb">Tiebreaker (Total Champ Points)</label>
+            <label for="editPlayerTb" id="editPlayerTbLabel">Tiebreaker (Total Champ Points)</label>
             <input type="number" id="editPlayerTb" class="field-input" placeholder="e.g., 48" min="0" max="200" />
           </div>
           <div class="field-group hidden" id="editPlayerPinWrap">
@@ -2521,6 +2533,7 @@
     let playerModalMode = "commissioner"; // 'commissioner' | 'self_entry' | 'player_edit'
     let playerEditPinCache = "";
     let draftPlayer = null;
+    let draftOriginalPlayer = null; // immutable snapshot of saved picks when player opens Edit My Picks
     let deferredInstallPrompt = null;
 
     function clone(obj) {
@@ -3223,7 +3236,8 @@
       const banner = document.getElementById("sharedBanner");
       const commNotice = document.getElementById("sharedModeCommNotice");
       const retBtn = document.getElementById("bannerReturnLocalBtn");
-      const hasLocal = Boolean(localStorage.getItem(STORAGE_KEY));
+      let hasLocal = false;
+      try { hasLocal = Boolean(localStorage.getItem(STORAGE_KEY)); } catch (_e) {}
 
       if (isViewingShared && sharedPool) {
         banner.classList.remove("hidden");
@@ -3734,9 +3748,16 @@
                 const labelMap = {
                   claim_requested: "Claim Requested",
                   claim_approved: "Claim Approved",
-                  claim_denied: "Claim Denied"
+                  claim_denied: "Claim Denied",
+                  roster_unlocked: "Roster Unlocked",
+                  roster_locked: "Roster Re-Locked",
+                  roster_edited_and_relocked: "Edited & Re-Locked"
                 };
-                const badgeCls = ev.action === "claim_approved" ? "claimed" : ev.action === "claim_denied" ? "unclaimed" : "pending";
+                const badgeCls = (ev.action === "claim_approved" || ev.action === "roster_edited_and_relocked")
+                  ? "claimed"
+                  : (ev.action === "claim_denied" || ev.action === "roster_locked")
+                    ? "unclaimed"
+                    : "pending";
                 const label = labelMap[ev.action] || ev.action;
                 const actorTxt = ev.actor_email ? (" by " + ev.actor_email) : "";
                 return '<div class="activity-log-row">' +
@@ -3827,6 +3848,14 @@
                 ? '<span class="claim-badge claimed">&#10003; Claimed</span>'
                 : ('<span class="claim-badge unclaimed">Unclaimed' + (code ? (' · ' + esc(code)) : '') + '</span>'))
             : "";
+          const unlockPill = (inCloud && p.roster_unlocked)
+            ? '<span class="claim-badge pending">&#128275; Unlocked (1 Edit)</span>'
+            : "";
+          const unlockBtn = inCloud
+            ? (p.roster_unlocked
+                ? '<button type="button" class="btn btn-outline btn-sm" data-toggle-unlock="' + esc(p.id) + '" data-unlock-next="0" title="Re-lock submitted picks">&#128274; Re-Lock</button>'
+                : '<button type="button" class="btn btn-outline btn-sm" data-toggle-unlock="' + esc(p.id) + '" data-unlock-next="1" title="Approve 1 edit to submitted picks (auto-relocks on save)">&#128275; Unlock 1 Edit</button>')
+            : "";
           const claimBtns = inCloud
             ? (p.is_claimed
                 ? '<button type="button" class="btn btn-outline btn-sm" data-reset-claim="' + esc(p.id) + '" title="Reset PIN and generate a fresh Claim Code">&#8634; Reset Claim</button>'
@@ -3837,11 +3866,12 @@
             : "";
           return '<div class="player-manage-row">' +
             '<div class="pm-info">' +
-              '<strong>' + esc(p.name) + claimPill + contactIcons + '</strong>' +
+              '<strong>' + esc(p.name) + claimPill + unlockPill + contactIcons + '</strong>' +
               '<span>Bowls: ' + bCount + '/37 · CFP: ' + cCount + '/11 · Champ: ' + esc((p.cfp && p.cfp.champion) || "—") + ' · TB: ' + (tbVal != null ? esc(tbVal) : "—") + '</span>' +
             '</div>' +
             '<div class="pm-actions">' +
               claimBtns +
+              unlockBtn +
               '<button type="button" class="btn btn-outline btn-sm" data-comm-send="' + esc(p.id) + '" title="Text or Email Link / PDF">&#128228; Send</button>' +
               '<button type="button" class="btn btn-outline btn-sm" data-edit-player="' + esc(p.id) + '">&#9999;&#65039; Edit</button>' +
               '<button type="button" class="btn btn-danger btn-sm" data-del-player="' + esc(p.id) + '">Delete</button>' +
@@ -3889,21 +3919,27 @@
           tiebreaker: "",
           bowls: {},
           cfp: {},
-          approved: true
+          approved: true,
+          roster_unlocked: false
         };
+        draftOriginalPlayer = null;
       } else if (playerModalMode === "self_entry") {
         editingPlayerId = null;
-        draftPlayer = { id: null, name: "", tiebreaker: "", bowls: {}, cfp: {}, approved: !cloudSettings.require_approval };
+        draftPlayer = { id: null, name: "", tiebreaker: "", bowls: {}, cfp: {}, approved: !cloudSettings.require_approval, roster_unlocked: false };
+        draftOriginalPlayer = null;
       } else {
         // player_edit (with PIN)
         editingPlayerId = playerId;
         const existing = allManagedPlayers().find(p => p.id === playerId);
         if (!existing) { showToast("Player not found."); return; }
         draftPlayer = clone(existing);
+        draftOriginalPlayer = clone(existing);
       }
 
       const titleEl = document.getElementById("modalTitle");
       const nameInput = document.getElementById("editPlayerName");
+      const tbInput = document.getElementById("editPlayerTb");
+      const tbLabel = document.getElementById("editPlayerTbLabel");
       const pinWrap = document.getElementById("editPlayerPinWrap");
       const pinLabel = document.getElementById("editPlayerPinLabel");
       const pinInput = document.getElementById("editPlayerPin");
@@ -3916,19 +3952,24 @@
       nameInput.value = draftPlayer.name || "";
       nameInput.disabled = (playerModalMode === "player_edit");
       const tbNorm = normalizeTiebreakerTotal(draftPlayer.tiebreaker);
-      document.getElementById("editPlayerTb").value = tbNorm != null ? String(tbNorm) : "";
+      tbInput.value = tbNorm != null ? String(tbNorm) : "";
+      tbInput.disabled = false;
+      if (tbLabel) tbLabel.textContent = "Tiebreaker (Total Champ Points)";
       pinInput.value = playerEditPinCache || "";
 
       if (playerModalMode === "self_entry") {
         titleEl.textContent = "Submit My Bracket (2026-2027)";
         pinWrap.classList.remove("hidden");
-        pinLabel.textContent = "Create 4–6 Digit PIN (to edit before kickoff)";
+        pinLabel.textContent = "Create 4–6 Digit PIN (to fill blank picks later)";
         contactSec.classList.remove("hidden");
         phoneLabel.innerHTML = 'Cell Phone Number <span style="color:var(--red);">*</span> (Required)';
         phoneInput.value = "";
         emailInput.value = "";
         notice.classList.remove("hidden");
-        notice.innerHTML = "<strong>&#128274; Kickoff Lock Active:</strong> Any game that has already kicked off is locked. Your PIN lets you edit upcoming games anytime before kickoff!";
+        notice.style.background = "var(--gold-soft)";
+        notice.style.borderColor = "var(--gold)";
+        notice.style.color = "var(--navy-dark)";
+        notice.innerHTML = "<strong>&#128274; Pick Lock Rule:</strong> Once submitted, your chosen picks are <strong>locked</strong> (only Commissioners can unlock changes). You can leave upcoming games blank and fill them in before kickoff!";
         document.getElementById("savePlayerBtn").innerHTML = "&#10003; Submit My Bracket";
       } else if (playerModalMode === "player_edit") {
         titleEl.textContent = "Edit My Picks: " + draftPlayer.name;
@@ -3936,7 +3977,23 @@
         pinLabel.textContent = "Confirm Your 4–6 Digit PIN";
         contactSec.classList.add("hidden");
         notice.classList.remove("hidden");
-        notice.innerHTML = "<strong>&#128274; Pre-Kickoff Edit Mode:</strong> Started games are locked and preserved automatically. You can update any upcoming game below!";
+        const isUnlockedEdit = Boolean(draftPlayer.roster_unlocked);
+        if (isUnlockedEdit) {
+          notice.style.background = "var(--green-bg)";
+          notice.style.borderColor = "var(--green-border)";
+          notice.style.color = "var(--green)";
+          notice.innerHTML = "<strong>&#128275; Commissioner Approved Edit:</strong> You can change your upcoming picks now &mdash; your roster will <strong>automatically re-lock</strong> as soon as you click Save!";
+        } else {
+          notice.style.background = "var(--gold-soft)";
+          notice.style.borderColor = "var(--gold)";
+          notice.style.color = "var(--navy-dark)";
+          notice.innerHTML = "<strong>&#128274; Roster Locked:</strong> Submitted picks cannot be changed without Commissioner approval. You can still select picks for any <strong>blank upcoming games</strong> &mdash; contact Jeremy or Alan to unlock an existing pick!";
+          const origTb = draftOriginalPlayer ? normalizeTiebreakerTotal(draftOriginalPlayer.tiebreaker) : null;
+          if (origTb != null) {
+            tbInput.disabled = true;
+            if (tbLabel) tbLabel.textContent = "Tiebreaker (Locked — ask Commissioner to change)";
+          }
+        }
         document.getElementById("savePlayerBtn").innerHTML = "&#10003; Save Updated Picks";
       } else {
         titleEl.textContent = draftPlayer.name ? ("Edit Player: " + draftPlayer.name) : "Add New Player";
@@ -3968,6 +4025,7 @@
       document.getElementById("playerModal").classList.add("hidden");
       document.body.style.overflow = "";
       draftPlayer = null;
+      draftOriginalPlayer = null;
       editingPlayerId = null;
       playerEditPinCache = "";
     }
@@ -3997,16 +4055,26 @@
     function renderPlayerEditorBody() {
       if (!draftPlayer) return;
       cascadeCleanCfp(draftPlayer.cfp);
-      const enforceLock = (playerModalMode !== "commissioner");
+      const enforceKickoffLock = (playerModalMode !== "commissioner");
+      const enforceSubmittedLock = (playerModalMode === "player_edit" && !draftPlayer.roster_unlocked);
+      const origBowls = (draftOriginalPlayer && draftOriginalPlayer.bowls) || {};
+      const origCfp = (draftOriginalPlayer && draftOriginalPlayer.cfp) || {};
 
       // 37 Bowl Tap Pickers
       let bPicked = 0;
       document.getElementById("editBowlGrid").innerHTML = BOWL_GAMES.map(g => {
         const v = draftPlayer.bowls[g.id];
         if (v === 1 || v === 2) bPicked++;
-        const locked = enforceLock && isGameLockedForPlayer(g.id);
+        const started = enforceKickoffLock && isGameLockedForPlayer(g.id);
+        const alreadySubmitted = enforceSubmittedLock && (origBowls[g.id] === 1 || origBowls[g.id] === 2);
+        const locked = started || alreadySubmitted;
+        const lockBadge = started
+          ? '<span class="lock-chip">&#128274; Started</span>'
+          : alreadySubmitted
+            ? '<span class="lock-chip">&#128274; Locked</span>'
+            : esc(g.dt.split("·")[0]);
         return '<div class="bp-row ' + (locked ? "locked-game" : (v ? "" : "unpicked")) + '">' +
-          '<div class="bp-meta"><span>#' + g.num + ' ' + esc(g.name) + '</span><span>' + (locked ? '<span class="lock-chip">&#128274; Started</span>' : esc(g.dt.split("·")[0])) + '</span></div>' +
+          '<div class="bp-meta"><span>#' + g.num + ' ' + esc(g.name) + '</span><span>' + lockBadge + '</span></div>' +
           '<div class="bp-btns">' +
             '<button type="button" class="tap-team ' + (v === 1 ? "selected" : "") + '" ' + (locked ? 'disabled' : '') + ' data-pick-bowl="' + g.id + '" data-side="1">' + esc(g.t1) + '</button>' +
             '<button type="button" class="tap-team ' + (v === 2 ? "selected" : "") + '" ' + (locked ? 'disabled' : '') + ' data-pick-bowl="' + g.id + '" data-side="2">' + esc(g.t2) + '</button>' +
@@ -4023,9 +4091,16 @@
       const cPicked = CFP_KEYS.filter(k => Boolean(c[k])).length;
 
       function cfpPairHtml(g, t1, t2) {
-        const locked = enforceLock && isGameLockedForPlayer(g.id);
+        const started = enforceKickoffLock && isGameLockedForPlayer(g.id);
+        const alreadySubmitted = enforceSubmittedLock && Boolean(origCfp[g.id]);
+        const locked = started || alreadySubmitted;
+        const lockLabel = started
+          ? ' <span class="lock-chip">&#128274; Started</span>'
+          : alreadySubmitted
+            ? ' <span class="lock-chip">&#128274; Locked</span>'
+            : '';
         return '<div class="cfp-match-picker">' +
-          '<div class="cfp-match-label">' + esc(g.shortName) + (locked ? ' <span class="lock-chip">&#128274;</span>' : '') + '</div>' +
+          '<div class="cfp-match-label">' + esc(g.shortName) + lockLabel + '</div>' +
           '<div class="bp-btns">' +
             '<button type="button" class="tap-team ' + (t1 && c[g.id] === t1 ? "selected" : "") + '" ' + (t1 && !locked ? '' : 'disabled') + ' data-pick-cfp="' + g.id + '" data-team="' + esc(t1 || "") + '">' + esc(t1 ? formatCfpTeam(t1) : "Pick prior") + '</button>' +
             '<button type="button" class="tap-team ' + (t2 && c[g.id] === t2 ? "selected" : "") + '" ' + (t2 && !locked ? '' : 'disabled') + ' data-pick-cfp="' + g.id + '" data-team="' + esc(t2 || "") + '">' + esc(t2 ? formatCfpTeam(t2) : "Pick prior") + '</button>' +
@@ -4107,6 +4182,21 @@
       document.querySelectorAll(".tab-btn").forEach(btn => {
         btn.addEventListener("click", () => switchTab(btn.dataset.tab));
       });
+
+      // Retry Live Cloud fallback button (for restricted mobile networks)
+      const retryCloudBtn = document.getElementById("retryCloudBtn");
+      if (retryCloudBtn) {
+        retryCloudBtn.addEventListener("click", async () => {
+          showToast("Retrying Live Cloud connection...");
+          const ok = await initCloudIfConfigured();
+          if (ok) {
+            renderAll();
+            showToast("Connected to Live Cloud!");
+          } else {
+            showToast("Still unable to reach Live Cloud — try opening this link in Safari or Chrome.");
+          }
+        });
+      }
 
       // Refresh ESPN
       document.getElementById("refreshBtn").addEventListener("click", () => syncEspnScores(true));
@@ -4250,6 +4340,27 @@
           const claimUrl = getBaseShareOriginUrl() + "?claim=" + encodeURIComponent(code);
           await copyTextReliable(claimUrl);
           showToast("Copied 1-Tap Claim Link (" + code + ")!");
+          return;
+        }
+        const toggleUnlockBtn = e.target.closest("[data-toggle-unlock]");
+        if (toggleUnlockBtn) {
+          const pid = toggleUnlockBtn.dataset.toggleUnlock;
+          const nextUnlock = toggleUnlockBtn.dataset.unlockNext === "1";
+          const target = allManagedPlayers().find(p => p.id === pid);
+          if (!target) return;
+          try {
+            const { error } = await sbClient.rpc("commissioner_set_roster_unlock", {
+              p_player_id: pid,
+              p_unlocked: nextUnlock
+            });
+            if (error) throw error;
+            await refreshCloudState();
+            showToast(nextUnlock
+              ? ("Unlocked " + target.name + " for 1 approved edit (auto-relocks on save)!")
+              : ("Re-locked " + target.name + "'s submitted roster."));
+          } catch (err) {
+            showToast(err.message || "Could not update roster lock.");
+          }
           return;
         }
         const resetClaimBtn = e.target.closest("[data-reset-claim]");
@@ -6924,10 +7035,15 @@
     async function refreshCloudState() {
       if (!sbClient || !cloudEnabled) return;
       try {
-        const [setRes, plRes] = await Promise.all([
+        const [setRes, plResRaw] = await Promise.all([
           sbClient.from("pool_settings").select("*").eq("id", 1).maybeSingle(),
-          sbClient.from("players").select("id,name,tiebreaker,picks,is_claimed,approved,created_at,updated_at").order("created_at", { ascending: true })
+          sbClient.from("players").select("id,name,tiebreaker,picks,is_claimed,approved,roster_unlocked,created_at,updated_at").order("created_at", { ascending: true })
         ]);
+        let plRes = plResRaw;
+        if (plRes.error) {
+          // Graceful fallback if migration_v6_6.sql has not been executed yet
+          plRes = await sbClient.from("players").select("id,name,tiebreaker,picks,is_claimed,approved,created_at,updated_at").order("created_at", { ascending: true });
+        }
 
         const cfg = setRes.data || {};
         cloudSettings = {
@@ -6949,7 +7065,8 @@
           bowls: (row.picks && row.picks.bowls) || {},
           cfp: (row.picks && row.picks.cfp) || {},
           is_claimed: Boolean(row.is_claimed),
-          approved: row.approved !== false
+          approved: row.approved !== false,
+          roster_unlocked: Boolean(row.roster_unlocked)
         }));
 
         cloudPool = {
@@ -7072,15 +7189,34 @@
       } catch (_e) {}
     }
 
+    function createSafeAuthStorage() {
+      // Bulletproof storage adapter for iOS Safari Private / in-app SMS WebViews where localStorage throws SecurityError
+      const mem = {};
+      return {
+        getItem: (key) => { try { return localStorage.getItem(key); } catch (_e) { return Object.prototype.hasOwnProperty.call(mem, key) ? mem[key] : null; } },
+        setItem: (key, val) => { try { localStorage.setItem(key, val); } catch (_e) { mem[key] = String(val); } },
+        removeItem: (key) => { try { localStorage.removeItem(key); } catch (_e) { delete mem[key]; } }
+      };
+    }
+
     async function initCloudIfConfigured() {
       if (!isCloudConfigured()) return false;
+      const fallbackBanner = document.getElementById("cloudFallbackBanner");
       try {
         if (!window.supabase || typeof window.supabase.createClient !== "function") {
-          await loadScriptDynamic("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js");
+          // Load self-hosted same-origin bundle FIRST (immune to CDN blocks / iCloud Private Relay / carrier filters!)
+          try {
+            await loadScriptDynamic("./vendor/supabase.min.js");
+          } catch (_localErr) {
+            await loadScriptDynamic("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js");
+          }
         }
-        if (!window.supabase || typeof window.supabase.createClient !== "function") return false;
+        if (!window.supabase || typeof window.supabase.createClient !== "function") {
+          if (fallbackBanner) fallbackBanner.classList.remove("hidden");
+          return false;
+        }
         sbClient = window.supabase.createClient(CLOUD_CONFIG.url, CLOUD_CONFIG.anonKey, {
-          auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+          auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storage: createSafeAuthStorage() }
         });
         cloudEnabled = true;
         await syncAuthSession();
@@ -7089,10 +7225,16 @@
           await refreshCloudState();
         });
         await refreshCloudState();
+        if (!cloudPool) {
+          if (fallbackBanner) fallbackBanner.classList.remove("hidden");
+        } else if (fallbackBanner) {
+          fallbackBanner.classList.add("hidden");
+        }
         subscribeCloudRealtime();
         return true;
       } catch (_err) {
         cloudEnabled = false;
+        if (fallbackBanner) fallbackBanner.classList.remove("hidden");
         return false;
       }
     }

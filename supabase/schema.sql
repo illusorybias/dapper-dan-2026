@@ -147,10 +147,12 @@ create table if not exists public.players (
   picks jsonb not null default '{"bowls":{},"cfp":{}}'::jsonb,
   is_claimed boolean not null default false,
   approved boolean not null default true,
+  roster_unlocked boolean not null default false,
   owner_user_id uuid,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+alter table public.players add column if not exists roster_unlocked boolean not null default false;
 
 alter table public.players enable row level security;
 
@@ -594,7 +596,66 @@ begin
 end;
 $$;
 
--- RPC 7: Player Update Own Picks (PIN Verified + Strict Server-Side Kickoff Lock)
+-- Internal helper (v6.6): merge incoming picks enforcing BOTH kickoff lock AND submitted-pick lock!
+create or replace function public._merge_player_picks_with_lock(
+  p_existing jsonb,
+  p_incoming jsonb,
+  p_allow_change boolean default false
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public, extensions
+as $$
+declare
+  ex_bowls jsonb := coalesce(p_existing -> 'bowls', '{}'::jsonb);
+  ex_cfp   jsonb := coalesce(p_existing -> 'cfp',   '{}'::jsonb);
+  in_bowls jsonb := coalesce(p_incoming -> 'bowls', '{}'::jsonb);
+  in_cfp   jsonb := coalesce(p_incoming -> 'cfp',   '{}'::jsonb);
+  res_bowls jsonb := ex_bowls;
+  res_cfp   jsonb := ex_cfp;
+  gk record;
+  ex_val text;
+  in_val text;
+begin
+  for gk in select game_id, kickoff_utc from public.game_kickoffs loop
+    if now() < gk.kickoff_utc then
+      if gk.game_id ~ '^b[0-9]+$' then
+        ex_val := btrim(coalesce(ex_bowls ->> gk.game_id, ''));
+        if coalesce(p_allow_change, false) or ex_val = '' then
+          if in_bowls ? gk.game_id then
+            in_val := btrim(coalesce(in_bowls ->> gk.game_id, ''));
+            if in_val in ('1', '2') then
+              res_bowls := jsonb_set(res_bowls, array[gk.game_id], in_bowls -> gk.game_id, true);
+            elsif coalesce(p_allow_change, false) and in_val = '' then
+              res_bowls := res_bowls - gk.game_id;
+            end if;
+          elsif coalesce(p_allow_change, false) then
+            res_bowls := res_bowls - gk.game_id;
+          end if;
+        end if;
+      else
+        ex_val := btrim(coalesce(ex_cfp ->> gk.game_id, ''));
+        if coalesce(p_allow_change, false) or ex_val = '' then
+          if in_cfp ? gk.game_id then
+            in_val := btrim(coalesce(in_cfp ->> gk.game_id, ''));
+            if in_val <> '' then
+              res_cfp := jsonb_set(res_cfp, array[gk.game_id], in_cfp -> gk.game_id, true);
+            elsif coalesce(p_allow_change, false) then
+              res_cfp := res_cfp - gk.game_id;
+            end if;
+          elsif coalesce(p_allow_change, false) then
+            res_cfp := res_cfp - gk.game_id;
+          end if;
+        end if;
+      end if;
+    end if;
+  end loop;
+  return jsonb_build_object('bowls', res_bowls, 'cfp', res_cfp);
+end;
+$$;
+
+-- RPC 7: Player Update Own Picks (PIN Verified + Strict Server-Side Kickoff & Submitted-Pick Lock + Auto-Relock)
 create or replace function public.player_update_own_picks(
   p_player_id uuid,
   p_pin text,
@@ -610,6 +671,7 @@ declare
   v_pin text := btrim(coalesce(p_pin, ''));
   v_hash text;
   cur_player public.players;
+  was_unlocked boolean := false;
   merged_picks jsonb;
   champ_kickoff timestamptz;
   next_tb integer;
@@ -629,10 +691,16 @@ begin
     raise exception 'Player not found';
   end if;
 
-  merged_picks := public._merge_unlocked_picks(cur_player.picks, coalesce(p_picks, '{}'::jsonb));
+  was_unlocked := coalesce(cur_player.roster_unlocked, false);
+
+  merged_picks := public._merge_player_picks_with_lock(
+    cur_player.picks,
+    coalesce(p_picks, '{}'::jsonb),
+    was_unlocked
+  );
 
   select kickoff_utc into champ_kickoff from public.game_kickoffs where game_id = 'champion';
-  if champ_kickoff is null or now() < champ_kickoff then
+  if (champ_kickoff is null or now() < champ_kickoff) and (was_unlocked or cur_player.tiebreaker is null) then
     next_tb := p_tiebreaker;
   else
     next_tb := cur_player.tiebreaker;
@@ -641,9 +709,61 @@ begin
   update public.players
      set picks = merged_picks,
          tiebreaker = next_tb,
+         roster_unlocked = false,
          updated_at = now()
    where id = p_player_id
    returning * into row_player;
+
+  if was_unlocked then
+    insert into public.commissioner_activity_log (action, player_name, actor_email, details)
+    values (
+      'roster_edited_and_relocked',
+      row_player.name,
+      null,
+      'Completed Commissioner-approved edit; roster automatically re-locked'
+    );
+  end if;
+
+  return to_jsonb(row_player);
+end;
+$$;
+
+-- Commissioner RPC (v6.6): Unlock 1 Edit or Re-Lock a player's submitted roster
+create or replace function public.commissioner_set_roster_unlock(
+  p_player_id uuid,
+  p_unlocked boolean
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public, extensions
+as $$
+declare
+  v_actor text := lower(coalesce(auth.jwt() ->> 'email', ''));
+  v_unlock boolean := coalesce(p_unlocked, false);
+  row_player public.players;
+begin
+  if not public.is_commissioner() then
+    raise exception 'Unauthorized: Commissioner access required';
+  end if;
+
+  update public.players
+     set roster_unlocked = v_unlock,
+         updated_at = now()
+   where id = p_player_id
+   returning * into row_player;
+
+  if not found then
+    raise exception 'Player not found';
+  end if;
+
+  insert into public.commissioner_activity_log (action, player_name, actor_email, details)
+  values (
+    case when v_unlock then 'roster_unlocked' else 'roster_locked' end,
+    row_player.name,
+    v_actor,
+    case when v_unlock then 'Unlocked roster for 1 approved edit (auto-relocks on save)' else 'Re-locked submitted roster' end
+  );
 
   return to_jsonb(row_player);
 end;
@@ -652,6 +772,7 @@ $$;
 -- Explicit RPC Execute Grants & Internal Helper Hardening
 revoke execute on function public._generate_claim_code() from public, anon, authenticated;
 revoke execute on function public._merge_unlocked_picks(jsonb, jsonb) from public, anon, authenticated;
+revoke execute on function public._merge_player_picks_with_lock(jsonb, jsonb, boolean) from public, anon, authenticated;
 revoke execute on function public._normalize_us_phone(text) from public, anon, authenticated;
 revoke execute on function public._normalize_optional_email(text) from public, anon, authenticated;
 grant execute on function public.is_commissioner() to anon, authenticated;
@@ -660,6 +781,7 @@ grant execute on function public.commissioner_delete_player(uuid) to authenticat
 grant execute on function public.commissioner_reset_claim(uuid) to authenticated;
 grant execute on function public.commissioner_list_claim_codes() to authenticated;
 grant execute on function public.commissioner_list_player_contacts() to authenticated;
+grant execute on function public.commissioner_set_roster_unlock(uuid, boolean) to authenticated;
 grant execute on function public.claim_player_bracket(text, text, text, text) to anon, authenticated;
 grant execute on function public.submit_new_player_bracket(text, integer, jsonb, text, text, text) to anon, authenticated;
 grant execute on function public.player_update_own_picks(uuid, text, integer, jsonb) to anon, authenticated;
