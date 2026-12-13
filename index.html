@@ -1607,6 +1607,75 @@
       .h2h-duel-grid { grid-template-columns: 1fr; }
     }
 
+    /* ================= v7.1 PROFILE PHOTO & ICON AVATARS ================= */
+    .avatar-circle {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      overflow: hidden;
+      flex-shrink: 0;
+      background: linear-gradient(135deg, #0B1F3A 0%, #1C3E6E 100%);
+      color: var(--gold-bright);
+      border: 1.5px solid #94A3B8;
+      font-weight: 900;
+      user-select: none;
+      vertical-align: middle;
+    }
+    .avatar-circle.is-me {
+      border: 2px solid #D4AF37;
+      box-shadow: 0 0 0 2px rgba(212, 175, 55, 0.35);
+    }
+    .avatar-circle img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .avatar-circle.avatar-emoji {
+      background: linear-gradient(135deg, #EFF6FF 0%, #FEF3C7 100%);
+      border-color: var(--gold);
+    }
+    .avatar-picker-box {
+      padding: 0.72rem 0.82rem;
+      border-radius: 10px;
+      background: var(--surface-alt);
+      border: 1.5px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+    .avatar-picker-top {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      flex-wrap: wrap;
+    }
+    .avatar-emoji-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.3rem;
+    }
+    .avatar-emoji-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      font-size: 1.05rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+    }
+    .avatar-emoji-btn:hover { border-color: var(--navy); transform: translateY(-1px); }
+    .avatar-emoji-btn.active {
+      background: var(--gold-soft);
+      border-color: var(--gold);
+      box-shadow: 0 0 0 2px rgba(212, 175, 55, 0.35);
+    }
+
     /* ================= CLEAN PRINT STANDINGS ================= */
     @media print {
       body { background: #fff !important; color: #000 !important; }
@@ -1636,6 +1705,7 @@
               <span class="cloud-pill local" id="cloudStatusPill">&#128187; Local Mode</span>
               <span class="my-user-pill hidden" id="mySignedInPill">
                 <span id="mySignedInText">&#9733; Signed in</span>
+                <button type="button" id="mySignedInAvatarBtn" title="Change My Photo / Icon" aria-label="Change My Photo or Icon" style="width:auto;padding:0 5px;border-radius:999px;font-size:0.72rem;">&#128247;</button>
                 <button type="button" id="mySignedInClearBtn" title="Switch user / sign out on this device" aria-label="Sign out personal highlight">&times;</button>
               </span>
             </div>
@@ -2349,12 +2419,15 @@
         <button type="button" class="btn btn-ghost-light btn-sm" id="closeClaimModalBtn">&times; Close</button>
       </div>
       <div class="modal-body" style="display:flex;flex-direction:column;gap:0.85rem;">
-        <div class="share-mode-tabs" role="tablist" aria-label="Claim or Edit Mode">
+        <div class="share-mode-tabs" role="tablist" aria-label="Claim or Edit Mode" style="grid-template-columns:repeat(3, 1fr);">
           <button type="button" class="share-mode-tab active" role="tab" id="claimTabClaim" data-claim-mode="claim" aria-selected="true">
-            &#128273; Claim Pre-Entered
+            &#128273; Claim
           </button>
           <button type="button" class="share-mode-tab" role="tab" id="claimTabEdit" data-claim-mode="edit" aria-selected="false">
-            &#9999;&#65039; Edit My Picks
+            &#9999;&#65039; Edit Picks
+          </button>
+          <button type="button" class="share-mode-tab" role="tab" id="claimTabAvatar" data-claim-mode="avatar" aria-selected="false">
+            &#128247; My Photo
           </button>
         </div>
 
@@ -2396,6 +2469,7 @@
             <label for="claimNewPinInput">Create Your Personal 4–6 Digit PIN</label>
             <input type="password" id="claimNewPinInput" class="field-input" placeholder="4–6 digits (e.g., 1234)" inputmode="numeric" maxlength="6" autocomplete="new-password" />
           </div>
+          <div id="claimAvatarPickerMount"></div>
           <div class="sms-privacy-note">&#128274; Your phone &amp; email are strictly private &mdash; visible only to Commissioners, never shown on the public leaderboard.</div>
 
           <div id="claimRequestConfirmBox" class="hidden" style="padding:0.75rem 0.9rem;border-radius:10px;background:var(--green-bg);border:1.5px solid var(--green-border);color:var(--green);font-size:0.84rem;font-weight:700;"></div>
@@ -2420,6 +2494,25 @@
           </div>
           <button type="button" class="btn btn-gold" id="unlockOwnBracketBtn" style="min-height:46px;">
             &#9999;&#65039; Unlock &amp; Edit Unlocked Picks
+          </button>
+        </div>
+
+        <!-- TAB 3: UPDATE OWN PROFILE PHOTO / ICON (WORKS ANYTIME EVEN WHEN PICKS ARE LOCKED!) -->
+        <div id="claimPanelAvatar" class="hidden" style="display:flex;flex-direction:column;gap:0.75rem;">
+          <p style="margin:0;font-size:0.84rem;color:var(--muted);">
+            Upload a selfie/photo from your phone or pick a fun icon! You can update your profile picture <strong>anytime</strong> &mdash; even while your submitted picks are locked.
+          </p>
+          <div class="field-group">
+            <label for="avatarPlayerSelect">Select Your Name</label>
+            <select id="avatarPlayerSelect" class="field-input"></select>
+          </div>
+          <div id="avatarTabPickerMount"></div>
+          <div class="field-group">
+            <label for="avatarPinInput">Confirm Your 4–6 Digit PIN</label>
+            <input type="password" id="avatarPinInput" class="field-input" placeholder="Enter your PIN" inputmode="numeric" maxlength="6" autocomplete="current-password" />
+          </div>
+          <button type="button" class="btn btn-gold" id="saveOwnAvatarBtn" style="min-height:46px;">
+            &#128190; Save My Photo / Icon
           </button>
         </div>
       </div>
@@ -2509,6 +2602,8 @@
           </div>
           <div class="sms-privacy-note" style="margin-top:0.45rem;">&#128274; Your phone &amp; email are strictly private &mdash; visible only to Commissioners, never shown on the public leaderboard.</div>
         </div>
+
+        <div id="editorAvatarPickerMount" style="margin-top:0.55rem;"></div>
 
         <div class="editor-section-title">
           <h3>&#127944; 37 Non-CFP Bowl Games (Tap Winner)</h3>
@@ -3008,6 +3103,161 @@
       }
 
       return null;
+    }
+
+    const AVATAR_PRESET_EMOJIS = ["🏈", "🏆", "🔥", "👑", "🦁", "🐶", "🐻", "🦅", "🦈", "⚡", "🎯", "😎"];
+    let claimDraftAvatar = "";
+    let avatarTabDraftVal = "";
+    let editorDraftAvatar = "";
+
+    function getPlayerInitials(name) {
+      const parts = String(name || "?").trim().split(/\s+/).filter(Boolean);
+      if (!parts.length) return "?";
+      if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+      return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+    }
+
+    function isSafeAvatarDataUrl(val) {
+      return typeof val === "string" && val.length <= 28000 && /^data:image\/(jpeg|webp|png);base64,[A-Za-z0-9+/=]+$/.test(val);
+    }
+
+    function isSafeAvatarEmoji(val) {
+      return typeof val === "string" && val.startsWith("emoji:") && val.length >= 7 && val.length <= 24 && !/[<>"'&\\]/.test(val);
+    }
+
+    function renderAvatarHtml(player, sizePx, extraCls) {
+      const sz = sizePx || 28;
+      const cls = "avatar-circle" + (extraCls ? (" " + extraCls) : "");
+      const av = (player && player.avatar_url) ? String(player.avatar_url).trim() : "";
+      const styleBase = "width:" + sz + "px;height:" + sz + "px;";
+      if (isSafeAvatarDataUrl(av)) {
+        return '<span class="' + cls + '" style="' + styleBase + '"><img src="' + av + '" alt="" /></span>';
+      }
+      if (isSafeAvatarEmoji(av)) {
+        const fs = Math.round(sz * 0.58);
+        return '<span class="' + cls + ' avatar-emoji" style="' + styleBase + 'font-size:' + fs + 'px;">' + esc(av.slice(6)) + '</span>';
+      }
+      const fs = Math.round(sz * 0.42);
+      return '<span class="' + cls + '" style="' + styleBase + 'font-size:' + fs + 'px;">' + esc(getPlayerInitials(player && player.name)) + '</span>';
+    }
+
+    function decodeAvatarJpegBytes(avatarUrl) {
+      if (typeof avatarUrl !== "string" || !avatarUrl.startsWith("data:image/jpeg;base64,")) return null;
+      try {
+        const bin = atob(avatarUrl.slice("data:image/jpeg;base64,".length));
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        return bytes.length > 100 ? bytes : null;
+      } catch (_e) { return null; }
+    }
+
+    function compressPhotoFileToJpegDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        if (!file || !file.type || !file.type.startsWith("image/")) {
+          reject(new Error("Please choose a valid image file (JPG, PNG, HEIC/WebP)."));
+          return;
+        }
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error("Could not read that image file."));
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = () => reject(new Error("Could not decode that image."));
+          img.onload = () => {
+            try {
+              const sz = 96;
+              const canvas = document.createElement("canvas");
+              canvas.width = sz;
+              canvas.height = sz;
+              const ctx = canvas.getContext("2d");
+              if (!ctx) throw new Error("Canvas unavailable");
+              ctx.fillStyle = "#FFFFFF";
+              ctx.fillRect(0, 0, sz, sz);
+              // Center-crop square
+              const iw = img.naturalWidth || img.width;
+              const ih = img.naturalHeight || img.height;
+              const side = Math.min(iw, ih);
+              const sx = (iw - side) / 2;
+              const sy = (ih - side) / 2;
+              ctx.drawImage(img, sx, sy, side, side, 0, 0, sz, sz);
+              const qualities = [0.78, 0.68, 0.58, 0.48];
+              let out = "";
+              for (let i = 0; i < qualities.length; i++) {
+                out = canvas.toDataURL("image/jpeg", qualities[i]);
+                if (out.length <= 26000) break;
+              }
+              if (!isSafeAvatarDataUrl(out)) {
+                reject(new Error("Photo is still too large after compression. Try a simpler photo or icon!"));
+                return;
+              }
+              resolve(out);
+            } catch (err) {
+              reject(err);
+            }
+          };
+          img.src = String(reader.result || "");
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function mountAvatarPicker(containerId, initialVal, previewName, onChange) {
+      const box = document.getElementById(containerId);
+      if (!box) return;
+      let curVal = initialVal || "";
+      const fileInputId = containerId + "_file";
+
+      function draw() {
+        const previewHtml = renderAvatarHtml({ name: previewName || "You", avatar_url: curVal }, 48, "is-me");
+        const emojiBtns = AVATAR_PRESET_EMOJIS.map(em => {
+          const v = "emoji:" + em;
+          return '<button type="button" class="avatar-emoji-btn ' + (curVal === v ? "active" : "") + '" data-av-emoji="' + esc(v) + '" title="Use ' + esc(em) + ' icon">' + em + '</button>';
+        }).join("");
+        box.innerHTML =
+          '<div class="avatar-picker-box">' +
+            '<div style="font-size:0.78rem;font-weight:800;color:var(--navy);">&#128247; Profile Photo or Fun Icon (Optional)</div>' +
+            '<div class="avatar-picker-top">' +
+              previewHtml +
+              '<div style="display:flex;gap:0.4rem;flex-wrap:wrap;align-items:center;">' +
+                '<label for="' + fileInputId + '" class="btn btn-navy btn-sm" style="cursor:pointer;margin:0;">&#128247; Upload Photo</label>' +
+                '<input type="file" id="' + fileInputId + '" accept="image/*" class="hidden" />' +
+                '<button type="button" class="btn btn-outline btn-sm" data-av-clear="1">Clear</button>' +
+              '</div>' +
+            '</div>' +
+            '<div class="avatar-emoji-grid">' + emojiBtns + '</div>' +
+          '</div>';
+
+        const fi = document.getElementById(fileInputId);
+        if (fi) {
+          fi.addEventListener("change", async e => {
+            const f = e.target.files && e.target.files[0];
+            if (!f) return;
+            try {
+              curVal = await compressPhotoFileToJpegDataUrl(f);
+              if (onChange) onChange(curVal);
+              draw();
+              showToast("Photo ready! (" + Math.round(curVal.length * 0.75 / 1024) + " KB)");
+            } catch (err) {
+              showToast(err.message || "Could not process photo.");
+            }
+          });
+        }
+        box.querySelectorAll("[data-av-emoji]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            curVal = btn.dataset.avEmoji;
+            if (onChange) onChange(curVal);
+            draw();
+          });
+        });
+        const clr = box.querySelector("[data-av-clear]");
+        if (clr) {
+          clr.addEventListener("click", () => {
+            curVal = "";
+            if (onChange) onChange("");
+            draw();
+          });
+        }
+      }
+      draw();
     }
 
     function renderMySignedInPill() {
@@ -3720,9 +3970,10 @@
           const compareBtnHtml = (myClaimed && r.player.id !== myClaimed.id)
             ? '<button type="button" class="btn btn-compare btn-sm" data-compare-player="' + esc(r.player.id) + '" title="Head-to-Head Analysis vs ' + esc(r.player.name) + '">&#9889; Compare</button> '
             : '';
+          const lbAvatar = renderAvatarHtml(r.player, 28, isMeClaimed ? "is-me" : "");
           return '<tr class="' + rowCls.trim() + '">' +
             '<td><span class="rank-badge ' + (r.rank === 1 ? "rank-1" : "") + '">' + medal + '</span></td>' +
-            '<td><button type="button" class="player-link" data-jump-bracket="' + esc(r.player.id) + '">' + esc(r.player.name) + '</button>' + nameBadge + '</td>' +
+            '<td><div style="display:inline-flex;align-items:center;gap:0.45rem;flex-wrap:wrap;">' + lbAvatar + '<button type="button" class="player-link" data-jump-bracket="' + esc(r.player.id) + '">' + esc(r.player.name) + '</button>' + nameBadge + '</div></td>' +
             '<td><span class="pts-big">' + r.points + '</span></td>' +
             '<td><strong>' + r.correct + '&ndash;' + r.wrong + '</strong></td>' +
             '<td>' + r.maxPossible + ' pts</td>' +
@@ -4039,7 +4290,7 @@
         '<div class="bracket-col"><div class="bracket-col-hdr"><strong>NATIONAL CHAMPIONSHIP</strong><span>Jan. 25 · 7:30 PM ET</span></div><div class="bracket-slots">' +
           cardForGame(champGame) +
           '<div class="trophy-box">' +
-            '<div class="t-label">' + (selectedPlayer ? esc(selectedPlayer.name + "'s Champion") : "Official Champion") + '</div>' +
+            '<div class="t-label" style="display:flex;align-items:center;justify-content:center;gap:0.4rem;">' + (selectedPlayer ? (renderAvatarHtml(selectedPlayer, 26, "is-me") + '<span>' + esc(selectedPlayer.name + "'s Champion") + '</span>') : "Official Champion") + '</div>' +
             '<div class="t-icon">&#127942;</div>' +
             '<div class="t-team">' + (champTeam ? teamLogoImgHtml(champTeam, 26) : '') + '<span>' + esc(champTeam ? formatCfpTeam(champTeam) : "TBD") + '</span></div>' +
             '<div class="t-tb">' + esc(tbText) + '</div>' +
@@ -4480,6 +4731,20 @@
         if (editTextClaimBtn) editTextClaimBtn.classList.add("hidden");
       }
 
+      const editorAvMount = document.getElementById("editorAvatarPickerMount");
+      editorDraftAvatar = (draftPlayer && draftPlayer.avatar_url) ? draftPlayer.avatar_url : "";
+      if (editorAvMount) {
+        if (playerModalMode === "player_edit") {
+          editorAvMount.classList.add("hidden");
+        } else {
+          editorAvMount.classList.remove("hidden");
+          mountAvatarPicker("editorAvatarPickerMount", editorDraftAvatar, draftPlayer.name || "Player", val => {
+            editorDraftAvatar = val;
+            if (draftPlayer) draftPlayer.avatar_url = val;
+          });
+        }
+      }
+
       renderPlayerEditorBody();
       document.getElementById("playerModal").classList.remove("hidden");
       document.body.style.overflow = "hidden";
@@ -4763,7 +5028,10 @@
         }
       });
 
-      // Personal claimed-user highlight pill sign-out/switch button
+      // Personal claimed-user highlight pill quick photo & sign-out/switch buttons
+      document.getElementById("mySignedInAvatarBtn").addEventListener("click", () => {
+        openClaimModal("avatar", "");
+      });
       document.getElementById("mySignedInClearBtn").addEventListener("click", () => {
         clearMyPlayerSession();
         renderAll();
@@ -4924,13 +5192,41 @@
         const btn = e.target.closest("[data-pick-bowl]");
         if (!btn || !draftPlayer || btn.disabled) return;
         draftPlayer.bowls[btn.dataset.pickBowl] = Number(btn.dataset.side);
-        renderPlayerEditorBody();
+        const editorAvMount = document.getElementById("editorAvatarPickerMount");
+      editorDraftAvatar = (draftPlayer && draftPlayer.avatar_url) ? draftPlayer.avatar_url : "";
+      if (editorAvMount) {
+        if (playerModalMode === "player_edit") {
+          editorAvMount.classList.add("hidden");
+        } else {
+          editorAvMount.classList.remove("hidden");
+          mountAvatarPicker("editorAvatarPickerMount", editorDraftAvatar, draftPlayer.name || "Player", val => {
+            editorDraftAvatar = val;
+            if (draftPlayer) draftPlayer.avatar_url = val;
+          });
+        }
+      }
+
+      renderPlayerEditorBody();
       });
       document.getElementById("editCfpGrid").addEventListener("click", e => {
         const btn = e.target.closest("[data-pick-cfp]");
         if (!btn || !draftPlayer || btn.disabled) return;
         draftPlayer.cfp[btn.dataset.pickCfp] = btn.dataset.team;
-        renderPlayerEditorBody();
+        const editorAvMount = document.getElementById("editorAvatarPickerMount");
+      editorDraftAvatar = (draftPlayer && draftPlayer.avatar_url) ? draftPlayer.avatar_url : "";
+      if (editorAvMount) {
+        if (playerModalMode === "player_edit") {
+          editorAvMount.classList.add("hidden");
+        } else {
+          editorAvMount.classList.remove("hidden");
+          mountAvatarPicker("editorAvatarPickerMount", editorDraftAvatar, draftPlayer.name || "Player", val => {
+            editorDraftAvatar = val;
+            if (draftPlayer) draftPlayer.avatar_url = val;
+          });
+        }
+      }
+
+      renderPlayerEditorBody();
       });
       document.getElementById("savePlayerBtn").addEventListener("click", async () => {
         if (!draftPlayer) return;
@@ -4972,7 +5268,8 @@
                 p_picks: picksPayload,
                 p_pin: pin,
                 p_phone: phone10,
-                p_email: emailVal || null
+                p_email: emailVal || null,
+                p_avatar_url: editorDraftAvatar || null
               });
               if (error) throw error;
               if (data && data.id) {
@@ -5053,7 +5350,7 @@
           }
           try {
             const wasUnclaimed = !draftPlayer.is_claimed;
-            const resData = await cloudUpsertPlayer(draftPlayer.id, name, tbNormSave, picksPayload, draftPlayer.approved !== false, phoneArg, rawEmail);
+            const resData = await cloudUpsertPlayer(draftPlayer.id, name, tbNormSave, picksPayload, draftPlayer.approved !== false, phoneArg, rawEmail, editorDraftAvatar);
             const savedId = (resData && resData.id) || draftPlayer.id;
             await refreshCloudState();
             const savedPlayer = allManagedPlayers().find(x => x.id === savedId || cleanKey(x.name) === cleanKey(name));
@@ -5343,7 +5640,8 @@
               p_player_id: playerId,
               p_pin: pin,
               p_phone: phone10,
-              p_email: emailVal || null
+              p_email: emailVal || null,
+              p_avatar_url: claimDraftAvatar || null
             });
             if (error) throw error;
             const pName = (data && data.player_name) ? data.player_name : "your bracket";
@@ -5383,7 +5681,8 @@
             p_claim_code: code,
             p_pin: pin,
             p_phone: phone10,
-            p_email: emailVal || null
+            p_email: emailVal || null,
+            p_avatar_url: claimDraftAvatar || null
           });
           if (error) throw error;
           if (data && data.id) {
@@ -5412,6 +5711,47 @@
         if (target) saveMyPlayerSession({ id: target.id, name: target.name, pendingClaim: false });
         closeClaimModal();
         openPlayerModal(pid, "player_edit", pin);
+      });
+      document.getElementById("avatarPlayerSelect").addEventListener("change", () => {
+        const pid = document.getElementById("avatarPlayerSelect").value;
+        const target = (activePool().players || []).find(p => p.id === pid);
+        avatarTabDraftVal = (target && target.avatar_url) ? target.avatar_url : "";
+        mountAvatarPicker("avatarTabPickerMount", avatarTabDraftVal, target ? target.name : "You", val => {
+          avatarTabDraftVal = val;
+        });
+      });
+      document.getElementById("saveOwnAvatarBtn").addEventListener("click", async () => {
+        const pid = document.getElementById("avatarPlayerSelect").value;
+        const pin = document.getElementById("avatarPinInput").value.trim();
+        if (!pid) { showToast("Select your name first."); return; }
+        if (!cloudEnabled || !sbClient) {
+          const target = (localPool.players || []).find(p => p.id === pid);
+          if (target) {
+            target.avatar_url = avatarTabDraftVal || "";
+            saveLocalPool();
+            renderAll();
+            closeClaimModal();
+            showToast("Updated your profile photo/icon!");
+          }
+          return;
+        }
+        if (!/^\d{4,6}$/.test(pin)) { showToast("Enter your 4 to 6 digit PIN."); return; }
+        try {
+          const { data, error } = await sbClient.rpc("player_update_own_avatar", {
+            p_player_id: pid,
+            p_pin: pin,
+            p_avatar_url: avatarTabDraftVal || ""
+          });
+          if (error) throw error;
+          if (data && data.id) {
+            saveMyPlayerSession({ id: data.id, name: data.name || "", pendingClaim: false });
+          }
+          await refreshCloudState();
+          closeClaimModal();
+          showToast("Saved your new profile photo/icon!");
+        } catch (err) {
+          showToast(err.message || "Could not update photo/icon.");
+        }
       });
 
       // Overrides management shortcut
@@ -6408,11 +6748,21 @@
       pdf.fillRect(0, 556, W, 2.5, "#D4AF37");
       pdf.drawTrophy(30, 584, 1.0);
 
-      pdf.fitText("6th Annual Dapper Dan 2026-2027", 50, 590, 260, "B", 14.5, 11, "#FFFFFF", "left");
+      // Optional player JPEG portrait cleanly framed in masthead (v7.1 — zero overlap, still 1 page!)
+      const avatarJpeg = decodeAvatarJpegBytes(player.avatar_url);
+      let hdrTextX = 50;
+      if (avatarJpeg) {
+        pdf.roundRect(49, 565, 32, 32, 4, "#FFFFFF", "#D4AF37", 1.15);
+        pdf.drawJpeg("player_avatar_" + player.id, avatarJpeg, 96, 96, 50.5, 566.5, 29, 29);
+        hdrTextX = 87;
+      }
+
+      pdf.fitText("6th Annual Dapper Dan 2026-2027", hdrTextX, 590, 390 - hdrTextX, "B", 14.5, 10.5, "#FFFFFF", "left");
       // Player Name Gold Pill
-      pdf.roundRect(50, 565, 165, 19, 4, "#D4AF37", null);
-      pdf.fitText("ENTRY: " + player.name.toUpperCase(), 54, 571, 157, "B", 9.6, 7.0, "#08172C", "left");
-      pdf.fitText("ALL 37 BOWLS + 12-TEAM CFP BRACKET", 222, 571, 165, "B", 7.2, 6.0, "#F2C94C", "left");
+      const pillW = avatarJpeg ? 142 : 165;
+      pdf.roundRect(hdrTextX, 565, pillW, 19, 4, "#D4AF37", null);
+      pdf.fitText("ENTRY: " + player.name.toUpperCase(), hdrTextX + 4, 571, pillW - 8, "B", 9.6, 6.8, "#08172C", "left");
+      pdf.fitText("ALL 37 BOWLS + 12-TEAM CFP BRACKET", hdrTextX + pillW + 7, 571, 388 - (hdrTextX + pillW + 7), "B", 7.2, 5.6, "#F2C94C", "left");
 
       // 6 KPI boxes in masthead right side (x = 398..776)
       const kpis = [
@@ -7898,8 +8248,13 @@
         // 1. VS HERO MATCHUP HEADER
         '<div class="h2h-hero">' +
           '<div class="h2h-side is-you">' +
-            '<div class="h2h-tag">&#9733; YOU</div>' +
-            '<div class="h2h-name-row"><span class="h2h-name">' + esc(myName) + '</span><span class="h2h-rank">Rank #' + myR.rank + '</span></div>' +
+            '<div style="display:flex;align-items:center;gap:0.65rem;">' +
+              renderAvatarHtml(myR.player, 44, "is-me") +
+              '<div style="flex:1;min-width:0;">' +
+                '<div class="h2h-tag">&#9733; YOU</div>' +
+                '<div class="h2h-name-row"><span class="h2h-name">' + esc(myName) + '</span><span class="h2h-rank">Rank #' + myR.rank + '</span></div>' +
+              '</div>' +
+            '</div>' +
             '<div class="h2h-big-pts">' + myR.points + '<span>pts · ' + myR.correct + '-' + myR.wrong + ' · Max ' + myR.maxPossible + '</span></div>' +
             '<div class="h2h-champ-row">' + myChampHtml + '<span style="margin-left:auto;font-size:0.72rem;color:var(--muted);">TB: ' + esc(myR.tbDisplay || "—") + '</span></div>' +
           '</div>' +
@@ -7909,8 +8264,13 @@
             '<div class="h2h-math-pill">' + esc(h2h.pathText) + '</div>' +
           '</div>' +
           '<div class="h2h-side is-rival">' +
-            '<div class="h2h-tag">RIVAL</div>' +
-            '<div class="h2h-name-row"><span class="h2h-name">' + esc(rvName) + '</span><span class="h2h-rank">Rank #' + rvR.rank + '</span></div>' +
+            '<div style="display:flex;align-items:center;gap:0.65rem;">' +
+              renderAvatarHtml(rvR.player, 44, "") +
+              '<div style="flex:1;min-width:0;">' +
+                '<div class="h2h-tag">RIVAL</div>' +
+                '<div class="h2h-name-row"><span class="h2h-name">' + esc(rvName) + '</span><span class="h2h-rank">Rank #' + rvR.rank + '</span></div>' +
+              '</div>' +
+            '</div>' +
             '<div class="h2h-big-pts">' + rvR.points + '<span>pts · ' + rvR.correct + '-' + rvR.wrong + ' · Max ' + rvR.maxPossible + '</span></div>' +
             '<div class="h2h-champ-row">' + rvChampHtml + '<span style="margin-left:auto;font-size:0.72rem;color:var(--muted);">TB: ' + esc(rvR.tbDisplay || "—") + '</span></div>' +
           '</div>' +
@@ -8100,19 +8460,30 @@
     }
 
     function switchClaimModalMode(mode) {
-      const isEdit = mode === "edit";
-      document.getElementById("claimTabClaim").classList.toggle("active", !isEdit);
-      document.getElementById("claimTabEdit").classList.toggle("active", isEdit);
-      document.getElementById("claimPanelClaim").classList.toggle("hidden", isEdit);
-      document.getElementById("claimPanelEdit").classList.toggle("hidden", !isEdit);
+      const m = (mode === "edit" || mode === "avatar") ? mode : "claim";
+      document.getElementById("claimTabClaim").classList.toggle("active", m === "claim");
+      document.getElementById("claimTabEdit").classList.toggle("active", m === "edit");
+      document.getElementById("claimTabAvatar").classList.toggle("active", m === "avatar");
+      document.getElementById("claimPanelClaim").classList.toggle("hidden", m !== "claim");
+      document.getElementById("claimPanelEdit").classList.toggle("hidden", m !== "edit");
+      document.getElementById("claimPanelAvatar").classList.toggle("hidden", m !== "avatar");
     }
 
     function openClaimModal(mode, prefillCode) {
       const sel = document.getElementById("editOwnPlayerSelect");
+      const avSel = document.getElementById("avatarPlayerSelect");
       const players = activePool().players || [];
-      sel.innerHTML = players.length
+      const optHtml = players.length
         ? players.map(p => '<option value="' + esc(p.id) + '">' + esc(p.name) + '</option>').join("")
         : '<option value="">No players in pool yet</option>';
+      sel.innerHTML = optHtml;
+      avSel.innerHTML = optHtml;
+
+      const me = getActiveClaimedPlayer();
+      if (me && players.some(p => p.id === me.id)) {
+        sel.value = me.id;
+        avSel.value = me.id;
+      }
 
       const claimSel = document.getElementById("claimPlayerSelect");
       const unclaimed = players.filter(p => !p.is_claimed);
@@ -8125,7 +8496,16 @@
       document.getElementById("claimEmailInput").value = "";
       document.getElementById("claimNewPinInput").value = "";
       document.getElementById("editOwnPinInput").value = "";
+      document.getElementById("avatarPinInput").value = "";
       document.getElementById("claimRequestConfirmBox").classList.add("hidden");
+
+      claimDraftAvatar = "";
+      mountAvatarPicker("claimAvatarPickerMount", "", "You", val => { claimDraftAvatar = val; });
+
+      const avPlayer = players.find(p => p.id === avSel.value) || players[0] || null;
+      avatarTabDraftVal = (avPlayer && avPlayer.avatar_url) ? avPlayer.avatar_url : "";
+      mountAvatarPicker("avatarTabPickerMount", avatarTabDraftVal, avPlayer ? avPlayer.name : "You", val => { avatarTabDraftVal = val; });
+
       switchClaimSubMode(prefillCode ? "code" : "request");
       switchClaimModalMode(mode || "claim");
       document.getElementById("claimModal").classList.remove("hidden");
@@ -8170,12 +8550,15 @@
       try {
         const [setRes, plResRaw] = await Promise.all([
           sbClient.from("pool_settings").select("*").eq("id", 1).maybeSingle(),
-          sbClient.from("players").select("id,name,tiebreaker,picks,is_claimed,approved,roster_unlocked,created_at,updated_at").order("created_at", { ascending: true })
+          sbClient.from("players").select("id,name,tiebreaker,picks,is_claimed,approved,roster_unlocked,avatar_url,created_at,updated_at").order("created_at", { ascending: true })
         ]);
         let plRes = plResRaw;
         if (plRes.error) {
-          // Graceful fallback if migration_v6_6.sql has not been executed yet
-          plRes = await sbClient.from("players").select("id,name,tiebreaker,picks,is_claimed,approved,created_at,updated_at").order("created_at", { ascending: true });
+          // Graceful fallback if migration_v7_1.sql / v6_6 has not been executed yet
+          plRes = await sbClient.from("players").select("id,name,tiebreaker,picks,is_claimed,approved,roster_unlocked,created_at,updated_at").order("created_at", { ascending: true });
+          if (plRes.error) {
+            plRes = await sbClient.from("players").select("id,name,tiebreaker,picks,is_claimed,approved,created_at,updated_at").order("created_at", { ascending: true });
+          }
         }
 
         const cfg = setRes.data || {};
@@ -8199,7 +8582,8 @@
           cfp: (row.picks && row.picks.cfp) || {},
           is_claimed: Boolean(row.is_claimed),
           approved: row.approved !== false,
-          roster_unlocked: Boolean(row.roster_unlocked)
+          roster_unlocked: Boolean(row.roster_unlocked),
+          avatar_url: row.avatar_url || ""
         }));
 
         cloudPool = {
@@ -8257,7 +8641,7 @@
       }
     }
 
-    async function cloudUpsertPlayer(idOrNull, name, tiebreakerInt, picksObj, approvedBool, phoneArg, emailArg) {
+    async function cloudUpsertPlayer(idOrNull, name, tiebreakerInt, picksObj, approvedBool, phoneArg, emailArg, avatarArg) {
       const uuidRe = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
       const validUuid = (idOrNull && uuidRe.test(String(idOrNull))) ? idOrNull : null;
       const { data, error } = await sbClient.rpc("commissioner_upsert_player", {
@@ -8267,7 +8651,8 @@
         p_picks: picksObj,
         p_approved: approvedBool !== false,
         p_phone: phoneArg === undefined ? null : phoneArg,
-        p_email: emailArg === undefined ? null : emailArg
+        p_email: emailArg === undefined ? null : emailArg,
+        p_avatar_url: avatarArg === undefined ? null : avatarArg
       });
       if (error) throw error;
       return data;

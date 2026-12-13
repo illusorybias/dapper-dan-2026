@@ -148,11 +148,13 @@ create table if not exists public.players (
   is_claimed boolean not null default false,
   approved boolean not null default true,
   roster_unlocked boolean not null default false,
+  avatar_url text,
   owner_user_id uuid,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
 alter table public.players add column if not exists roster_unlocked boolean not null default false;
+alter table public.players add column if not exists avatar_url text;
 
 alter table public.players enable row level security;
 
@@ -341,7 +343,34 @@ drop function if exists public.commissioner_upsert_player(uuid, text, integer, j
 drop function if exists public.submit_new_player_bracket(text, integer, jsonb, text);
 drop function if exists public.claim_player_bracket(text, text);
 
--- RPC 1: Commissioner Upsert Player (creates/updates player + private phone/email + claim_code)
+-- Hardened avatar validator (v7.1): zero SVG/XSS, max ~20KB compressed raster or safe emoji:<icon>
+create or replace function public._normalize_avatar(p_raw text)
+returns text
+language plpgsql
+security definer
+set search_path = public, extensions
+as $$
+declare
+  v text := btrim(coalesce(p_raw, ''));
+begin
+  if v = '' then
+    return null;
+  end if;
+  if v like 'emoji:%' then
+    if length(v) >= 7 and length(v) <= 24 and v !~ '[<>"''&\\]' then
+      return v;
+    end if;
+    raise exception 'Invalid icon format.';
+  end if;
+  if length(v) <= 28000 and v ~ '^data:image/(jpeg|webp|png);base64,[A-Za-z0-9+/=]+$' then
+    return v;
+  end if;
+  raise exception 'Invalid avatar format or file too large (max ~20KB compressed image).';
+end;
+$$;
+
+-- RPC 1: Commissioner Upsert Player (creates/updates player + private phone/email/avatar + claim_code; v7.0 Fair-Play Lock!)
+drop function if exists public.commissioner_upsert_player(uuid, text, integer, jsonb, boolean, text, text);
 create or replace function public.commissioner_upsert_player(
   p_id uuid,
   p_name text,
@@ -349,7 +378,8 @@ create or replace function public.commissioner_upsert_player(
   p_picks jsonb,
   p_approved boolean default true,
   p_phone text default null,
-  p_email text default null
+  p_email text default null,
+  p_avatar_url text default null
 )
 returns jsonb
 language plpgsql
@@ -361,6 +391,11 @@ declare
   clean_picks jsonb := coalesce(p_picks, '{"bowls":{},"cfp":{}}'::jsonb);
   v_actor text := lower(coalesce(auth.jwt() ->> 'email', ''));
   is_update boolean := false;
+  v_avatar text := case
+    when p_avatar_url is null then null
+    when btrim(p_avatar_url) = '' then ''
+    else public._normalize_avatar(p_avatar_url)
+  end;
   row_player public.players;
   v_code text;
   v_phone text;
@@ -385,17 +420,27 @@ begin
            tiebreaker = p_tiebreaker,
            picks = clean_picks,
            approved = coalesce(p_approved, true),
+           avatar_url = case
+             when v_avatar is null then avatar_url
+             when v_avatar = '' then null
+             else v_avatar
+           end,
            updated_at = now()
      where id = p_id
      returning * into row_player;
   else
     is_update := exists (select 1 from public.players where lower(name) = lower(clean_name));
-    insert into public.players (name, tiebreaker, picks, is_claimed, approved)
-    values (clean_name, p_tiebreaker, clean_picks, false, coalesce(p_approved, true))
+    insert into public.players (name, tiebreaker, picks, is_claimed, approved, avatar_url)
+    values (clean_name, p_tiebreaker, clean_picks, false, coalesce(p_approved, true), nullif(v_avatar, ''))
     on conflict (name) do update
       set tiebreaker = excluded.tiebreaker,
           picks = excluded.picks,
           approved = excluded.approved,
+          avatar_url = case
+            when v_avatar is null then public.players.avatar_url
+            when v_avatar = '' then null
+            else v_avatar
+          end,
           updated_at = now()
     returning * into row_player;
   end if;
@@ -542,12 +587,14 @@ begin
 end;
 $$;
 
--- RPC 5: Claim Pre-Entered Bracket (One-Time Claim Code + PIN + Required Cell Phone + Optional Email)
+-- RPC 5: Claim Pre-Entered Bracket (One-Time Claim Code + PIN + Required Cell Phone + Optional Email/Avatar)
+drop function if exists public.claim_player_bracket(text, text, text, text);
 create or replace function public.claim_player_bracket(
   p_claim_code text,
   p_pin text,
   p_phone text,
-  p_email text default null
+  p_email text default null,
+  p_avatar_url text default null
 )
 returns jsonb
 language plpgsql
@@ -555,11 +602,12 @@ security definer
 set search_path = public, extensions
 as $$
 declare
-  v_code  text := upper(btrim(coalesce(p_claim_code, '')));
-  v_pin   text := btrim(coalesce(p_pin, ''));
-  v_phone text := public._normalize_us_phone(p_phone);
-  v_email text := public._normalize_optional_email(p_email);
-  v_pid   uuid;
+  v_code   text := upper(btrim(coalesce(p_claim_code, '')));
+  v_pin    text := btrim(coalesce(p_pin, ''));
+  v_phone  text := public._normalize_us_phone(p_phone);
+  v_email  text := public._normalize_optional_email(p_email);
+  v_avatar text := case when p_avatar_url is null then null else public._normalize_avatar(p_avatar_url) end;
+  v_pid    uuid;
   row_player public.players;
 begin
   if v_code = '' then
@@ -582,6 +630,7 @@ begin
   update public.players
      set is_claimed = true,
          owner_user_id = auth.uid(),
+         avatar_url = coalesce(v_avatar, avatar_url),
          updated_at = now()
    where id = v_pid
    returning * into row_player;
@@ -598,14 +647,16 @@ begin
 end;
 $$;
 
--- RPC 6: Self-Entry New Player Bracket (Server-Enforced Kickoff Lock + PIN + Required Cell Phone + Optional Email)
+-- RPC 6: Self-Entry New Player Bracket (Server-Enforced Kickoff Lock + PIN + Required Cell Phone + Optional Email/Avatar)
+drop function if exists public.submit_new_player_bracket(text, integer, jsonb, text, text, text);
 create or replace function public.submit_new_player_bracket(
   p_name text,
   p_tiebreaker integer,
   p_picks jsonb,
   p_pin text,
   p_phone text,
-  p_email text default null
+  p_email text default null,
+  p_avatar_url text default null
 )
 returns jsonb
 language plpgsql
@@ -615,9 +666,10 @@ as $$
 declare
   cfg public.pool_settings;
   clean_name text := btrim(coalesce(p_name, ''));
-  v_pin   text := btrim(coalesce(p_pin, ''));
-  v_phone text := public._normalize_us_phone(p_phone);
-  v_email text := public._normalize_optional_email(p_email);
+  v_pin    text := btrim(coalesce(p_pin, ''));
+  v_phone  text := public._normalize_us_phone(p_phone);
+  v_email  text := public._normalize_optional_email(p_email);
+  v_avatar text := public._normalize_avatar(p_avatar_url);
   filtered_picks jsonb;
   row_player public.players;
 begin
@@ -638,13 +690,14 @@ begin
   -- Strip any picks for games that have already kicked off!
   filtered_picks := public._merge_unlocked_picks('{"bowls":{},"cfp":{}}'::jsonb, coalesce(p_picks, '{"bowls":{},"cfp":{}}'::jsonb));
 
-  insert into public.players (name, tiebreaker, picks, is_claimed, approved, owner_user_id)
+  insert into public.players (name, tiebreaker, picks, is_claimed, approved, avatar_url, owner_user_id)
   values (
     clean_name,
     p_tiebreaker,
     filtered_picks,
     true,
     not coalesce(cfg.require_approval, false),
+    v_avatar,
     auth.uid()
   )
   returning * into row_player;
@@ -833,22 +886,64 @@ begin
 end;
 $$;
 
+-- RPC 7B (v7.1): Player Update Own Avatar (PIN Verified — works anytime even while picks are locked!)
+create or replace function public.player_update_own_avatar(
+  p_player_id uuid,
+  p_pin text,
+  p_avatar_url text
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public, extensions
+as $$
+declare
+  v_pin text := btrim(coalesce(p_pin, ''));
+  v_hash text;
+  v_avatar text := public._normalize_avatar(p_avatar_url);
+  row_player public.players;
+begin
+  if v_pin !~ '^\d{4,6}$' then
+    raise exception 'Invalid PIN format';
+  end if;
+
+  select pin_hash into v_hash from public.player_secrets where player_id = p_player_id;
+  if v_hash is null or v_hash <> crypt(v_pin, v_hash) then
+    raise exception 'Incorrect PIN. Ask a Commissioner if you need a claim reset.';
+  end if;
+
+  update public.players
+     set avatar_url = v_avatar,
+         updated_at = now()
+   where id = p_player_id
+   returning * into row_player;
+
+  if not found then
+    raise exception 'Player not found';
+  end if;
+
+  return to_jsonb(row_player);
+end;
+$$;
+
 -- Explicit RPC Execute Grants & Internal Helper Hardening
 revoke execute on function public._generate_claim_code() from public, anon, authenticated;
 revoke execute on function public._merge_unlocked_picks(jsonb, jsonb) from public, anon, authenticated;
 revoke execute on function public._merge_player_picks_with_lock(jsonb, jsonb, boolean) from public, anon, authenticated;
 revoke execute on function public._normalize_us_phone(text) from public, anon, authenticated;
 revoke execute on function public._normalize_optional_email(text) from public, anon, authenticated;
+revoke execute on function public._normalize_avatar(text) from public, anon, authenticated;
 grant execute on function public.is_commissioner() to anon, authenticated;
-grant execute on function public.commissioner_upsert_player(uuid, text, integer, jsonb, boolean, text, text) to authenticated;
+grant execute on function public.commissioner_upsert_player(uuid, text, integer, jsonb, boolean, text, text, text) to authenticated;
 grant execute on function public.commissioner_delete_player(uuid) to authenticated;
 grant execute on function public.commissioner_reset_claim(uuid) to authenticated;
 grant execute on function public.commissioner_list_claim_codes() to authenticated;
 grant execute on function public.commissioner_list_player_contacts() to authenticated;
 grant execute on function public.commissioner_set_roster_unlock(uuid, boolean) to authenticated;
-grant execute on function public.claim_player_bracket(text, text, text, text) to anon, authenticated;
-grant execute on function public.submit_new_player_bracket(text, integer, jsonb, text, text, text) to anon, authenticated;
+grant execute on function public.claim_player_bracket(text, text, text, text, text) to anon, authenticated;
+grant execute on function public.submit_new_player_bracket(text, integer, jsonb, text, text, text, text) to anon, authenticated;
 grant execute on function public.player_update_own_picks(uuid, text, integer, jsonb) to anon, authenticated;
+grant execute on function public.player_update_own_avatar(uuid, text, text) to anon, authenticated;
 
 -- -----------------------------------------------------------------------------
 -- 7B. CLAIM REQUESTS, COMMISSIONER ACTIVITY LOG & NTFY SETTINGS (v6.2)
@@ -859,11 +954,13 @@ create table if not exists public.claim_requests (
   phone text not null,
   email text,
   pin_hash text not null,
+  avatar_url text,
   status text not null default 'pending' check (status in ('pending', 'approved', 'denied')),
   reviewed_by text,
   reviewed_at timestamptz,
   created_at timestamptz not null default now()
 );
+alter table public.claim_requests add column if not exists avatar_url text;
 
 alter table public.claim_requests enable row level security;
 drop policy if exists "claim_requests_commissioner_all" on public.claim_requests;
@@ -903,11 +1000,13 @@ create policy "comm_settings_commissioner_all"
   using (public.is_commissioner())
   with check (public.is_commissioner());
 
+drop function if exists public.request_player_claim(uuid, text, text, text);
 create or replace function public.request_player_claim(
   p_player_id uuid,
   p_pin text,
   p_phone text,
-  p_email text default null
+  p_email text default null,
+  p_avatar_url text default null
 )
 returns jsonb
 language plpgsql
@@ -915,9 +1014,10 @@ security definer
 set search_path = public, extensions
 as $$
 declare
-  v_pin   text := btrim(coalesce(p_pin, ''));
-  v_phone text := public._normalize_us_phone(p_phone);
-  v_email text := public._normalize_optional_email(p_email);
+  v_pin    text := btrim(coalesce(p_pin, ''));
+  v_phone  text := public._normalize_us_phone(p_phone);
+  v_email  text := public._normalize_optional_email(p_email);
+  v_avatar text := case when p_avatar_url is null then null else public._normalize_avatar(p_avatar_url) end;
   v_player public.players;
   v_req_id uuid;
 begin
@@ -936,8 +1036,8 @@ begin
   delete from public.claim_requests
   where player_id = p_player_id and status = 'pending';
 
-  insert into public.claim_requests (player_id, phone, email, pin_hash, status)
-  values (p_player_id, v_phone, v_email, crypt(v_pin, gen_salt('bf')), 'pending')
+  insert into public.claim_requests (player_id, phone, email, pin_hash, avatar_url, status)
+  values (p_player_id, v_phone, v_email, crypt(v_pin, gen_salt('bf')), v_avatar, 'pending')
   returning id into v_req_id;
 
   insert into public.commissioner_activity_log (action, player_name, actor_email, details)
@@ -1011,7 +1111,11 @@ begin
 
   if p_approve then
     v_status := 'approved';
-    update public.players set is_claimed = true, updated_at = now() where id = v_req.player_id;
+    update public.players
+       set is_claimed = true,
+           avatar_url = coalesce(v_req.avatar_url, avatar_url),
+           updated_at = now()
+     where id = v_req.player_id;
     insert into public.player_secrets (player_id, claim_code, pin_hash, phone, email, updated_at)
     values (v_req.player_id, null, v_req.pin_hash, v_req.phone, v_req.email, now())
     on conflict (player_id) do update
@@ -1061,7 +1165,7 @@ begin
 end;
 $$;
 
-grant execute on function public.request_player_claim(uuid, text, text, text) to anon, authenticated;
+grant execute on function public.request_player_claim(uuid, text, text, text, text) to anon, authenticated;
 grant execute on function public.commissioner_list_claim_requests() to authenticated;
 grant execute on function public.commissioner_review_claim_request(uuid, boolean) to authenticated;
 grant execute on function public.commissioner_list_activity_log() to authenticated;
