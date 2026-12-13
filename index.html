@@ -1676,6 +1676,177 @@
       box-shadow: 0 0 0 2px rgba(212, 175, 55, 0.35);
     }
 
+    /* ================= v7.2 TROPHY ICONS & HALL OF FAME HISTORY TAB ================= */
+    .trophy-badge-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.16rem;
+      padding: 0.08rem 0.34rem;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      background: transparent;
+      cursor: pointer;
+      vertical-align: middle;
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+    }
+    .trophy-badge-btn:hover { transform: scale(1.1); }
+    .trophy-badge-btn.winner {
+      background: linear-gradient(135deg, #FFFDF2, #FEF3C7);
+      border-color: #D4AF37;
+      box-shadow: 0 1px 3px rgba(180, 130, 10, 0.22);
+    }
+    .trophy-badge-btn.loser {
+      background: linear-gradient(135deg, #FFF7ED, #FDE8D3);
+      border-color: #B45309;
+      box-shadow: 0 1px 3px rgba(146, 64, 14, 0.18);
+    }
+    .trophy-badge-btn img {
+      width: 22px;
+      height: 22px;
+      object-fit: contain;
+      display: block;
+    }
+    .trophy-mult {
+      font-size: 0.68rem;
+      font-weight: 900;
+      color: #071428;
+      background: #D4AF37;
+      padding: 0.02rem 0.3rem;
+      border-radius: 999px;
+      line-height: 1.25;
+    }
+    .trophy-badge-btn.loser .trophy-mult {
+      background: #B45309;
+      color: #fff;
+    }
+    .hof-hero-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1rem;
+      margin-bottom: 1.15rem;
+    }
+    .hof-hero-card {
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      display: flex;
+      align-items: center;
+      gap: 1.1rem;
+      box-shadow: var(--shadow-lg);
+      position: relative;
+      overflow: hidden;
+    }
+    .hof-hero-card.champ {
+      background: linear-gradient(135deg, #071428 0%, #0B1F3A 55%, #1A3B6B 100%);
+      border: 2.5px solid #D4AF37;
+      color: #fff;
+    }
+    .hof-hero-card.shame {
+      background: linear-gradient(135deg, #2C1810 0%, #452414 55%, #6B3410 100%);
+      border: 2.5px solid #D97706;
+      color: #fff;
+    }
+    .hof-trophy-art {
+      width: 120px;
+      height: 170px;
+      object-fit: contain;
+      flex-shrink: 0;
+      filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.45));
+    }
+    .hof-hero-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      min-width: 0;
+    }
+    .hof-kicker {
+      font-size: 0.72rem;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--gold-bright);
+    }
+    .hof-hero-card.shame .hof-kicker { color: #FDBA74; }
+    .hof-holder-name {
+      font-size: 1.85rem;
+      font-weight: 900;
+      line-height: 1.05;
+      color: #fff;
+    }
+    .hof-holder-sub {
+      font-size: 0.86rem;
+      color: #D8E6F7;
+      font-weight: 700;
+    }
+    .hof-hero-card.shame .hof-holder-sub { color: #FED7AA; }
+    .hof-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      align-self: flex-start;
+      padding: 0.24rem 0.65rem;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 900;
+      margin-top: 0.25rem;
+    }
+    .hof-hero-card.champ .hof-pill { background: #D4AF37; color: #071428; }
+    .hof-hero-card.shame .hof-pill { background: #F59E0B; color: #271206; }
+    .hof-year-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 0.7rem;
+    }
+    .hof-year-card {
+      background: #fff;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+    .hof-year-hdr {
+      background: var(--navy);
+      color: var(--gold-bright);
+      padding: 0.42rem 0.75rem;
+      font-size: 0.8rem;
+      font-weight: 900;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid var(--gold);
+    }
+    .hof-year-body {
+      padding: 0.65rem 0.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+    .hof-year-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding: 0.4rem 0.55rem;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      font-weight: 800;
+    }
+    .hof-year-row.win {
+      background: linear-gradient(90deg, #FFFDF2, #FEF3C7);
+      border: 1px solid #E5C158;
+      color: #0B1F3A;
+    }
+    .hof-year-row.lose {
+      background: linear-gradient(90deg, #FFF7ED, #FFEDD5);
+      border: 1px solid #FDBA74;
+      color: #7C2D12;
+    }
+    @media (max-width: 780px) {
+      .hof-hero-grid { grid-template-columns: 1fr; }
+      .hof-hero-card { flex-direction: column; text-align: center; }
+      .hof-pill { align-self: center; }
+      .hof-trophy-art { width: 105px; height: 145px; }
+    }
+
     /* ================= CLEAN PRINT STANDINGS ================= */
     @media print {
       body { background: #fff !important; color: #000 !important; }
@@ -1730,6 +1901,9 @@
         </button>
         <button type="button" class="tab-btn" role="tab" data-tab="bracket" aria-selected="false">
           <span>&#127919;</span><span>CFP Bracket</span>
+        </button>
+        <button type="button" class="tab-btn" role="tab" data-tab="history" aria-selected="false">
+          <span>&#127963;&#65039;</span><span>History</span>
         </button>
         <button type="button" class="tab-btn" role="tab" data-tab="commissioner" aria-selected="false" id="commissionerTabBtn">
           <span id="commissionerTabIcon">&#128274;</span><span>Commissioner</span><span id="commPendingBadge" class="tab-badge hidden">0</span>
@@ -1870,7 +2044,12 @@
       </div>
     </section>
 
-    <!-- TAB 4: COMMISSIONER -->
+    <!-- TAB 4: HALL OF FAME & PAST WINNERS / LOSERS HISTORY (2021-2025) -->
+    <section id="tab-history" class="hidden">
+      <div id="historyContent"></div>
+    </section>
+
+    <!-- TAB 5: COMMISSIONER -->
     <section id="tab-commissioner" class="hidden">
       <!-- Cloud Commissioner Auth Gate (Shown in Cloud Mode until Jeremy or Alan signs in!) -->
       <div id="commAuthGate" class="auth-card hidden">
@@ -3260,6 +3439,189 @@
       draw();
     }
 
+    // Official 5-Year Dapper Dan Hall of Fame & Hall of Shame (2021-2025)
+    const POOL_HISTORY = [
+      { year: 2025, edition: "5th Annual", winner: "Alan",  loser: "Marie" },
+      { year: 2024, edition: "4th Annual", winner: "James", loser: "Jeremy" },
+      { year: 2023, edition: "3rd Annual", winner: "Marie", loser: "Marty" },
+      { year: 2022, edition: "2nd Annual", winner: "Alan",  loser: "Teagan" },
+      { year: 2021, edition: "1st Annual", winner: "Frank", loser: "Cheryl" }
+    ];
+
+    function getLocalIsoDate() {
+      const now = new Date();
+      return now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0") + "-" + String(now.getDate()).padStart(2, "0");
+    }
+
+    function getPlayerHistorySummary(playerName) {
+      const firstToken = cleanKey(String(playerName || "").trim().split(/\s+/)[0] || "");
+      const fullKey = cleanKey(playerName || "");
+      const wins = [];
+      const losses = [];
+      POOL_HISTORY.forEach(s => {
+        const wk = cleanKey(s.winner);
+        const lk = cleanKey(s.loser);
+        if (wk && (wk === firstToken || wk === fullKey)) wins.push(s.year);
+        if (lk && (lk === firstToken || lk === fullKey)) losses.push(s.year);
+      });
+      wins.sort((a, b) => a - b);
+      losses.sort((a, b) => a - b);
+      return { wins, losses };
+    }
+
+    function renderLeaderboardTrophyBadges(playerName) {
+      const { wins, losses } = getPlayerHistorySummary(playerName);
+      let html = "";
+      if (wins.length) {
+        const isDefending = wins.includes(2025);
+        const tip = wins.length + "x Bonified Champion (" + wins.join(", ") + (isDefending ? " — Defending Champ!" : "") + ")";
+        html += '<button type="button" class="trophy-badge-btn winner" data-open-history="1" title="' + esc(tip) + '" aria-label="' + esc(tip) + '">' +
+          '<img src="./assets/winner-trophy-icon.png" alt="Winner Trophy" width="22" height="22" onerror="this.style.display=\'none\'" />' +
+          (wins.length > 1 ? ('<span class="trophy-mult">&times;' + wins.length + '</span>') : '') +
+        '</button>';
+      }
+      if (losses.length) {
+        const isCurrent = losses.includes(2025);
+        const tip = (losses.length > 1 ? (losses.length + "x ") : "") + 'U Stink Loser Trophy (' + losses.join(", ") + (isCurrent ? " — Current Holder!" : "") + ')';
+        html += '<button type="button" class="trophy-badge-btn loser" data-open-history="1" title="' + esc(tip) + '" aria-label="' + esc(tip) + '">' +
+          '<img src="./assets/loser-trophy-icon.png" alt="U Stink Trophy" width="22" height="22" onerror="this.style.display=\'none\'" />' +
+          (losses.length > 1 ? ('<span class="trophy-mult">&times;' + losses.length + '</span>') : '') +
+        '</button>';
+      }
+      return html;
+    }
+
+    function renderHistory() {
+      const box = document.getElementById("historyContent");
+      if (!box) return;
+
+      // Aggregate All-Time Trophy Standings (2021-2025)
+      const byPerson = {};
+      function touch(name) {
+        if (!byPerson[name]) byPerson[name] = { name: name, wins: [], losses: [] };
+        return byPerson[name];
+      }
+      POOL_HISTORY.forEach(s => {
+        touch(s.winner).wins.push(s.year);
+        touch(s.loser).losses.push(s.year);
+      });
+      const standings = Object.values(byPerson).map(p => {
+        p.wins.sort((a, b) => a - b);
+        p.losses.sort((a, b) => a - b);
+        return p;
+      }).sort((a, b) => {
+        if (b.wins.length !== a.wins.length) return b.wins.length - a.wins.length;
+        const aMaxW = a.wins.length ? Math.max.apply(null, a.wins) : 0;
+        const bMaxW = b.wins.length ? Math.max.apply(null, b.wins) : 0;
+        if (bMaxW !== aMaxW) return bMaxW - aMaxW;
+        if (a.losses.length !== b.losses.length) return a.losses.length - b.losses.length;
+        return a.name.localeCompare(b.name);
+      });
+
+      const tableRows = standings.map((p, idx) => {
+        const winHtml = p.wins.length
+          ? '<span style="display:inline-flex;align-items:center;gap:0.35rem;flex-wrap:wrap;">' +
+              '<img src="./assets/winner-trophy-icon.png" alt="" width="22" height="22" style="object-fit:contain;" onerror="this.style.display=\'none\'" />' +
+              '<strong>' + p.wins.length + '</strong> <span style="font-size:0.78rem;color:var(--muted);">(' + p.wins.join(", ") + ')</span>' +
+            '</span>'
+          : '<span style="color:var(--muted);">—</span>';
+        const loseHtml = p.losses.length
+          ? '<span style="display:inline-flex;align-items:center;gap:0.35rem;flex-wrap:wrap;">' +
+              '<img src="./assets/loser-trophy-icon.png" alt="" width="22" height="22" style="object-fit:contain;" onerror="this.style.display=\'none\'" />' +
+              '<strong>' + p.losses.length + '</strong> <span style="font-size:0.78rem;color:var(--muted);">(' + p.losses.join(", ") + ')</span>' +
+            '</span>'
+          : '<span style="color:var(--muted);">—</span>';
+
+        let legacyPill = '<span class="status-pill" style="background:#FFF7ED;color:#9A3412;border:1px solid #FDBA74;">Past Stinker</span>';
+        if (p.wins.includes(2025) && p.wins.length >= 2) {
+          legacyPill = '<span class="status-pill st-leader">&#127942; 2x Dynasty &middot; Defending Champ</span>';
+        } else if (p.wins.length > 0 && p.losses.includes(2025)) {
+          legacyPill = '<span class="status-pill" style="background:#FEF3C7;color:#92400E;border:1px solid #F59E0B;">Past Champ &middot; Reigning Stinker</span>';
+        } else if (p.wins.length > 0) {
+          legacyPill = '<span class="status-pill st-alive">Past Bonified Champ</span>';
+        } else if (p.losses.includes(2025)) {
+          legacyPill = '<span class="status-pill st-elim">Reigning Stinker</span>';
+        }
+
+        return '<tr class="' + (idx === 0 ? "lb-row-leader" : "") + '">' +
+          '<td><span class="rank-badge ' + (idx === 0 ? "rank-1" : "") + '">#' + (idx + 1) + '</span></td>' +
+          '<td><strong style="color:var(--navy);font-size:0.95rem;">' + esc(p.name) + '</strong></td>' +
+          '<td>' + winHtml + '</td>' +
+          '<td>' + loseHtml + '</td>' +
+          '<td>' + legacyPill + '</td>' +
+        '</tr>';
+      }).join("");
+
+      const yearCards = POOL_HISTORY.map(s =>
+        '<div class="hof-year-card">' +
+          '<div class="hof-year-hdr"><span>' + s.year + ' Season</span><span>' + esc(s.edition) + '</span></div>' +
+          '<div class="hof-year-body">' +
+            '<div class="hof-year-row win">' +
+              '<span style="display:inline-flex;align-items:center;gap:0.4rem;">' +
+                '<img src="./assets/winner-trophy-icon.png" alt="Winner" width="24" height="24" style="object-fit:contain;" onerror="this.style.display=\'none\'" />' +
+                '<span>Bonified Champ</span>' +
+              '</span>' +
+              '<strong>' + esc(s.winner) + '</strong>' +
+            '</div>' +
+            '<div class="hof-year-row lose">' +
+              '<span style="display:inline-flex;align-items:center;gap:0.4rem;">' +
+                '<img src="./assets/loser-trophy-icon.png" alt="Loser" width="24" height="24" style="object-fit:contain;" onerror="this.style.display=\'none\'" />' +
+                '<span>&ldquo;U Stink&rdquo; Trophy</span>' +
+              '</span>' +
+              '<strong>' + esc(s.loser) + '</strong>' +
+            '</div>' +
+          '</div>' +
+        '</div>'
+      ).join("");
+
+      box.innerHTML =
+        '<div class="hof-hero-grid">' +
+          '<div class="hof-hero-card champ">' +
+            '<img class="hof-trophy-art" src="./assets/winner-trophy.png" alt="Bonified Champion Armchair QB Trophy" onerror="this.style.display=\'none\'" />' +
+            '<div class="hof-hero-meta">' +
+              '<span class="hof-kicker">&#127942; Current Defending Bonified Champion (2025)</span>' +
+              '<div class="hof-holder-name">ALAN</div>' +
+              '<div class="hof-holder-sub">2&times; Dapper Dan Champion (2022, 2025)</div>' +
+              '<span class="hof-pill">&#128081; Reigning Armchair QB Dynasty</span>' +
+            '</div>' +
+          '</div>' +
+          '<div class="hof-hero-card shame">' +
+            '<img class="hof-trophy-art" src="./assets/loser-trophy.png" alt="U Stink Skunk Loser Trophy" onerror="this.style.display=\'none\'" />' +
+            '<div class="hof-hero-meta">' +
+              '<span class="hof-kicker">&#129448; Current &ldquo;U Stink&rdquo; Loser Trophy Holder (2025)</span>' +
+              '<div class="hof-holder-name">MARIE</div>' +
+              '<div class="hof-holder-sub">From 2023 Bonified Champion &rarr; 2025 &ldquo;U Stink&rdquo; Holder!</div>' +
+              '<span class="hof-pill">&#128168; Defending the Skunk in 2026</span>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+
+        '<div class="card">' +
+          '<div class="card-header">' +
+            '<h2>&#127963;&#65039; All-Time Dapper Dan Trophy Leaderboard (2021&ndash;2025)</h2>' +
+            '<span style="font-size:0.78rem;color:var(--gold-bright);font-weight:700;">5 Seasons Recorded</span>' +
+          '</div>' +
+          '<div class="table-wrap">' +
+            '<table class="lb-table" aria-label="All-Time Dapper Dan Trophy Leaderboard">' +
+              '<thead>' +
+                '<tr><th>Rank</th><th>Player</th><th>Bonified Championships</th><th>&ldquo;U Stink&rdquo; Trophies</th><th>Legacy Status</th></tr>' +
+              '</thead>' +
+              '<tbody>' + tableRows + '</tbody>' +
+            '</table>' +
+          '</div>' +
+        '</div>' +
+
+        '<div class="card">' +
+          '<div class="card-header">' +
+            '<h2>&#128197; Year-by-Year Roll of Honor (2025 &rarr; 2021)</h2>' +
+            '<span style="font-size:0.78rem;color:var(--gold-bright);font-weight:700;">Winners &amp; Losers</span>' +
+          '</div>' +
+          '<div class="card-body">' +
+            '<div class="hof-year-grid">' + yearCards + '</div>' +
+          '</div>' +
+        '</div>';
+    }
+
     function renderMySignedInPill() {
       const pill = document.getElementById("mySignedInPill");
       const txt = document.getElementById("mySignedInText");
@@ -3668,6 +4030,7 @@
         lastSyncTime = new Date();
         syncError = null;
         updateSyncBadge();
+        populateGamesDateFilter();
         renderAll();
         if (manualTrigger) showToast("ESPN live scores updated!");
       } catch (err) {
@@ -3971,9 +4334,10 @@
             ? '<button type="button" class="btn btn-compare btn-sm" data-compare-player="' + esc(r.player.id) + '" title="Head-to-Head Analysis vs ' + esc(r.player.name) + '">&#9889; Compare</button> '
             : '';
           const lbAvatar = renderAvatarHtml(r.player, 28, isMeClaimed ? "is-me" : "");
+          const lbTrophies = renderLeaderboardTrophyBadges(r.player.name);
           return '<tr class="' + rowCls.trim() + '">' +
             '<td><span class="rank-badge ' + (r.rank === 1 ? "rank-1" : "") + '">' + medal + '</span></td>' +
-            '<td><div style="display:inline-flex;align-items:center;gap:0.45rem;flex-wrap:wrap;">' + lbAvatar + '<button type="button" class="player-link" data-jump-bracket="' + esc(r.player.id) + '">' + esc(r.player.name) + '</button>' + nameBadge + '</div></td>' +
+            '<td><div style="display:inline-flex;align-items:center;gap:0.42rem;flex-wrap:wrap;">' + lbAvatar + '<button type="button" class="player-link" data-jump-bracket="' + esc(r.player.id) + '">' + esc(r.player.name) + '</button>' + lbTrophies + nameBadge + '</div></td>' +
             '<td><span class="pts-big">' + r.points + '</span></td>' +
             '<td><strong>' + r.correct + '&ndash;' + r.wrong + '</strong></td>' +
             '<td>' + r.maxPossible + ' pts</td>' +
@@ -4005,7 +4369,7 @@
       const sc = pool.scoring || DEFAULT_POOL.scoring;
       const official = getOfficialState();
       const mw = pool.manualWinners || {};
-      const todayIso = new Date().toISOString().slice(0, 10);
+      const todayIso = getLocalIsoDate();
       const q = gameSearch.trim().toLowerCase();
 
       // Unified list of 48 games
@@ -4610,6 +4974,7 @@
       renderLeaderboard();
       renderGames();
       renderBracket();
+      renderHistory();
       renderCommissioner();
     }
 
@@ -4881,7 +5246,7 @@
         btn.classList.toggle("active", on);
         btn.setAttribute("aria-selected", on ? "true" : "false");
       });
-      ["leaderboard", "games", "bracket", "commissioner"].forEach(id => {
+      ["leaderboard", "games", "bracket", "history", "commissioner"].forEach(id => {
         document.getElementById("tab-" + id).classList.toggle("hidden", id !== tabName);
       });
     }
@@ -4934,8 +5299,13 @@
       document.getElementById("printStandingsBtn").addEventListener("click", () => triggerLeaderboardPdf(true));
       document.getElementById("lbDownloadPdfBtn").addEventListener("click", () => triggerLeaderboardPdf(false));
 
-      // Leaderboard jump to bracket OR Compare / Text / Email / 1-Page Player PDF
+      // Leaderboard jump to bracket OR History / Compare / Text / Email / 1-Page Player PDF
       document.getElementById("leaderboardBody").addEventListener("click", e => {
+        const histBtn = e.target.closest("[data-open-history]");
+        if (histBtn) {
+          switchTab("history");
+          return;
+        }
         const cmpBtn = e.target.closest("[data-compare-player]");
         if (cmpBtn) {
           openCompareModal(cmpBtn.dataset.comparePlayer);
@@ -6395,14 +6765,34 @@
       });
     }
 
-    function getDefaultScheduleDate() {
+    function isScheduledGameFinished(gameId) {
+      const mw = (activePool().manualWinners) || {};
+      if (mw[gameId] != null && mw[gameId] !== "") return true;
+      const lr = liveResults[gameId];
+      if (lr && lr.state === "post") return true;
+      if (lr && lr.state === "in") return false;
+      // Fallback before ESPN loads: if kickoff was more than 4.5 hours ago, treat as finished
+      const iso = GAME_KICKOFFS_UTC[gameId];
+      if (iso && Date.now() > Date.parse(iso) + 4.5 * 3600 * 1000) return true;
+      return false;
+    }
+
+    function getNextUpcomingGameDate() {
       const opts = getScheduleDateOptions();
-      const now = new Date();
-      const localIso = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0") + "-" + String(now.getDate()).padStart(2, "0");
-      const exact = opts.find(o => o.date === localIso);
-      if (exact) return exact.date;
+      const localIso = getLocalIsoDate();
+      const allSched = BOWL_GAMES.concat(CFP_GAMES);
+      for (let i = 0; i < opts.length; i++) {
+        const d = opts[i].date;
+        if (d < localIso) continue;
+        const hasOpen = allSched.some(g => g.date === d && !isScheduledGameFinished(g.id));
+        if (hasOpen) return d;
+      }
       const next = opts.find(o => o.date > localIso);
-      return next ? next.date : opts[0].date;
+      return next ? next.date : opts[opts.length - 1].date;
+    }
+
+    function getDefaultScheduleDate() {
+      return getNextUpcomingGameDate();
     }
 
     // -------------------------------------------------------------------------

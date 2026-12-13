@@ -1,11 +1,15 @@
-const CACHE_NAME = 'dapper-dan-2026-v7-1';
+const CACHE_NAME = 'dapper-dan-2026-v7-2';
 const APP_SHELL = [
   './',
   './index.html',
   './manifest.webmanifest',
   './vendor/supabase.min.js',
   './icon-192.png',
-  './icon-512.png'
+  './icon-512.png',
+  './assets/winner-trophy.png',
+  './assets/winner-trophy-icon.png',
+  './assets/loser-trophy.png',
+  './assets/loser-trophy-icon.png'
 ];
 
 self.addEventListener('install', (event) => {
