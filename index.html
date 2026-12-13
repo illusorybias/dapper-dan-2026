@@ -1299,6 +1299,314 @@
       gap: 0.34rem;
     }
 
+    /* ================= v6.9 HEAD-TO-HEAD COMPARATIVE ANALYSIS MODAL ================= */
+    .btn-compare {
+      background: linear-gradient(135deg, #FFFDF2 0%, #FEF3C7 100%);
+      color: var(--navy-dark);
+      border: 1.5px solid var(--gold);
+      font-weight: 800;
+    }
+    .btn-compare:hover {
+      background: var(--gold);
+      color: #071428;
+    }
+    .h2h-hero {
+      background: linear-gradient(135deg, #071428 0%, #0B1F3A 55%, #163661 100%);
+      border: 2px solid var(--gold);
+      border-radius: 14px;
+      padding: 1rem 1.05rem;
+      color: #fff;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 0.85rem;
+      align-items: center;
+      box-shadow: var(--shadow-lg);
+    }
+    .h2h-side {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 12px;
+      padding: 0.78rem 0.85rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+    .h2h-side.is-you {
+      border-color: var(--gold);
+      background: linear-gradient(160deg, rgba(212, 167, 44, 0.18), rgba(255, 255, 255, 0.06));
+    }
+    .h2h-tag {
+      font-size: 0.68rem;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--gold-bright);
+    }
+    .h2h-side.is-rival .h2h-tag { color: #FDBA74; }
+    .h2h-name-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+    }
+    .h2h-name {
+      font-size: 1.15rem;
+      font-weight: 900;
+      color: #fff;
+    }
+    .h2h-rank {
+      font-size: 0.76rem;
+      font-weight: 800;
+      padding: 0.12rem 0.45rem;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      color: var(--gold-bright);
+    }
+    .h2h-big-pts {
+      font-size: 1.7rem;
+      font-weight: 900;
+      line-height: 1.05;
+      color: #fff;
+    }
+    .h2h-big-pts span {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: #C7D8EE;
+      margin-left: 0.25rem;
+    }
+    .h2h-champ-row {
+      display: flex;
+      align-items: center;
+      gap: 0.42rem;
+      margin-top: 0.2rem;
+      padding: 0.36rem 0.5rem;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.94);
+      color: var(--navy-dark);
+      font-size: 0.8rem;
+      font-weight: 800;
+    }
+    .h2h-vs-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.42rem;
+      text-align: center;
+      min-width: 132px;
+    }
+    .h2h-vs-circle {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #F2C94C 0%, #D4AF37 100%);
+      color: #071428;
+      font-size: 1rem;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+      border: 2px solid #fff;
+    }
+    .h2h-lead-pill {
+      padding: 0.22rem 0.65rem;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+    .h2h-lead-pill.ahead { background: #16A34A; color: #fff; }
+    .h2h-lead-pill.tied { background: #D4AF37; color: #071428; }
+    .h2h-lead-pill.behind { background: #DC2626; color: #fff; }
+    .h2h-math-pill {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #E2ECF8;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 8px;
+      padding: 0.28rem 0.5rem;
+      line-height: 1.3;
+      max-width: 175px;
+    }
+    .h2h-meters-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.7rem;
+      margin-top: 0.85rem;
+    }
+    .h2h-meter-card {
+      background: #fff;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 0.7rem 0.8rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+    .h2h-meter-title {
+      font-size: 0.72rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+    .h2h-stack-bar {
+      height: 14px;
+      border-radius: 999px;
+      background: #E2E8F0;
+      overflow: hidden;
+      display: flex;
+    }
+    .h2h-stack-same { background: linear-gradient(90deg, #1E3A8A, #2563EB); height: 100%; }
+    .h2h-stack-diff { background: linear-gradient(90deg, #D4A72C, #EA580C); height: 100%; }
+    .h2h-bar-legend {
+      display: flex;
+      justify-content: space-between;
+      gap: 0.4rem;
+      font-size: 0.74rem;
+      font-weight: 800;
+      flex-wrap: wrap;
+    }
+    .h2h-dual-bar-row {
+      display: flex;
+      flex-direction: column;
+      gap: 0.22rem;
+    }
+    .h2h-dual-track {
+      height: 9px;
+      border-radius: 999px;
+      background: #E9EFF7;
+      overflow: hidden;
+    }
+    .h2h-dual-fill-you { height: 100%; background: linear-gradient(90deg, #1D4ED8, #D4AF37); border-radius: 999px; }
+    .h2h-dual-fill-rival { height: 100%; background: linear-gradient(90deg, #C2410C, #FB923C); border-radius: 999px; }
+    .h2h-tabs {
+      display: flex;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+      margin: 0.9rem 0 0.7rem;
+    }
+    .h2h-tab-btn {
+      min-height: 38px;
+      padding: 0.35rem 0.75rem;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      color: var(--navy);
+      font-size: 0.8rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .h2h-tab-btn.active {
+      background: var(--navy);
+      color: var(--gold-bright);
+      border-color: var(--navy);
+    }
+    .h2h-duel-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 0.6rem;
+    }
+    .h2h-duel-card {
+      background: #fff;
+      border: 1.5px solid var(--border);
+      border-radius: 11px;
+      overflow: hidden;
+      box-shadow: 0 1px 4px rgba(11, 31, 58, 0.06);
+    }
+    .h2h-duel-hdr {
+      background: var(--surface-alt);
+      border-bottom: 1px solid var(--border);
+      padding: 0.36rem 0.65rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: var(--navy);
+    }
+    .h2h-duel-body {
+      padding: 0.55rem 0.65rem;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 0.45rem;
+      align-items: center;
+    }
+    .h2h-pick-pill {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.38rem 0.5rem;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      min-width: 0;
+    }
+    .h2h-pick-pill span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .h2h-pick-pill.you {
+      background: #EFF6FF;
+      border: 1.5px solid #60A5FA;
+      border-left: 4px solid #1D4ED8;
+      color: #1E3A8A;
+    }
+    .h2h-pick-pill.rival {
+      background: #FFF7ED;
+      border: 1.5px solid #FB923C;
+      border-left: 4px solid #C2410C;
+      color: #7C2D12;
+    }
+    .h2h-pick-pill.won {
+      background: var(--green-bg);
+      border-color: var(--green-border);
+      border-left-color: var(--green);
+      color: var(--green);
+    }
+    .h2h-pick-pill.lost {
+      background: var(--red-bg);
+      border-color: var(--red-border);
+      border-left-color: var(--red);
+      color: var(--red);
+      opacity: 0.85;
+    }
+    .h2h-pick-pill.blank {
+      background: #F1F5F9;
+      border: 1px dashed var(--border);
+      color: var(--muted);
+    }
+    .h2h-same-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(225px, 1fr));
+      gap: 0.48rem;
+    }
+    .h2h-same-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.4rem;
+      padding: 0.45rem 0.6rem;
+      border-radius: 9px;
+      background: #fff;
+      border: 1px solid var(--border);
+      font-size: 0.76rem;
+    }
+    .h2h-same-card.won { background: var(--green-bg); border-color: var(--green-border); }
+    .h2h-same-card.lost { background: var(--red-bg); border-color: var(--red-border); }
+    @media (max-width: 720px) {
+      .h2h-hero { grid-template-columns: 1fr; text-align: left; }
+      .h2h-vs-col { flex-direction: row; flex-wrap: wrap; justify-content: center; padding: 0.25rem 0; }
+      .h2h-meters-grid { grid-template-columns: 1fr; }
+      .h2h-duel-grid { grid-template-columns: 1fr; }
+    }
+
     /* ================= CLEAN PRINT STANDINGS ================= */
     @media print {
       body { background: #fff !important; color: #000 !important; }
@@ -1476,6 +1784,7 @@
             <label for="bracketViewSelect" style="font-size:0.78rem;font-weight:800;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:4px;">Viewing Bracket</label>
             <select id="bracketViewSelect" class="bracket-select"></select>
           </div>
+          <button type="button" class="btn btn-compare btn-sm hidden" id="bracketCompareMeBtn" style="min-height:44px;">&#9889; Compare vs. Me</button>
           <button type="button" class="btn btn-gold btn-sm" id="bracketDownloadPdfBtn" style="min-height:44px;">&#128196; Print My Bracket (1-Page PDF)</button>
           <button type="button" class="btn btn-navy btn-sm" id="bracketPrintNowBtn" style="min-height:44px;">&#128424;&#65039; Print Now</button>
         </div>
@@ -2135,6 +2444,21 @@
           &#128190; Save Commissioner Password
         </button>
       </div>
+    </div>
+  </div>
+
+  <!-- HEAD-TO-HEAD COMPARATIVE ANALYSIS MODAL (v6.9 — CLAIMED USERS) -->
+  <div class="modal-backdrop hidden" id="compareModal" role="dialog" aria-modal="true" aria-labelledby="compareModalTitle">
+    <div class="modal-dialog" style="width:min(980px, 100%);">
+      <div class="modal-header" style="flex-wrap:wrap;gap:0.55rem;">
+        <h2 id="compareModalTitle">&#9889; Head-to-Head Matchup Analysis</h2>
+        <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;">
+          <label for="compareRivalSelect" style="font-size:0.75rem;font-weight:800;color:var(--gold-bright);white-space:nowrap;">Compare Against:</label>
+          <select id="compareRivalSelect" class="field-input" style="min-height:36px;padding:0.25rem 0.6rem;font-size:0.84rem;min-width:155px;"></select>
+          <button type="button" class="btn btn-ghost-light btn-sm" id="closeCompareModalBtn">&times; Close</button>
+        </div>
+      </div>
+      <div class="modal-body" id="compareModalBody"></div>
     </div>
   </div>
 
@@ -3381,6 +3705,9 @@
           const nameBadge = isMeClaimed
             ? '<span class="you-claimed-badge">&#9733; YOU &middot; CLAIMED</span>'
             : (cloudEnabled && r.player.is_claimed === true ? '<span class="lb-claimed-micro">&#10003; Claimed</span>' : '');
+          const compareBtnHtml = (myClaimed && r.player.id !== myClaimed.id)
+            ? '<button type="button" class="btn btn-compare btn-sm" data-compare-player="' + esc(r.player.id) + '" title="Head-to-Head Analysis vs ' + esc(r.player.name) + '">&#9889; Compare</button> '
+            : '';
           return '<tr class="' + rowCls.trim() + '">' +
             '<td><span class="rank-badge ' + (r.rank === 1 ? "rank-1" : "") + '">' + medal + '</span></td>' +
             '<td><button type="button" class="player-link" data-jump-bracket="' + esc(r.player.id) + '">' + esc(r.player.name) + '</button>' + nameBadge + '</td>' +
@@ -3391,6 +3718,7 @@
             '<td><span class="champ-chip ' + champCls + '">' + champIcon + champLogo + '<span>' + esc(champTxt) + '</span></span></td>' +
             '<td><strong>' + (r.tbDisplay ? esc(r.tbDisplay) : "—") + '</strong></td>' +
             '<td class="no-print" style="text-align:right;white-space:nowrap;">' +
+              compareBtnHtml +
               '<button type="button" class="btn btn-outline btn-sm" data-sms-player="' + esc(r.player.id) + '" title="Text Link or Bracket PDF">&#128241; Text</button> ' +
               '<button type="button" class="btn btn-outline btn-sm" data-email-player="' + esc(r.player.id) + '" title="Email Link or 1-Page PDF">&#9993;&#65039; Email</button> ' +
               '<button type="button" class="btn btn-outline btn-sm" data-dl-player-pdf="' + esc(r.player.id) + '" title="Download 1-Page Bracket PDF">&#128196; PDF</button>' +
@@ -3606,6 +3934,13 @@
       sel.value = bracketView;
 
       const selectedPlayer = bracketView === "official" ? null : players.find(p => p.id === bracketView);
+      const myClaimedBr = getActiveClaimedPlayer();
+      const cmpBrBtn = document.getElementById("bracketCompareMeBtn");
+      if (cmpBrBtn) {
+        const canCmp = Boolean(myClaimedBr && selectedPlayer && selectedPlayer.id !== myClaimedBr.id);
+        cmpBrBtn.classList.toggle("hidden", !canCmp);
+        if (canCmp) cmpBrBtn.innerHTML = "&#9889; Compare vs. Me";
+      }
 
       function slotHtml(teamName, isPicked, officialWinner, slotScore, isElim) {
         if (!teamName) {
@@ -4310,8 +4645,13 @@
       document.getElementById("printStandingsBtn").addEventListener("click", () => triggerLeaderboardPdf(true));
       document.getElementById("lbDownloadPdfBtn").addEventListener("click", () => triggerLeaderboardPdf(false));
 
-      // Leaderboard jump to bracket OR 1-click Text / Email / 1-Page Player PDF
+      // Leaderboard jump to bracket OR Compare / Text / Email / 1-Page Player PDF
       document.getElementById("leaderboardBody").addEventListener("click", e => {
+        const cmpBtn = e.target.closest("[data-compare-player]");
+        if (cmpBtn) {
+          openCompareModal(cmpBtn.dataset.comparePlayer);
+          return;
+        }
         const smsBtn = e.target.closest("[data-sms-player]");
         if (smsBtn) {
           openSmsModal(smsBtn.dataset.smsPlayer, "sms");
@@ -5252,6 +5592,24 @@
         }
         return players.length ? players[0].id : null;
       }
+      document.getElementById("bracketCompareMeBtn").addEventListener("click", () => {
+        if (bracketView && bracketView !== "official") openCompareModal(bracketView);
+      });
+      document.getElementById("closeCompareModalBtn").addEventListener("click", closeCompareModal);
+      document.getElementById("compareModal").addEventListener("click", e => {
+        if (e.target.id === "compareModal") closeCompareModal();
+      });
+      document.getElementById("compareRivalSelect").addEventListener("change", e => {
+        compareRivalId = e.target.value;
+        renderCompareModal();
+      });
+      document.getElementById("compareModalBody").addEventListener("click", e => {
+        const tabBtn = e.target.closest("[data-h2h-tab]");
+        if (!tabBtn) return;
+        compareActiveTab = tabBtn.dataset.h2hTab;
+        renderCompareModal();
+      });
+
       document.getElementById("bracketDownloadPdfBtn").addEventListener("click", () => {
         const pid = resolveBracketTargetPlayerId();
         if (!pid) { showToast("Add a player first to export a bracket PDF."); return; }
@@ -7195,6 +7553,389 @@
     }
 
     // =========================================================================
+    // 9E. HEAD-TO-HEAD COMPARATIVE ANALYSIS ENGINE & MODAL (v6.9 — CLAIMED USERS)
+    // =========================================================================
+    let compareRivalId = null;
+    let compareActiveTab = "swings"; // 'swings' | 'decided' | 'same' | 'all'
+
+    function computeHeadToHead(myId, rivalId) {
+      const { rows, official } = computeStandings();
+      const pool = activePool();
+      const sc = pool.scoring || DEFAULT_POOL.scoring;
+      const maxPoolPts = 37 * sc.bowl + 4 * sc.r1 + 4 * sc.qf + 2 * sc.sf + 1 * sc.champ;
+      const myRow = rows.find(r => r.player.id === myId);
+      const rivalRow = rows.find(r => r.player.id === rivalId);
+      if (!myRow || !rivalRow) return null;
+
+      const me = myRow.player;
+      const rv = rivalRow.player;
+      const allGames = [];
+      const upcomingSwings = [];
+      const decidedSplits = [];
+      const samePicks = [];
+
+      let sameCount = 0;
+      let diffCount = 0;
+      let cfpSameCount = 0;
+      let cfpDiffCount = 0;
+      let mutualSwingPts = 0;
+      let mySoloPts = 0;
+      let rivalSoloPts = 0;
+
+      function analyzeGame(gObj) {
+        const { id, num, isCfp, pts, name, dt, tv, state, detail, scoreTxt, winKey, myKey, rivalKey, myLabel, rivalLabel, myAlive, rivalAlive, mutuallyExclusive } = gObj;
+        const hasBoth = Boolean(myKey && rivalKey);
+        const isSame = Boolean(hasBoth && myKey === rivalKey);
+        const decided = Boolean(winKey);
+        const myWon = decided && myKey === winKey;
+        const rivalWon = decided && rivalKey === winKey;
+        const myLost = (decided && myKey && !myWon) || (!decided && myKey && !myAlive);
+        const rivalLost = (decided && rivalKey && !rivalWon) || (!decided && rivalKey && !rivalAlive);
+
+        if (isSame) {
+          sameCount++;
+          if (isCfp) cfpSameCount++;
+        } else if (myKey || rivalKey) {
+          diffCount++;
+          if (isCfp) cfpDiffCount++;
+        }
+
+        const item = {
+          id, num, isCfp, pts, name, dt, tv, state, detail, scoreTxt,
+          decided, isSame,
+          myKey, rivalKey, myLabel, rivalLabel,
+          myWon, rivalWon, myLost, rivalLost,
+          myAlive, rivalAlive,
+          delta: (myWon ? pts : 0) - (rivalWon ? pts : 0)
+        };
+        allGames.push(item);
+
+        if (isSame) {
+          samePicks.push(item);
+        } else if (decided) {
+          if (item.delta !== 0) decidedSplits.push(item);
+        } else {
+          const myGain = (myKey && myAlive) ? pts : 0;
+          const rvGain = (rivalKey && rivalAlive) ? pts : 0;
+          if (myGain > 0 || rvGain > 0) {
+            upcomingSwings.push(item);
+            if (myGain > 0 && rvGain > 0 && mutuallyExclusive) {
+              mutualSwingPts += pts;
+            } else {
+              mySoloPts += myGain;
+              rivalSoloPts += rvGain;
+            }
+          }
+        }
+      }
+
+      // 37 Non-CFP Bowls
+      BOWL_GAMES.forEach(g => {
+        const lr = liveResults[g.id] || {};
+        const winSide = official.bowlWinners[g.id] || null;
+        const mySide = me.bowls ? me.bowls[g.id] : null;
+        const rvSide = rv.bowls ? rv.bowls[g.id] : null;
+        const scoreTxt = (lr.s1 != null && lr.s2 != null) ? (lr.s1 + "-" + lr.s2) : "";
+        analyzeGame({
+          id: g.id, num: g.num, isCfp: false, pts: Number(sc.bowl) || 0,
+          name: "#" + g.num + " " + g.name,
+          dt: g.dt, tv: lr.tv || g.tv || "",
+          state: winSide ? "post" : (lr.state || "pre"),
+          detail: winSide ? "FINAL" : (lr.state === "in" ? ("LIVE " + lr.detail) : g.dt),
+          scoreTxt: scoreTxt,
+          winKey: winSide ? String(winSide) : "",
+          myKey: (mySide === 1 || mySide === 2) ? String(mySide) : "",
+          rivalKey: (rvSide === 1 || rvSide === 2) ? String(rvSide) : "",
+          myLabel: mySide === 1 ? stripRank(g.t1) : mySide === 2 ? stripRank(g.t2) : "No pick",
+          rivalLabel: rvSide === 1 ? stripRank(g.t1) : rvSide === 2 ? stripRank(g.t2) : "No pick",
+          myAlive: Boolean(mySide === 1 || mySide === 2),
+          rivalAlive: Boolean(rvSide === 1 || rvSide === 2),
+          mutuallyExclusive: true
+        });
+      });
+
+      // 11 CFP Games
+      CFP_GAMES.forEach(g => {
+        const m = official.cfpMatchups[g.id];
+        const lr = liveResults[g.id] || {};
+        const myTeam = (me.cfp && me.cfp[g.id]) || "";
+        const rvTeam = (rv.cfp && rv.cfp[g.id]) || "";
+        const scoreTxt = (m.s1 != null && m.s2 != null) ? (m.s1 + "-" + m.s2) : "";
+        const checkAlive = (team) => {
+          if (!team) return false;
+          if (official.eliminatedCfp.has(team)) return false;
+          if (m.t1 && m.t2 && team !== m.t1 && team !== m.t2) return false;
+          return true;
+        };
+        const myAlive = checkAlive(myTeam);
+        const rivalAlive = checkAlive(rvTeam);
+        analyzeGame({
+          id: g.id, num: g.num, isCfp: true, pts: Number(sc[g.round]) || 0,
+          name: g.shortName + " (" + g.round.toUpperCase() + ")",
+          dt: g.dt, tv: lr.tv || g.tv || "",
+          state: m.winner ? "post" : m.state,
+          detail: m.winner ? "FINAL" : (m.state === "in" ? ("LIVE " + m.detail) : g.dt),
+          scoreTxt: scoreTxt,
+          winKey: m.winner || "",
+          myKey: myTeam,
+          rivalKey: rvTeam,
+          myLabel: myTeam || "No pick",
+          rivalLabel: rvTeam || "No pick",
+          myAlive: myAlive,
+          rivalAlive: rivalAlive,
+          mutuallyExclusive: Boolean(myAlive && rivalAlive)
+        });
+      });
+
+      const margin = myRow.points - rivalRow.points; // > 0 you lead, < 0 behind
+      const maxMyExtra = mutualSwingPts + mySoloPts;
+      const maxRivalExtra = mutualSwingPts + rivalSoloPts;
+      const totalSwingPts = mutualSwingPts + mySoloPts + rivalSoloPts;
+
+      let leadStatus = margin > 0 ? "ahead" : margin < 0 ? "behind" : "tied";
+      let leadLabel = margin > 0 ? ("YOU LEAD +" + margin) : margin < 0 ? ("BEHIND " + margin) : "TIED";
+      let pathText = "";
+
+      if (margin > maxRivalExtra) {
+        pathText = "Clinched Head-to-Head!";
+      } else if (myRow.points + maxMyExtra < rivalRow.points) {
+        pathText = "Mathematically Eliminated vs. " + rv.name;
+      } else if (totalSwingPts === 0) {
+        pathText = margin === 0 ? "Tied — Championship Tiebreaker decides!" : (margin > 0 ? "Clinched Head-to-Head!" : "Finished behind " + rv.name);
+      } else if (mySoloPts === 0 && rivalSoloPts === 0) {
+        const needToWin = Math.floor((rivalRow.points - myRow.points + mutualSwingPts) / 2) + 1;
+        if (margin < 0) {
+          if (needToWin <= mutualSwingPts) {
+            pathText = "Need " + needToWin + " of " + mutualSwingPts + " remaining swing pts to pass";
+          } else {
+            pathText = "Win all " + mutualSwingPts + " remaining swing pts to tie (TB decides)";
+          }
+        } else if (margin === 0) {
+          pathText = "Need " + needToWin + " of " + mutualSwingPts + " remaining swing pts to win";
+        } else {
+          pathText = "Need " + Math.max(1, needToWin) + " of " + mutualSwingPts + " remaining swing pts to clinch";
+        }
+      } else {
+        if (margin < 0) {
+          const needNet = (rivalRow.points - myRow.points) + 1;
+          pathText = "Need +" + needNet + " net swing pts (of " + totalSwingPts + " live) to pass";
+        } else if (margin === 0) {
+          pathText = totalSwingPts + " live swing pts left — outscore " + rv.name + " to win";
+        } else {
+          pathText = "Lead +" + margin + " with " + totalSwingPts + " live swing pts left";
+        }
+      }
+
+      const comparedTotal = Math.max(1, sameCount + diffCount);
+      const samePct = Math.round((sameCount / comparedTotal) * 100);
+      const diffPct = 100 - samePct;
+
+      return {
+        myRow, rivalRow, maxPoolPts,
+        margin, leadStatus, leadLabel, pathText,
+        sameCount, diffCount, samePct, diffPct,
+        cfpSameCount, cfpDiffCount,
+        sameChamp: Boolean(myRow.champPick && rivalRow.champPick && myRow.champPick === rivalRow.champPick),
+        totalSwingPts, mutualSwingPts, maxMyExtra, maxRivalExtra,
+        upcomingSwings, decidedSplits, samePicks, allGames
+      };
+    }
+
+    function openCompareModal(rivalId) {
+      const me = getActiveClaimedPlayer();
+      if (!me) {
+        showToast("Claim your bracket first to compare Head-to-Head!");
+        return;
+      }
+      const pool = activePool();
+      const rivals = (pool.players || []).filter(p => p.id !== me.id);
+      if (!rivals.length) {
+        showToast("No other players in the pool to compare yet.");
+        return;
+      }
+      const sel = document.getElementById("compareRivalSelect");
+      sel.innerHTML = rivals.map(p => '<option value="' + esc(p.id) + '">' + esc(p.name) + '</option>').join("");
+      compareRivalId = (rivalId && rivals.some(p => p.id === rivalId)) ? rivalId : rivals[0].id;
+      sel.value = compareRivalId;
+      compareActiveTab = "swings";
+      renderCompareModal();
+      document.getElementById("compareModal").classList.remove("hidden");
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeCompareModal() {
+      document.getElementById("compareModal").classList.add("hidden");
+      document.body.style.overflow = "";
+    }
+
+    function renderCompareModal() {
+      const me = getActiveClaimedPlayer();
+      const body = document.getElementById("compareModalBody");
+      if (!me || !compareRivalId || !body) return;
+      const h2h = computeHeadToHead(me.id, compareRivalId);
+      if (!h2h) return;
+
+      const myR = h2h.myRow;
+      const rvR = h2h.rivalRow;
+      const myName = myR.player.name;
+      const rvName = rvR.player.name;
+
+      const myChampHtml = myR.champPick
+        ? (teamLogoImgHtml(myR.champPick, 28) + '<span>' + esc(formatCfpTeam(myR.champPick)) + '</span>')
+        : '<span>No champ pick</span>';
+      const rvChampHtml = rvR.champPick
+        ? (teamLogoImgHtml(rvR.champPick, 28) + '<span>' + esc(formatCfpTeam(rvR.champPick)) + '</span>')
+        : '<span>No champ pick</span>';
+
+      const maxPtsRef = Math.max(1, myR.points, rvR.points, 10);
+      const maxCeilRef = Math.max(1, h2h.maxPoolPts, myR.maxPossible, rvR.maxPossible);
+      const myPtsPct = Math.min(100, Math.round((myR.points / maxPtsRef) * 100));
+      const rvPtsPct = Math.min(100, Math.round((rvR.points / maxPtsRef) * 100));
+      const myCeilPct = Math.min(100, Math.round((myR.maxPossible / maxCeilRef) * 100));
+      const rvCeilPct = Math.min(100, Math.round((rvR.maxPossible / maxCeilRef) * 100));
+
+      function renderDuelCard(g, showDeltaBadge) {
+        const myCls = !g.myKey ? "blank" : g.myWon ? "won" : g.myLost ? "lost" : "you";
+        const rvCls = !g.rivalKey ? "blank" : g.rivalWon ? "won" : g.rivalLost ? "lost" : "rival";
+        const myMark = g.myWon ? " &#10003;" : g.myLost ? " &#10007;" : "";
+        const rvMark = g.rivalWon ? " &#10003;" : g.rivalLost ? " &#10007;" : "";
+        let rightBadge = '<span style="color:var(--muted);">' + esc(g.pts + " pt" + (g.pts === 1 ? "" : "s")) + '</span>';
+        if (showDeltaBadge && g.delta !== 0) {
+          rightBadge = g.delta > 0
+            ? '<span style="background:var(--green-bg);color:var(--green);border:1px solid var(--green-border);padding:0.08rem 0.45rem;border-radius:999px;">+' + g.delta + ' YOU</span>'
+            : '<span style="background:var(--red-bg);color:var(--red);border:1px solid var(--red-border);padding:0.08rem 0.45rem;border-radius:999px;">+' + Math.abs(g.delta) + ' ' + esc(rvName) + '</span>';
+        } else if (g.state === "in") {
+          rightBadge = '<span style="background:#FEE2E2;color:#B91C1C;padding:0.08rem 0.42rem;border-radius:999px;">&#128308; ' + esc(g.scoreTxt || "LIVE") + '</span>';
+        }
+        return '<div class="h2h-duel-card">' +
+          '<div class="h2h-duel-hdr">' +
+            '<span>' + esc(g.name) + (g.scoreTxt && g.decided ? (" (" + esc(g.scoreTxt) + ")") : "") + '</span>' +
+            rightBadge +
+          '</div>' +
+          '<div style="padding:0.2rem 0.65rem 0;font-size:0.68rem;color:var(--muted);display:flex;justify-content:space-between;">' +
+            '<span>' + esc(g.dt) + (g.tv ? (" · " + esc(g.tv)) : "") + '</span>' +
+            '<span>' + esc(myName) + ' vs ' + esc(rvName) + '</span>' +
+          '</div>' +
+          '<div class="h2h-duel-body">' +
+            '<div class="h2h-pick-pill ' + myCls + '" title="You: ' + esc(g.myLabel) + '">' +
+              (g.myKey ? teamLogoImgHtml(g.myLabel, 20) : '') +
+              '<span>' + esc(g.myLabel) + myMark + '</span>' +
+            '</div>' +
+            '<span style="font-size:0.72rem;font-weight:900;color:var(--muted);text-transform:uppercase;">vs</span>' +
+            '<div class="h2h-pick-pill ' + rvCls + '" title="' + esc(rvName + ": " + g.rivalLabel) + '">' +
+              (g.rivalKey ? teamLogoImgHtml(g.rivalLabel, 20) : '') +
+              '<span>' + esc(g.rivalLabel) + rvMark + '</span>' +
+            '</div>' +
+          '</div>' +
+        '</div>';
+      }
+
+      let tabContentHtml = "";
+      if (compareActiveTab === "swings") {
+        tabContentHtml = h2h.upcomingSwings.length
+          ? '<div class="h2h-duel-grid">' + h2h.upcomingSwings.map(g => renderDuelCard(g, false)).join("") + '</div>'
+          : '<div class="card"><div class="card-body" style="text-align:center;color:var(--muted);padding:1.4rem;">Zero remaining opposite swing picks — you and ' + esc(rvName) + ' are locked on every remaining live game!</div></div>';
+      } else if (compareActiveTab === "decided") {
+        tabContentHtml = h2h.decidedSplits.length
+          ? '<div class="h2h-duel-grid">' + h2h.decidedSplits.map(g => renderDuelCard(g, true)).join("") + '</div>'
+          : '<div class="card"><div class="card-body" style="text-align:center;color:var(--muted);padding:1.4rem;">No decided split games yet — once finished games separate you two, they will appear right here!</div></div>';
+      } else if (compareActiveTab === "same") {
+        tabContentHtml = h2h.samePicks.length
+          ? '<div class="h2h-same-grid">' + h2h.samePicks.map(g => {
+              const cls = g.myWon ? "won" : g.myLost ? "lost" : "";
+              const badge = g.myWon ? "&#10003; Won" : g.myLost ? "&#10007; Lost" : "Pending";
+              return '<div class="h2h-same-card ' + cls + '">' +
+                '<div style="display:flex;align-items:center;gap:0.4rem;min-width:0;">' +
+                  teamLogoImgHtml(g.myLabel, 18) +
+                  '<div style="min-width:0;">' +
+                    '<strong style="display:block;color:var(--navy);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + esc(g.myLabel) + '</strong>' +
+                    '<span style="font-size:0.68rem;color:var(--muted);">' + esc(g.name) + '</span>' +
+                  '</div>' +
+                '</div>' +
+                '<span style="font-size:0.68rem;font-weight:800;white-space:nowrap;">' + badge + '</span>' +
+              '</div>';
+            }).join("") + '</div>'
+          : '<div class="card"><div class="card-body" style="text-align:center;color:var(--muted);padding:1.4rem;">You and ' + esc(rvName) + ' have zero identical picks — total opposites!</div></div>';
+      } else {
+        tabContentHtml = '<div class="h2h-duel-grid">' + h2h.allGames.map(g => renderDuelCard(g, g.decided && !g.isSame)).join("") + '</div>';
+      }
+
+      const cfpBadgeHtml = h2h.sameChamp
+        ? '<span style="display:inline-flex;align-items:center;gap:0.35rem;padding:0.25rem 0.55rem;border-radius:8px;background:var(--green-bg);border:1px solid var(--green-border);color:var(--green);font-size:0.74rem;font-weight:800;">' + teamLogoImgHtml(myR.champPick, 18) + ' SAME CHAMPION</span>'
+        : '<span style="display:inline-flex;align-items:center;gap:0.3rem;padding:0.25rem 0.55rem;border-radius:8px;background:var(--gold-soft);border:1px solid var(--gold);color:var(--navy-dark);font-size:0.74rem;font-weight:800;">' +
+            (myR.champPick ? teamLogoImgHtml(myR.champPick, 16) : '') + ' vs ' + (rvR.champPick ? teamLogoImgHtml(rvR.champPick, 16) : '') + ' OPPOSITE CHAMPIONS</span>';
+
+      body.innerHTML =
+        // 1. VS HERO MATCHUP HEADER
+        '<div class="h2h-hero">' +
+          '<div class="h2h-side is-you">' +
+            '<div class="h2h-tag">&#9733; YOU</div>' +
+            '<div class="h2h-name-row"><span class="h2h-name">' + esc(myName) + '</span><span class="h2h-rank">Rank #' + myR.rank + '</span></div>' +
+            '<div class="h2h-big-pts">' + myR.points + '<span>pts · ' + myR.correct + '-' + myR.wrong + ' · Max ' + myR.maxPossible + '</span></div>' +
+            '<div class="h2h-champ-row">' + myChampHtml + '<span style="margin-left:auto;font-size:0.72rem;color:var(--muted);">TB: ' + esc(myR.tbDisplay || "—") + '</span></div>' +
+          '</div>' +
+          '<div class="h2h-vs-col">' +
+            '<div class="h2h-vs-circle">VS</div>' +
+            '<div class="h2h-lead-pill ' + h2h.leadStatus + '">' + esc(h2h.leadLabel) + '</div>' +
+            '<div class="h2h-math-pill">' + esc(h2h.pathText) + '</div>' +
+          '</div>' +
+          '<div class="h2h-side is-rival">' +
+            '<div class="h2h-tag">RIVAL</div>' +
+            '<div class="h2h-name-row"><span class="h2h-name">' + esc(rvName) + '</span><span class="h2h-rank">Rank #' + rvR.rank + '</span></div>' +
+            '<div class="h2h-big-pts">' + rvR.points + '<span>pts · ' + rvR.correct + '-' + rvR.wrong + ' · Max ' + rvR.maxPossible + '</span></div>' +
+            '<div class="h2h-champ-row">' + rvChampHtml + '<span style="margin-left:auto;font-size:0.72rem;color:var(--muted);">TB: ' + esc(rvR.tbDisplay || "—") + '</span></div>' +
+          '</div>' +
+        '</div>' +
+
+        // 2. GRAPHIC VISUAL METERS ROW
+        '<div class="h2h-meters-grid">' +
+          '<div class="h2h-meter-card">' +
+            '<div class="h2h-meter-title">Picks Agreement vs. Swing</div>' +
+            '<div class="h2h-stack-bar">' +
+              '<div class="h2h-stack-same" style="width:' + h2h.samePct + '%;"></div>' +
+              '<div class="h2h-stack-diff" style="width:' + h2h.diffPct + '%;"></div>' +
+            '</div>' +
+            '<div class="h2h-bar-legend">' +
+              '<span style="color:#1E3A8A;">Same: ' + h2h.sameCount + ' (' + h2h.samePct + '%)</span>' +
+              '<span style="color:#C2410C;">Opposite: ' + h2h.diffCount + ' (' + h2h.diffPct + '%)</span>' +
+            '</div>' +
+          '</div>' +
+
+          '<div class="h2h-meter-card">' +
+            '<div class="h2h-meter-title">Points &amp; Max Ceiling Race</div>' +
+            '<div class="h2h-dual-bar-row">' +
+              '<div style="display:flex;justify-content:space-between;font-size:0.72rem;font-weight:800;color:#1E3A8A;"><span>Current: ' + esc(myName) + ' ' + myR.points + '</span><span>' + esc(rvName) + ' ' + rvR.points + '</span></div>' +
+              '<div class="h2h-dual-track"><div class="h2h-dual-fill-you" style="width:' + myPtsPct + '%;"></div></div>' +
+              '<div class="h2h-dual-track"><div class="h2h-dual-fill-rival" style="width:' + rvPtsPct + '%;"></div></div>' +
+            '</div>' +
+            '<div class="h2h-dual-bar-row" style="margin-top:2px;">' +
+              '<div style="display:flex;justify-content:space-between;font-size:0.72rem;font-weight:800;color:var(--muted);"><span>Max: ' + myR.maxPossible + ' pts</span><span>' + rvR.maxPossible + ' pts</span></div>' +
+              '<div class="h2h-dual-track"><div class="h2h-dual-fill-you" style="width:' + myCeilPct + '%;opacity:0.75;"></div></div>' +
+              '<div class="h2h-dual-track"><div class="h2h-dual-fill-rival" style="width:' + rvCeilPct + '%;opacity:0.75;"></div></div>' +
+            '</div>' +
+          '</div>' +
+
+          '<div class="h2h-meter-card">' +
+            '<div class="h2h-meter-title">12-Team CFP Playoff Split</div>' +
+            '<div style="font-size:0.84rem;font-weight:800;color:var(--navy);">' +
+              h2h.cfpSameCount + ' Same &middot; ' + h2h.cfpDiffCount + ' Opposite <span style="font-size:0.74rem;color:var(--muted);font-weight:700;">(of 11 CFP)</span>' +
+            '</div>' +
+            '<div>' + cfpBadgeHtml + '</div>' +
+          '</div>' +
+        '</div>' +
+
+        // 3. BREAKDOWN TABS
+        '<div class="h2h-tabs" role="tablist">' +
+          '<button type="button" class="h2h-tab-btn ' + (compareActiveTab === "swings" ? "active" : "") + '" data-h2h-tab="swings">&#128293; Swing Games (' + h2h.upcomingSwings.length + ' Upcoming)</button>' +
+          '<button type="button" class="h2h-tab-btn ' + (compareActiveTab === "decided" ? "active" : "") + '" data-h2h-tab="decided">&#128202; Decided Splits (' + h2h.decidedSplits.length + ')</button>' +
+          '<button type="button" class="h2h-tab-btn ' + (compareActiveTab === "same" ? "active" : "") + '" data-h2h-tab="same">&#129309; Same Picks (' + h2h.samePicks.length + ')</button>' +
+          '<button type="button" class="h2h-tab-btn ' + (compareActiveTab === "all" ? "active" : "") + '" data-h2h-tab="all">&#127944; All 48</button>' +
+        '</div>' +
+
+        tabContentHtml;
+    }
+
+    // =========================================================================
     // 9D. SUPABASE LIVE CLOUD ENGINE + CLAIM MODAL (GRACEFUL OFFLINE FALLBACK)
     // =========================================================================
     function formatShortLocalTimestamp(isoStr) {
@@ -7614,6 +8355,7 @@
         GAME_KICKOFFS_UTC,
         TEAM_ESPN_IDS,
         getTeamLogoUrl,
+        computeHeadToHead,
         injectLogoBytes: (ck, bgHex, bytes, w, h) => {
           pdfLogoCache[ck + "|" + String(bgHex || "#FFFFFF").toUpperCase()] = { bytes, w: w || 56, h: h || 56 };
         }
