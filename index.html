@@ -1881,13 +1881,18 @@
       <div id="commWorkspace">
         <!-- Signed-in Cloud Bar -->
         <div id="commSignedInBar" class="card hidden" style="border:2px solid var(--green-border);background:var(--green-bg);">
-          <div class="card-body" style="padding:0.7rem 1rem;display:flex;align-items:center;justify-content:space-between;gap:0.65rem;flex-wrap:wrap;">
-            <div style="font-size:0.88rem;color:var(--green);font-weight:800;">
-              &#9989; Signed in as Commissioner: <span id="commSignedInEmail"></span> &middot; Live Cloud Sync Active
+          <div class="card-body" style="padding:0.7rem 1rem;display:flex;flex-direction:column;gap:0.45rem;">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:0.65rem;flex-wrap:wrap;">
+              <div style="font-size:0.88rem;color:var(--green);font-weight:800;">
+                &#9989; Signed in as Commissioner: <span id="commSignedInEmail"></span> &middot; Live Cloud Sync Active
+              </div>
+              <div style="display:flex;gap:0.45rem;flex-wrap:wrap;align-items:center;">
+                <button type="button" class="btn btn-navy btn-sm" id="commOpenSetPwdBtn">&#128273; Set / Change Password</button>
+                <button type="button" class="btn btn-outline btn-sm" id="commSignOutBtn">Sign Out</button>
+              </div>
             </div>
-            <div style="display:flex;gap:0.45rem;flex-wrap:wrap;align-items:center;">
-              <button type="button" class="btn btn-navy btn-sm" id="commOpenSetPwdBtn">&#128273; Set / Change Password</button>
-              <button type="button" class="btn btn-outline btn-sm" id="commSignOutBtn">Sign Out</button>
+            <div id="commFairPlayBadge" style="display:inline-flex;align-items:center;gap:0.4rem;padding:0.32rem 0.65rem;border-radius:8px;background:#0B1F3A;color:#F2C94C;font-size:0.76rem;font-weight:800;align-self:flex-start;">
+              &#128737;&#65039; Fair-Play Lock Active: Commissioners cannot edit or unlock their own bracket (Co-Commissioner only).
             </div>
           </div>
         </div>
@@ -3027,6 +3032,13 @@
 
     function canActAsCommissioner() {
       return cloudEnabled ? isCommAuthed : true;
+    }
+
+    function isOwnCommissionerPlayer(player) {
+      if (!cloudEnabled || !isCommAuthed || !authUser || !authUser.email || !player) return false;
+      const myEmail = authUser.email.trim().toLowerCase();
+      const info = playerContactsMap[player.id];
+      return Boolean(info && info.email && info.email.trim().toLowerCase() === myEmail);
     }
 
     function isGameLockedForPlayer(gameId) {
@@ -4191,7 +4203,9 @@
                   claim_denied: "Claim Denied",
                   roster_unlocked: "Roster Unlocked",
                   roster_locked: "Roster Re-Locked",
-                  roster_edited_and_relocked: "Edited & Re-Locked"
+                  roster_edited_and_relocked: "Edited & Re-Locked",
+                  player_added_by_comm: "Added by Comm",
+                  player_updated_by_comm: "Edited by Comm"
                 };
                 const badgeCls = (ev.action === "claim_approved" || ev.action === "roster_edited_and_relocked")
                   ? "claimed"
@@ -4288,33 +4302,39 @@
                 ? '<span class="claim-badge claimed">&#10003; Claimed</span>'
                 : ('<span class="claim-badge unclaimed">Unclaimed' + (code ? (' · ' + esc(code)) : '') + '</span>'))
             : "";
+          const isOwnComm = inCloud && isOwnCommissionerPlayer(p);
           const unlockPill = (inCloud && p.roster_unlocked)
             ? '<span class="claim-badge pending">&#128275; Unlocked (1 Edit)</span>'
             : "";
-          const unlockBtn = inCloud
-            ? (p.roster_unlocked
-                ? '<button type="button" class="btn btn-outline btn-sm" data-toggle-unlock="' + esc(p.id) + '" data-unlock-next="0" title="Re-lock submitted picks">&#128274; Re-Lock</button>'
-                : '<button type="button" class="btn btn-outline btn-sm" data-toggle-unlock="' + esc(p.id) + '" data-unlock-next="1" title="Approve 1 edit to submitted picks (auto-relocks on save)">&#128275; Unlock 1 Edit</button>')
-            : "";
-          const claimBtns = inCloud
-            ? (p.is_claimed
-                ? '<button type="button" class="btn btn-outline btn-sm" data-reset-claim="' + esc(p.id) + '" title="Reset PIN and generate a fresh Claim Code">&#8634; Reset Claim</button>'
-                : (code
-                    ? '<button type="button" class="btn btn-gold btn-sm" data-text-claim="' + esc(p.id) + '" title="Text 1-Tap Claim Link">&#128241; Text Claim Link</button>' +
-                      '<button type="button" class="btn btn-outline btn-sm" data-copy-claim="' + esc(p.id) + '" title="Copy 1-Tap Claim Link">&#128273; Claim Link</button>'
-                    : ''))
-            : "";
+          const actionsHtml = isOwnComm
+            ? '<span class="claim-badge" style="background:#0B1F3A;color:#F2C94C;border:1px solid #D4AF37;padding:0.25rem 0.55rem;">&#128737;&#65039; Self-Edit Locked (Co-Comm Only)</span>' +
+              '<button type="button" class="btn btn-outline btn-sm" data-comm-pdf="' + esc(p.id) + '" title="Download 1-Page Bracket PDF">&#128196; PDF</button>' +
+              '<button type="button" class="btn btn-outline btn-sm" data-comm-send="' + esc(p.id) + '" title="Text or Email Link / PDF">&#128228; Share</button>'
+            : (
+                (inCloud
+                  ? (p.is_claimed
+                      ? '<button type="button" class="btn btn-outline btn-sm" data-reset-claim="' + esc(p.id) + '" title="Reset PIN and generate a fresh Claim Code">&#8634; Reset Claim</button>'
+                      : (code
+                          ? '<button type="button" class="btn btn-gold btn-sm" data-text-claim="' + esc(p.id) + '" title="Text 1-Tap Claim Link">&#128241; Text Claim Link</button>' +
+                            '<button type="button" class="btn btn-outline btn-sm" data-copy-claim="' + esc(p.id) + '" title="Copy 1-Tap Claim Link">&#128273; Claim Link</button>'
+                          : ''))
+                  : '') +
+                (inCloud
+                  ? (p.roster_unlocked
+                      ? '<button type="button" class="btn btn-outline btn-sm" data-toggle-unlock="' + esc(p.id) + '" data-unlock-next="0" title="Re-lock submitted picks">&#128274; Re-Lock</button>'
+                      : '<button type="button" class="btn btn-outline btn-sm" data-toggle-unlock="' + esc(p.id) + '" data-unlock-next="1" title="Approve 1 edit to submitted picks (auto-relocks on save)">&#128275; Unlock 1 Edit</button>')
+                  : '') +
+                '<button type="button" class="btn btn-outline btn-sm" data-comm-send="' + esc(p.id) + '" title="Text or Email Link / PDF">&#128228; Send</button>' +
+                '<button type="button" class="btn btn-outline btn-sm" data-edit-player="' + esc(p.id) + '">&#9999;&#65039; Edit</button>' +
+                '<button type="button" class="btn btn-danger btn-sm" data-del-player="' + esc(p.id) + '">Delete</button>'
+              );
           return '<div class="player-manage-row">' +
             '<div class="pm-info">' +
               '<strong>' + esc(p.name) + claimPill + unlockPill + contactIcons + '</strong>' +
               '<span>Bowls: ' + bCount + '/37 · CFP: ' + cCount + '/11 · Champ: ' + esc((p.cfp && p.cfp.champion) || "—") + ' · TB: ' + (tbVal != null ? esc(tbVal) : "—") + '</span>' +
             '</div>' +
             '<div class="pm-actions">' +
-              claimBtns +
-              unlockBtn +
-              '<button type="button" class="btn btn-outline btn-sm" data-comm-send="' + esc(p.id) + '" title="Text or Email Link / PDF">&#128228; Send</button>' +
-              '<button type="button" class="btn btn-outline btn-sm" data-edit-player="' + esc(p.id) + '">&#9999;&#65039; Edit</button>' +
-              '<button type="button" class="btn btn-danger btn-sm" data-del-player="' + esc(p.id) + '">Delete</button>' +
+              actionsHtml +
             '</div>' +
           '</div>';
         }).join("");
@@ -4353,6 +4373,10 @@
         if (!cloudEnabled) ensureEditablePool();
         editingPlayerId = playerId || null;
         const existing = playerId ? allManagedPlayers().find(p => p.id === playerId) : null;
+        if (existing && isOwnCommissionerPlayer(existing)) {
+          showToast("Integrity Lock: Commissioners cannot edit their own bracket — ask your Co-Commissioner!");
+          return;
+        }
         draftPlayer = existing ? clone(existing) : {
           id: cloudEnabled ? null : ("p_" + Date.now()),
           name: "",
@@ -4836,6 +4860,11 @@
             await refreshCloudState();
             showToast("Reset claim for " + target.name + "! New code: " + (data && data.claim_code ? data.claim_code : ""));
           } catch (err) { showToast(err.message || "Could not reset claim."); }
+          return;
+        }
+        const commPdfBtn = e.target.closest("[data-comm-pdf]");
+        if (commPdfBtn) {
+          triggerPlayerPdf(commPdfBtn.dataset.commPdf, false);
           return;
         }
         const sendBtn = e.target.closest("[data-comm-send]");
