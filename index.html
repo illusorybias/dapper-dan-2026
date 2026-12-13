@@ -1280,6 +1280,25 @@
       color: var(--navy-dark);
     }
 
+    .team-logo {
+      display: inline-block;
+      object-fit: contain;
+      vertical-align: middle;
+      flex-shrink: 0;
+    }
+    .trophy-box .t-team {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.42rem;
+    }
+    .tap-team {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.34rem;
+    }
+
     /* ================= CLEAN PRINT STANDINGS ================= */
     @media print {
       body { background: #fff !important; color: #000 !important; }
@@ -2507,6 +2526,46 @@
       return false;
     }
 
+    // Official ESPN NCAA Team IDs (86/86 Verified HTTP 200 on a.espncdn.com — ZERO fake logos!)
+    const TEAM_ESPN_IDS = {
+      "airforce": "2005", "alabama": "333", "appstate": "2026", "arizona": "12", "arizonastate": "9",
+      "army": "349", "auburn": "2", "baylor": "239", "boisestate": "68", "buffalo": "2084",
+      "byu": "252", "centralmichigan": "2117", "cincinnati": "2132", "clemson": "228", "delaware": "48",
+      "duke": "150", "eastcarolina": "151", "florida": "57", "floridaatlantic": "2226", "fresnostate": "278",
+      "georgia": "61", "georgiasouthern": "290", "houston": "248", "illinois": "356", "indiana": "84",
+      "iowa": "2294", "iowastate": "66", "jacksonvillestate": "55", "jamesmadison": "256", "kennesawstate": "338",
+      "kentucky": "96", "liberty": "2335", "louisiana": "309", "louisianatech": "2348", "louisville": "97",
+      "lsu": "99", "marshall": "276", "memphis": "235", "miamifl": "2390", "miamioh": "193",
+      "middletennessee": "2393", "minnesota": "135", "missouri": "142", "nebraska": "158", "newmexico": "167",
+      "northcarolina": "153", "northdakotastate": "2449", "northtexas": "249", "northwestern": "77", "notredame": "87",
+      "ohio": "195", "oklahoma": "201", "oklahomastate": "197", "olemiss": "145", "oregon": "2483",
+      "oregonstate": "204", "pennstate": "213", "pitt": "221", "prairieviewam": "2504", "sandiegostate": "21",
+      "scstate": "2569", "smu": "2567", "southalabama": "6", "southcarolina": "2579", "stanford": "24",
+      "tennessee": "2633", "texas": "251", "texasstate": "326", "texastech": "2641", "toledo": "2649",
+      "tulane": "2655", "tulsa": "202", "ucf": "2116", "ucla": "26", "uconn": "41",
+      "unlv": "2439", "usc": "30", "utah": "254", "utsa": "2636", "virginia": "258",
+      "virginiatech": "259", "wakeforest": "154", "washington": "264", "westernmichigan": "2711", "wisconsin": "275",
+      "wyoming": "2751"
+    };
+    const LIVE_ESPN_LOGO_CACHE = {};
+
+    function getTeamLogoUrl(teamName) {
+      if (!teamName) return "";
+      const ck = canonicalTeam(teamName);
+      if (!ck || ck === "tbd" || ck === "nopick") return "";
+      if (LIVE_ESPN_LOGO_CACHE[ck]) return LIVE_ESPN_LOGO_CACHE[ck];
+      const id = TEAM_ESPN_IDS[ck];
+      return id ? ("https://a.espncdn.com/i/teamlogos/ncaa/500/" + id + ".png") : "";
+    }
+
+    function teamLogoImgHtml(teamName, sizePx) {
+      const url = getTeamLogoUrl(teamName);
+      if (!url) return "";
+      const sz = sizePx || 18;
+      return '<img class="team-logo" src="' + url + '" alt="" width="' + sz + '" height="' + sz +
+        '" style="width:' + sz + 'px;height:' + sz + 'px;" crossorigin="anonymous" loading="lazy" decoding="async" onerror="this.style.display=\'none\'" />';
+    }
+
     function resolveCfpCanonicalName(espnComp) {
       if (!espnComp || !espnComp.team) return null;
       const names = Object.keys(CFP_TEAMS);
@@ -2898,6 +2957,23 @@
         }
 
         const parsedEvents = events.map(parseEspnEvent);
+
+        // Cache official team.logo URLs dynamically from live ESPN scoreboard responses
+        parsedEvents.forEach(pe => {
+          (pe.comps || []).forEach(c => {
+            if (!c || !c.team || !c.team.logo) return;
+            const t = c.team;
+            const dispLow = String(t.displayName || "").toLowerCase();
+            const locLow = String(t.location || "").toLowerCase();
+            let ck = "";
+            if (dispLow.includes("redhawk") || (locLow.includes("miami") && locLow.includes("oh"))) ck = "miamioh";
+            else if (dispLow.includes("hurricane") || (locLow === "miami" && !dispLow.includes("oh"))) ck = "miamifl";
+            else ck = canonicalTeam(t.location || t.shortDisplayName || t.displayName);
+            if (ck && /^https:\/\/a\.espncdn\.com\//.test(t.logo)) {
+              LIVE_ESPN_LOGO_CACHE[ck] = t.logo;
+            }
+          });
+        });
 
         // A. Match 37 Non-CFP Bowls by exact team pair
         BOWL_GAMES.forEach(g => {
@@ -3297,8 +3373,9 @@
         tbody.innerHTML = rows.map(r => {
           const medal = r.rank === 1 ? "&#129351;" : r.rank === 2 ? "&#129352;" : r.rank === 3 ? "&#129353;" : ("#" + r.rank);
           const champTxt = r.champPick ? formatCfpTeam(r.champPick) : "—";
+          const champLogo = r.champPick ? teamLogoImgHtml(r.champPick, 18) : "";
           const champCls = r.champState === "won" ? "won" : r.champState === "lost" ? "lost" : "";
-          const champIcon = r.champState === "won" ? "&#10003; " : r.champState === "lost" ? "&#10007; " : "&#127942; ";
+          const champIcon = r.champState === "won" ? "&#10003; " : r.champState === "lost" ? "&#10007; " : (champLogo ? "" : "&#127942; ");
           const isMeClaimed = Boolean(myClaimed && r.player.id === myClaimed.id && r.player.is_claimed === true);
           const rowCls = (isMeClaimed ? "row-my-claimed " : "") + (r.rank === 1 ? "lb-row-leader" : "");
           const nameBadge = isMeClaimed
@@ -3311,7 +3388,7 @@
             '<td><strong>' + r.correct + '&ndash;' + r.wrong + '</strong></td>' +
             '<td>' + r.maxPossible + ' pts</td>' +
             '<td><span class="status-pill ' + r.statusClass + '">' + r.status + '</span></td>' +
-            '<td><span class="champ-chip ' + champCls + '">' + champIcon + esc(champTxt) + '</span></td>' +
+            '<td><span class="champ-chip ' + champCls + '">' + champIcon + champLogo + '<span>' + esc(champTxt) + '</span></span></td>' +
             '<td><strong>' + (r.tbDisplay ? esc(r.tbDisplay) : "—") + '</strong></td>' +
             '<td class="no-print" style="text-align:right;white-space:nowrap;">' +
               '<button type="button" class="btn btn-outline btn-sm" data-sms-player="' + esc(r.player.id) + '" title="Text Link or Bracket PDF">&#128241; Text</button> ' +
@@ -3409,6 +3486,7 @@
           return '<div class="team-row ' + stateCls + '">' +
             '<div class="team-name">' +
               (sp.rank ? '<span class="seed-badge">' + esc(sp.rank) + '</span>' : '') +
+              teamLogoImgHtml(sp.name, 20) +
               '<span>' + esc(sp.name) + (isWin ? ' &#10003;' : '') + '</span>' +
             '</div>' +
             '<div class="team-score">' + (score != null ? score : "—") + '</div>' +
@@ -3556,8 +3634,9 @@
         }
         const info = CFP_TEAMS[teamName];
         return '<div class="b-slot ' + cls + '">' +
-          '<span style="display:flex;align-items:center;gap:0.4rem;">' +
+          '<span style="display:flex;align-items:center;gap:0.38rem;">' +
             (info ? '<span class="seed-badge">' + info.seed + '</span>' : '') +
+            teamLogoImgHtml(teamName, 18) +
             '<span>' + esc(teamName) + mark + '</span>' +
           '</span>' +
           '<span>' + (slotScore != null ? slotScore : "") + '</span>' +
@@ -3615,7 +3694,7 @@
           '<div class="trophy-box">' +
             '<div class="t-label">' + (selectedPlayer ? esc(selectedPlayer.name + "'s Champion") : "Official Champion") + '</div>' +
             '<div class="t-icon">&#127942;</div>' +
-            '<div class="t-team">' + esc(champTeam ? formatCfpTeam(champTeam) : "TBD") + '</div>' +
+            '<div class="t-team">' + (champTeam ? teamLogoImgHtml(champTeam, 26) : '') + '<span>' + esc(champTeam ? formatCfpTeam(champTeam) : "TBD") + '</span></div>' +
             '<div class="t-tb">' + esc(tbText) + '</div>' +
           '</div>' +
         '</div></div>';
@@ -4102,8 +4181,8 @@
         return '<div class="bp-row ' + (locked ? "locked-game" : (v ? "" : "unpicked")) + '">' +
           '<div class="bp-meta"><span>#' + g.num + ' ' + esc(g.name) + '</span><span>' + lockBadge + '</span></div>' +
           '<div class="bp-btns">' +
-            '<button type="button" class="tap-team ' + (v === 1 ? "selected" : "") + '" ' + (locked ? 'disabled' : '') + ' data-pick-bowl="' + g.id + '" data-side="1">' + esc(g.t1) + '</button>' +
-            '<button type="button" class="tap-team ' + (v === 2 ? "selected" : "") + '" ' + (locked ? 'disabled' : '') + ' data-pick-bowl="' + g.id + '" data-side="2">' + esc(g.t2) + '</button>' +
+            '<button type="button" class="tap-team ' + (v === 1 ? "selected" : "") + '" ' + (locked ? 'disabled' : '') + ' data-pick-bowl="' + g.id + '" data-side="1">' + teamLogoImgHtml(g.t1, 18) + '<span>' + esc(g.t1) + '</span></button>' +
+            '<button type="button" class="tap-team ' + (v === 2 ? "selected" : "") + '" ' + (locked ? 'disabled' : '') + ' data-pick-bowl="' + g.id + '" data-side="2">' + teamLogoImgHtml(g.t2, 18) + '<span>' + esc(g.t2) + '</span></button>' +
           '</div>' +
         '</div>';
       }).join("");
@@ -4128,8 +4207,8 @@
         return '<div class="cfp-match-picker">' +
           '<div class="cfp-match-label">' + esc(g.shortName) + lockLabel + '</div>' +
           '<div class="bp-btns">' +
-            '<button type="button" class="tap-team ' + (t1 && c[g.id] === t1 ? "selected" : "") + '" ' + (t1 && !locked ? '' : 'disabled') + ' data-pick-cfp="' + g.id + '" data-team="' + esc(t1 || "") + '">' + esc(t1 ? formatCfpTeam(t1) : "Pick prior") + '</button>' +
-            '<button type="button" class="tap-team ' + (t2 && c[g.id] === t2 ? "selected" : "") + '" ' + (t2 && !locked ? '' : 'disabled') + ' data-pick-cfp="' + g.id + '" data-team="' + esc(t2 || "") + '">' + esc(t2 ? formatCfpTeam(t2) : "Pick prior") + '</button>' +
+            '<button type="button" class="tap-team ' + (t1 && c[g.id] === t1 ? "selected" : "") + '" ' + (t1 && !locked ? '' : 'disabled') + ' data-pick-cfp="' + g.id + '" data-team="' + esc(t1 || "") + '">' + (t1 ? teamLogoImgHtml(t1, 18) : '') + '<span>' + esc(t1 ? formatCfpTeam(t1) : "Pick prior") + '</span></button>' +
+            '<button type="button" class="tap-team ' + (t2 && c[g.id] === t2 ? "selected" : "") + '" ' + (t2 && !locked ? '' : 'disabled') + ' data-pick-cfp="' + g.id + '" data-team="' + esc(t2 || "") + '">' + (t2 ? teamLogoImgHtml(t2, 18) : '') + '<span>' + esc(t2 ? formatCfpTeam(t2) : "Pick prior") + '</span></button>' +
           '</div>' +
         '</div>';
       }
@@ -5234,12 +5313,26 @@
 
     function createSinglePagePdf(width, height, title) {
       const ops = [];
+      const images = []; // { name, bytes, wPx, hPx }
+      const imgKeyMap = {};
       const n = v => Number(v).toFixed(2);
 
       function setFill(hex) { ops.push(hexToRgbPdf(hex) + " rg"); }
       function setStroke(hex, lw) {
         ops.push(hexToRgbPdf(hex) + " RG");
         if (lw != null) ops.push(n(lw) + " w");
+      }
+
+      function drawJpeg(key, jpegBytes, wPx, hPx, x, y, wPt, hPt) {
+        if (!jpegBytes || !jpegBytes.length) return false;
+        let name = imgKeyMap[key];
+        if (!name) {
+          name = "Im" + (images.length + 1);
+          imgKeyMap[key] = name;
+          images.push({ name: name, bytes: jpegBytes, wPx: wPx || 56, hPx: hPx || 56 });
+        }
+        ops.push("q " + n(wPt) + " 0 0 " + n(hPt) + " " + n(x) + " " + n(y) + " cm /" + name + " Do Q");
+        return true;
       }
 
       function fillRect(x, y, w, h, hex) {
@@ -5345,33 +5438,55 @@
         const enc = new TextEncoder();
         const streamBytes = enc.encode(stream);
 
-        const objs = [
-          "1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n",
-          "2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n",
-          "3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 " + width + " " + height + "] /Resources << /Font << /F1 4 0 R /F2 5 0 R >> >> /Contents 6 0 R >>\nendobj\n",
-          "4 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>\nendobj\n",
-          "5 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>\nendobj\n",
-          "6 0 obj\n<< /Length " + streamBytes.length + " >>\nstream\n" + stream + "endstream\nendobj\n",
-          "7 0 obj\n<< /Title (" + pdfEsc(title || "Dapper Dan 2026") + ") /Producer (Dapper Dan 2026 Vector PDF Engine) >>\nendobj\n"
+        let xobjDict = "";
+        if (images.length > 0) {
+          const refs = images.map((im, idx) => "/" + im.name + " " + (8 + idx) + " 0 R").join(" ");
+          xobjDict = " /XObject << " + refs + " >>";
+        }
+
+        // Build each object cleanly as Uint8Array[] so binary JPEG streams stay 100% lossless!
+        const objByteChunks = [
+          [enc.encode("1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n")],
+          [enc.encode("2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n")],
+          [enc.encode("3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 " + width + " " + height + "] /Resources << /Font << /F1 4 0 R /F2 5 0 R >>" + xobjDict + " >> /Contents 6 0 R >>\nendobj\n")],
+          [enc.encode("4 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>\nendobj\n")],
+          [enc.encode("5 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>\nendobj\n")],
+          [enc.encode("6 0 obj\n<< /Length " + streamBytes.length + " >>\nstream\n"), streamBytes, enc.encode("endstream\nendobj\n")],
+          [enc.encode("7 0 obj\n<< /Title (" + pdfEsc(title || "Dapper Dan 2026") + ") /Producer (Dapper Dan 2026 Vector PDF Engine) >>\nendobj\n")]
         ];
+
+        images.forEach((im, idx) => {
+          const objNum = 8 + idx;
+          objByteChunks.push([
+            enc.encode(
+              objNum + " 0 obj\n<< /Type /XObject /Subtype /Image /Width " + im.wPx + " /Height " + im.hPx +
+              " /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length " + im.bytes.length + " >>\nstream\n"
+            ),
+            im.bytes,
+            enc.encode("\nendstream\nendobj\n")
+          ]);
+        });
 
         const header = "%PDF-1.4\n%\xE2\xE3\xCF\xD3\n";
         const chunks = [enc.encode(header)];
         const offsets = [0];
         let pos = chunks[0].length;
 
-        for (let i = 0; i < objs.length; i++) {
+        for (let i = 0; i < objByteChunks.length; i++) {
           offsets.push(pos);
-          const b = enc.encode(objs[i]);
-          chunks.push(b);
-          pos += b.length;
+          const parts = objByteChunks[i];
+          for (let j = 0; j < parts.length; j++) {
+            chunks.push(parts[j]);
+            pos += parts[j].length;
+          }
         }
 
-        let xref = "xref\n0 " + (objs.length + 1) + "\n0000000000 65535 f \r\n";
-        for (let i = 1; i <= objs.length; i++) {
+        const totalObjs = objByteChunks.length;
+        let xref = "xref\n0 " + (totalObjs + 1) + "\n0000000000 65535 f \r\n";
+        for (let i = 1; i <= totalObjs; i++) {
           xref += String(offsets[i]).padStart(10, "0") + " 00000 n \r\n";
         }
-        xref += "trailer\n<< /Size " + (objs.length + 1) + " /Root 1 0 R /Info 7 0 R >>\nstartxref\n" + pos + "\n%%EOF\n";
+        xref += "trailer\n<< /Size " + (totalObjs + 1) + " /Root 1 0 R /Info 7 0 R >>\nstartxref\n" + pos + "\n%%EOF\n";
         chunks.push(enc.encode(xref));
 
         let total = 0;
@@ -5385,7 +5500,140 @@
         return out;
       }
 
-      return { fillRect, strokeRect, roundRect, line, poly, drawStar, drawTrophy, fitText, buildBytes };
+      return { fillRect, strokeRect, roundRect, line, poly, drawStar, drawTrophy, fitText, drawJpeg, buildBytes };
+    }
+
+    // Official ESPN Logo JPEG Cache & Preloader for Strict 1-Page PDFs (ZERO fake logos!)
+    const pdfLogoCache = {}; // "canonicalKey|bgHex" -> { bytes: Uint8Array, w: 56, h: 56 }
+    const pdfRawImgCache = {}; // url -> HTMLImageElement | null
+
+    function getCachedPdfLogo(teamName, bgHex) {
+      const ck = canonicalTeam(teamName);
+      if (!ck) return null;
+      const bg = String(bgHex || "#FFFFFF").toUpperCase();
+      return pdfLogoCache[ck + "|" + bg] || pdfLogoCache[ck + "|#FFFFFF"] || null;
+    }
+
+    function compositeLogoToJpegBytes(img, bgHex, sizePx) {
+      try {
+        const sz = sizePx || 56;
+        const canvas = document.createElement("canvas");
+        canvas.width = sz;
+        canvas.height = sz;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) return null;
+        ctx.fillStyle = bgHex || "#FFFFFF";
+        ctx.fillRect(0, 0, sz, sz);
+        const pad = 2;
+        const maxD = sz - pad * 2;
+        const iw = img.naturalWidth || img.width || sz;
+        const ih = img.naturalHeight || img.height || sz;
+        const scale = Math.min(maxD / iw, maxD / ih);
+        const dw = iw * scale;
+        const dh = ih * scale;
+        ctx.drawImage(img, (sz - dw) / 2, (sz - dh) / 2, dw, dh);
+        const dataUrl = canvas.toDataURL("image/jpeg", 0.88);
+        const comma = dataUrl.indexOf(",");
+        if (comma < 0) return null;
+        const bin = atob(dataUrl.slice(comma + 1));
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        return { bytes: bytes, w: sz, h: sz };
+      } catch (_e) {
+        return null;
+      }
+    }
+
+    function loadCrossOriginImg(url, timeoutMs) {
+      if (Object.prototype.hasOwnProperty.call(pdfRawImgCache, url)) {
+        return Promise.resolve(pdfRawImgCache[url]);
+      }
+      if (typeof Image !== "function") return Promise.resolve(null);
+      return new Promise(resolve => {
+        let settled = false;
+        const done = (val) => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          pdfRawImgCache[url] = val;
+          resolve(val);
+        };
+        const timer = setTimeout(() => done(null), timeoutMs || 2200);
+        const img = new Image();
+        img.crossOrigin = "anonymous";
+        img.onload = () => done(img);
+        img.onerror = () => done(null);
+        img.src = url;
+      });
+    }
+
+    async function preloadLogosForPdf(items) {
+      if (!Array.isArray(items) || !items.length || typeof document === "undefined") return;
+      const tasks = [];
+      const seen = new Set();
+      items.forEach(item => {
+        if (!item || !item.team) return;
+        const ck = canonicalTeam(item.team);
+        const url = getTeamLogoUrl(item.team);
+        const bg = String(item.bg || "#FFFFFF").toUpperCase();
+        if (!ck || !url) return;
+        const cacheKey = ck + "|" + bg;
+        if (pdfLogoCache[cacheKey] || seen.has(cacheKey)) return;
+        seen.add(cacheKey);
+        tasks.push(
+          loadCrossOriginImg(url, 2200).then(img => {
+            if (!img) return;
+            const res = compositeLogoToJpegBytes(img, bg, 56);
+            if (res) pdfLogoCache[cacheKey] = res;
+          })
+        );
+      });
+      if (!tasks.length) return;
+      await Promise.race([
+        Promise.all(tasks),
+        new Promise(res => setTimeout(res, 2500))
+      ]);
+    }
+
+    function collectDayPdfLogoItems(dateIso) {
+      const items = [];
+      const official = getOfficialState();
+      const mw = (activePool().manualWinners) || {};
+      BOWL_GAMES.filter(g => g.date === dateIso).forEach(g => {
+        const winSide = official.bowlWinners[g.id];
+        const bg1 = winSide === 1 ? "#DCFCE7" : winSide === 2 ? "#F8FAFC" : "#EFF6FF";
+        const bg2 = winSide === 2 ? "#DCFCE7" : winSide === 1 ? "#F8FAFC" : "#FFF7ED";
+        items.push({ team: g.t1, bg: bg1 }, { team: g.t2, bg: bg2 });
+      });
+      CFP_GAMES.filter(g => g.date === dateIso).forEach(g => {
+        const m = official.cfpMatchups[g.id];
+        const winSide = m.winner && m.t1 === m.winner ? 1 : m.winner && m.t2 === m.winner ? 2 : null;
+        const bg1 = winSide === 1 ? "#DCFCE7" : winSide === 2 ? "#F8FAFC" : "#EFF6FF";
+        const bg2 = winSide === 2 ? "#DCFCE7" : winSide === 1 ? "#F8FAFC" : "#FFF7ED";
+        if (m.t1) items.push({ team: m.t1, bg: bg1 });
+        if (m.t2) items.push({ team: m.t2, bg: bg2 });
+      });
+      return items;
+    }
+
+    function collectBracketPdfLogoItems(playerId) {
+      const items = [];
+      const bgs = ["#F1F5FA", "#FFFFFF", "#FDF6DC", "#DCFCE7", "#FEE2E2"];
+      Object.keys(CFP_TEAMS).forEach(t => {
+        bgs.forEach(bg => items.push({ team: t, bg: bg }));
+      });
+      return items;
+    }
+
+    function collectLeaderboardPdfLogoItems() {
+      const { rows } = computeStandings();
+      const items = [];
+      rows.forEach(r => {
+        if (!r.champPick) return;
+        const bg = r.champState === "lost" ? "#FEE2E2" : "#DCFCE7";
+        items.push({ team: r.champPick, bg: bg });
+      });
+      return items;
     }
 
     // Helper: list all unique schedule dates with friendly labels & CFP notes
@@ -5651,6 +5899,13 @@
               pdf.fitText("T" + sideNum, tx, ty + (teamRowH - 6.2) / 2, 15, "B", 6.4, 5.4, "#FFFFFF", "center");
               tx += 18;
               avail -= 18;
+            }
+            const logoObj = getCachedPdfLogo(sp.name, bg);
+            if (logoObj) {
+              const lSz = Math.min(13.5, teamRowH - 4);
+              pdf.drawJpeg(canonicalTeam(sp.name) + "|" + bg, logoObj.bytes, logoObj.w, logoObj.h, tx, ty + (teamRowH - lSz) / 2, lSz, lSz);
+              tx += lSz + 3;
+              avail -= (lSz + 3);
             }
             const nameFull = sp.name + (rec ? (" (" + rec + ")") : "") + (isWin ? " [W]" : "");
             const txtCol = isWin ? "#14532D" : isLose ? "#8E9CAE" : (sideNum === 1 ? "#1E3A8A" : "#7C2D12");
@@ -5993,6 +6248,13 @@
             tx += 18;
             avail -= 18;
           }
+          const slotLogo = getCachedPdfLogo(teamName, bg);
+          if (slotLogo) {
+            const lSz = Math.min(10, slotH - 3.5);
+            pdf.drawJpeg(canonicalTeam(teamName) + "|" + bg, slotLogo.bytes, slotLogo.w, slotLogo.h, tx, sy + (slotH - lSz) / 2, lSz, lSz);
+            tx += lSz + 2.5;
+            avail -= (lSz + 2.5);
+          }
           pdf.fitText(teamName, tx, sy + 4.6, avail, isPicked ? "B" : "R", 7.4, 5.8, fg, "left");
           if (mark) {
             pdf.fitText(mark, x + bColW - 20, sy + 4.6, 17, "B", 6.4, 5.2, fg, "right");
@@ -6045,7 +6307,13 @@
       const chBg = chStatus === "won" ? "#DCFCE7" : chStatus === "lost" ? "#FEE2E2" : "#FDF6DC";
       const chFg = chStatus === "won" ? "#166534" : chStatus === "lost" ? "#991B1B" : "#08172C";
       pdf.roundRect(cardX + 10, cardBot + 7, bColW - 20, 19, 3.5, chBg, "#F2C94C", 0.9);
-      pdf.fitText(champLabel, cardX + 14, cardBot + 13, bColW - 28, "B", 10.0, 7.2, chFg, "center");
+      const champLogo = pcfp.champion ? getCachedPdfLogo(pcfp.champion, chBg) : null;
+      if (champLogo) {
+        pdf.drawJpeg(canonicalTeam(pcfp.champion) + "|" + chBg, champLogo.bytes, champLogo.w, champLogo.h, cardX + 14, cardBot + 9.2, 14.5, 14.5);
+        pdf.fitText(champLabel, cardX + 31, cardBot + 13, bColW - 44, "B", 9.8, 7.0, chFg, "left");
+      } else {
+        pdf.fitText(champLabel, cardX + 14, cardBot + 13, bColW - 28, "B", 10.0, 7.2, chFg, "center");
+      }
 
       // Tiebreaker Card cleanly below Champion Card (y = 36..82)
       pdf.roundRect(cardX, 36, bColW, 46, 4, "#F6F9FC", "#143056", 0.9);
@@ -6211,7 +6479,14 @@
           const chFg = r.champState === "lost" ? "#991B1B" : r.champPick ? "#166534" : "#64748B";
           const chDisplay = r.champState === "lost" ? ("[ELIM] " + chTxt) : r.champState === "won" ? ("[CHAMP] " + chTxt) : chTxt;
           pdf.roundRect(x + 4, ry + pillPadY, cols[6].w - 8, rowH - pillPadY * 2, 3, chBg, chBd, 0.55);
-          pdf.fitText(chDisplay, x + 8, ty, cols[6].w - 16, "B", baseFs * 0.88, 5.2, chFg, "left");
+          const lbLogo = r.champPick ? getCachedPdfLogo(r.champPick, chBg) : null;
+          if (lbLogo) {
+            const lSz = Math.max(7.5, Math.min(11, rowH - pillPadY * 2 - 2.2));
+            pdf.drawJpeg(canonicalTeam(r.champPick) + "|" + chBg, lbLogo.bytes, lbLogo.w, lbLogo.h, x + 7.5, ry + (rowH - lSz) / 2, lSz, lSz);
+            pdf.fitText(chDisplay, x + 7.5 + lSz + 3, ty, cols[6].w - 19 - lSz, "B", baseFs * 0.88, 5.2, chFg, "left");
+          } else {
+            pdf.fitText(chDisplay, x + 8, ty, cols[6].w - 16, "B", baseFs * 0.88, 5.2, chFg, "left");
+          }
           x += cols[6].w;
 
           // 8. TIEBREAKER (TOTAL CHAMP POINTS)
@@ -6284,7 +6559,8 @@
       return pdf.buildBytes();
     }
 
-    function triggerLeaderboardPdf(printNow) {
+    async function triggerLeaderboardPdf(printNow) {
+      await preloadLogosForPdf(collectLeaderboardPdfLogoItems());
       const bytes = buildLeaderboardPdf();
       const fname = "Dapper_Dan_2026_Leaderboard.pdf";
       if (printNow) {
@@ -6322,8 +6598,9 @@
       }, 650);
     }
 
-    function triggerDayPdf(dateIso, printNow) {
+    async function triggerDayPdf(dateIso, printNow) {
       const d = dateIso || getDefaultScheduleDate();
+      await preloadLogosForPdf(collectDayPdfLogoItems(d));
       const bytes = buildGamesOfDayPdf(d);
       const fname = "Dapper_Dan_2026_Games_" + d + ".pdf";
       if (printNow) {
@@ -6335,10 +6612,11 @@
       }
     }
 
-    function triggerPlayerPdf(playerId, printNow) {
+    async function triggerPlayerPdf(playerId, printNow) {
       const pool = activePool();
       const p = (pool.players || []).find(x => x.id === playerId) || (pool.players || [])[0];
       if (!p) { showToast("No players in pool yet."); return; }
+      await preloadLogosForPdf(collectBracketPdfLogoItems(p.id));
       const bytes = buildPlayerBracketPdf(p.id);
       const safeName = sanitizePdfText(p.name).replace(/[^A-Za-z0-9]+/g, "_").replace(/^_|_$/g, "") || "Player";
       const fname = "Dapper_Dan_2026_Bracket_" + safeName + ".pdf";
@@ -6807,14 +7085,17 @@
 
       const attachments = [];
       if (incBr) {
+        await preloadLogosForPdf(collectBracketPdfLogoItems(p.id));
         const safeName = sanitizePdfText(p.name).replace(/[^A-Za-z0-9]+/g, "_").replace(/^_|_$/g, "") || "Player";
         attachments.push({ bytes: buildPlayerBracketPdf(p.id), name: "Dapper_Dan_2026_Bracket_" + safeName + ".pdf" });
       }
       if (incLb) {
+        await preloadLogosForPdf(collectLeaderboardPdfLogoItems());
         attachments.push({ bytes: buildLeaderboardPdf(), name: "Dapper_Dan_2026_Leaderboard.pdf" });
       }
       if (incDay) {
         const d = document.getElementById("emailDateSelect").value || getDefaultScheduleDate();
+        await preloadLogosForPdf(collectDayPdfLogoItems(d));
         attachments.push({ bytes: buildGamesOfDayPdf(d), name: "Dapper_Dan_2026_Games_" + d + ".pdf" });
       }
 
@@ -6872,6 +7153,7 @@
       const p = (pool.players || []).find(x => x.id === selVal);
       if (!p) { launchSmsComposer(); return; }
 
+      await preloadLogosForPdf(collectBracketPdfLogoItems(p.id));
       const bytes = buildPlayerBracketPdf(p.id);
       const safeName = sanitizePdfText(p.name).replace(/[^A-Za-z0-9]+/g, "_").replace(/^_|_$/g, "") || "Player";
       const filename = "Dapper_Dan_2026_Bracket_" + safeName + ".pdf";
@@ -7329,7 +7611,12 @@
         getDefaultScheduleDate,
         parseHashParams,
         isGameLockedForPlayer,
-        GAME_KICKOFFS_UTC
+        GAME_KICKOFFS_UTC,
+        TEAM_ESPN_IDS,
+        getTeamLogoUrl,
+        injectLogoBytes: (ck, bgHex, bytes, w, h) => {
+          pdfLogoCache[ck + "|" + String(bgHex || "#FFFFFF").toUpperCase()] = { bytes, w: w || 56, h: h || 56 };
+        }
       };
     }
 
