@@ -993,7 +993,7 @@
 
     .pdf-modal-grid {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(2, 1fr);
       gap: 0.9rem;
     }
     @media (max-width: 860px) {
@@ -2221,6 +2221,7 @@
           <h2>&#127942; Live Family Standings</h2>
           <div style="display:flex;gap:0.45rem;flex-wrap:wrap;" class="no-print">
             <button type="button" class="btn btn-ghost-light btn-sm" id="lbGamesPdfBtn">&#128196; Games of Day PDF</button>
+            <button type="button" class="btn btn-ghost-light btn-sm" id="lbAllPicksPdfBtn">&#128424;&#65039; All Games &amp; Picks PDF</button>
             <button type="button" class="btn btn-ghost-light btn-sm" id="lbDownloadPdfBtn">&#128196; Leaderboard PDF</button>
             <button type="button" class="btn btn-gold btn-sm" id="printStandingsBtn">&#128424;&#65039; Print Standings</button>
           </div>
@@ -2266,6 +2267,7 @@
           </select>
           <input type="search" id="gameSearchInput" class="search-input" placeholder="Search team or bowl..." aria-label="Search team or bowl" />
           <button type="button" class="btn btn-gold btn-sm" id="gamesDayPdfBtn">&#128196; Games of the Day (1-Page PDF)</button>
+          <button type="button" class="btn btn-navy btn-sm" id="gamesAllPicksPdfBtn">&#128424;&#65039; Print All Games &amp; Picks (PDF)</button>
           <label id="inlineOverrideWrap" style="display:inline-flex;align-items:center;gap:0.35rem;font-size:0.82rem;font-weight:700;color:var(--navy);cursor:pointer;">
             <input type="checkbox" id="toggleInlineOverrides" style="width:18px;height:18px;accent-color:#0B1F3A;" />
             Winner Overrides
@@ -2622,11 +2624,11 @@
     </section>
   </main>
 
-  <!-- PRINT / EXPORT 1-PAGE PDF MODAL (3 STRICT 1-PAGE SHEETS) -->
+  <!-- PRINT / EXPORT PDF SHEETS MODAL (3 STRICT 1-PAGE SHEETS + MASTER 48-GAME MATRIX) -->
   <div class="modal-backdrop hidden" id="pdfModal" role="dialog" aria-modal="true" aria-labelledby="pdfModalTitle">
-    <div class="modal-dialog" style="width:min(1040px, 100%);">
+    <div class="modal-dialog" style="width:min(960px, 100%);">
       <div class="modal-header">
-        <h2 id="pdfModalTitle">&#128196; Print &amp; Export 1-Page PDF Sheets</h2>
+        <h2 id="pdfModalTitle">&#128196; Print &amp; Export PDF Sheets</h2>
         <button type="button" class="btn btn-ghost-light btn-sm" id="closePdfModalBtn">&times; Close</button>
       </div>
       <div class="modal-body">
@@ -2680,9 +2682,25 @@
               <button type="button" class="btn btn-navy" id="printBracketPdfBtn">&#128424;&#65039; Print</button>
             </div>
           </div>
+
+          <!-- Sheet 4: Master All 48 Games & All Picks Matrix -->
+          <div class="pdf-option-card" style="border-color:var(--gold);">
+            <span class="pdf-guarantee-pill" style="background:var(--gold-soft);border-color:var(--gold);color:var(--navy);">&#128203; MASTER WALL-CHART MATRIX (2 PAGES)</span>
+            <h3>&#127944; All 48 Games &amp; All Picks</h3>
+            <p>
+              Every bowl &amp; CFP playoff game side-by-side with <strong>every player's color-coded pick</strong>, pick split tally, live/final scores, tiebreakers &amp; standings totals!
+            </p>
+            <div style="font-size:0.78rem;color:var(--navy);background:var(--surface-alt);border:1px solid var(--border);border-radius:8px;padding:0.55rem 0.7rem;" id="pdfMatrixMeta">
+              2 crisp Landscape pages (Games 1&ndash;24 &amp; Games 25&ndash;48 + CFP + Totals).
+            </div>
+            <div class="pdf-btn-row">
+              <button type="button" class="btn btn-gold" id="downloadMatrixPdfBtn" style="flex:1;">&#11015;&#65039; Download PDF</button>
+              <button type="button" class="btn btn-navy" id="printMatrixPdfBtn">&#128424;&#65039; Print</button>
+            </div>
+          </div>
         </div>
         <p style="margin:0.85rem 0 0;font-size:0.78rem;color:var(--muted);text-align:center;">
-          100% vector PDF generated directly on your device (works completely offline on Windows, Mac, iPhone &amp; Android) &mdash; guaranteed <strong>1 page max</strong>!
+          100% vector PDF generated directly on your device (works completely offline on Windows, Mac, iPhone &amp; Android) &mdash; Day, Leaderboard &amp; Bracket sheets are strictly <strong>1 page</strong>; Master Matrix prints cleanly across <strong>2 pages</strong>!
         </p>
       </div>
     </div>
@@ -2803,6 +2821,13 @@
               <div>
                 <strong style="display:block;font-size:0.88rem;color:var(--navy);">&#128206; Include 1-Page Games of the Day PDF</strong>
                 <span style="font-size:0.76rem;color:var(--muted);">Attaches the Who-Picked-Who sheet for the chosen game date.</span>
+              </div>
+            </label>
+            <label class="sms-toggle-card" id="emailIncMatrixCard">
+              <input type="checkbox" id="emailIncMatrixCheck" style="width:20px;height:20px;margin-top:2px;accent-color:#0B1F3A;flex-shrink:0;" />
+              <div>
+                <strong style="display:block;font-size:0.88rem;color:var(--navy);">&#128206; Include Master All 48 Games &amp; All Picks PDF</strong>
+                <span style="font-size:0.76rem;color:var(--muted);">Attaches the complete color-coded family pick matrix (`Dapper_Dan_2026_All_Games_All_Picks.pdf`).</span>
               </div>
             </label>
             <label class="sms-toggle-card hidden" id="emailIncClaimCard">
@@ -3076,7 +3101,7 @@
   </div>
 
   <footer>
-    6th Annual Dapper Dan 2026–2027 Bowl Pick'em &amp; CFP Tracker &middot; Live scores powered by ESPN public College Football API &middot; All times Eastern (ET)
+    6th Annual Dapper Dan 2026–2027 Bowl Pick'em &amp; CFP Tracker &middot; Live scores powered by ESPN public College Football API &middot; All times Eastern (ET) &middot; v7.4
   </footer>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -6540,10 +6565,12 @@
         document.getElementById("installPwaBtn").classList.add("hidden");
       });
 
-      // Print / Export 1-Page PDF Modal & Quick Buttons
+      // Print / Export PDF Modal & Quick Buttons
       document.getElementById("openPdfModalBtn").addEventListener("click", () => openPdfModal());
       document.getElementById("lbGamesPdfBtn").addEventListener("click", () => openPdfModal("games"));
+      document.getElementById("lbAllPicksPdfBtn").addEventListener("click", () => triggerAllPicksMatrixPdf(true));
       document.getElementById("gamesDayPdfBtn").addEventListener("click", () => openPdfModal("games", resolveSelectedGameDateIso()));
+      document.getElementById("gamesAllPicksPdfBtn").addEventListener("click", () => triggerAllPicksMatrixPdf(true));
       document.getElementById("closePdfModalBtn").addEventListener("click", closePdfModal);
       document.getElementById("pdfModal").addEventListener("click", e => {
         if (e.target.id === "pdfModal") closePdfModal();
@@ -6570,6 +6597,12 @@
       document.getElementById("printBracketPdfBtn").addEventListener("click", () => {
         const pid = document.getElementById("pdfPlayerSelect").value;
         triggerPlayerPdf(pid, true);
+      });
+      document.getElementById("downloadMatrixPdfBtn").addEventListener("click", () => {
+        triggerAllPicksMatrixPdf(false);
+      });
+      document.getElementById("printMatrixPdfBtn").addEventListener("click", () => {
+        triggerAllPicksMatrixPdf(true);
       });
 
       // Unified Text (SMS) / Email Share Modal Controls
@@ -6633,7 +6666,7 @@
         emailDraftDirty = false;
         refreshEmailModalUi();
       });
-      ["emailIncBracketCheck", "emailIncLbCheck", "emailIncDayCheck"].forEach(id => {
+      ["emailIncBracketCheck", "emailIncLbCheck", "emailIncDayCheck", "emailIncMatrixCheck"].forEach(id => {
         document.getElementById(id).addEventListener("change", () => refreshEmailModalUi());
       });
       document.getElementById("emailIncClaimCheck").addEventListener("change", () => {
@@ -6974,6 +7007,216 @@
       }
 
       return { fillRect, strokeRect, roundRect, line, poly, drawStar, drawTrophy, fitText, drawJpeg, buildBytes };
+    }
+
+    // Pure-JS Multi-Page Vector PDF 1.4 Engine (Master All 48 Games & All Picks Wall-Chart)
+    function createMultiPagePdf(width, height, title) {
+      const pages = [];
+      let ops = [];
+      const n = v => Number(v).toFixed(2);
+
+      function newPage() {
+        ops = [];
+        pages.push(ops);
+      }
+
+      function setFill(hex) { ops.push(hexToRgbPdf(hex) + " rg"); }
+      function setStroke(hex, lw) {
+        ops.push(hexToRgbPdf(hex) + " RG");
+        if (lw != null) ops.push(n(lw) + " w");
+      }
+
+      function fillRect(x, y, w, h, hex) {
+        setFill(hex);
+        ops.push(n(x) + " " + n(y) + " " + n(w) + " " + n(h) + " re f");
+      }
+
+      function strokeRect(x, y, w, h, hex, lw) {
+        setStroke(hex, lw == null ? 0.6 : lw);
+        ops.push(n(x) + " " + n(y) + " " + n(w) + " " + n(h) + " re S");
+      }
+
+      function roundRect(x, y, w, h, r, fillHex, strokeHex, lw) {
+        const rad = Math.min(r || 0, w / 2, h / 2);
+        const k = rad * 0.55228475;
+        if (fillHex) setFill(fillHex);
+        if (strokeHex) setStroke(strokeHex, lw == null ? 0.7 : lw);
+        ops.push(
+          n(x + rad) + " " + n(y) + " m " +
+          n(x + w - rad) + " " + n(y) + " l " +
+          n(x + w - rad + k) + " " + n(y) + " " + n(x + w) + " " + n(y + rad - k) + " " + n(x + w) + " " + n(y + rad) + " c " +
+          n(x + w) + " " + n(y + h - rad) + " l " +
+          n(x + w) + " " + n(y + h - rad + k) + " " + n(x + w - rad + k) + " " + n(y + h) + " " + n(x + w - rad) + " " + n(y + h) + " c " +
+          n(x + rad) + " " + n(y + h) + " l " +
+          n(x + rad - k) + " " + n(y + h) + " " + n(x) + " " + n(y + h - rad + k) + " " + n(x) + " " + n(y + h - rad) + " c " +
+          n(x) + " " + n(y + rad) + " l " +
+          n(x) + " " + n(y + rad - k) + " " + n(x + rad - k) + " " + n(y) + " " + n(x + rad) + " " + n(y) + " c h " +
+          (fillHex && strokeHex ? "B" : fillHex ? "f" : "S")
+        );
+      }
+
+      function line(x1, y1, x2, y2, hex, lw) {
+        setStroke(hex, lw == null ? 0.6 : lw);
+        ops.push(n(x1) + " " + n(y1) + " m " + n(x2) + " " + n(y2) + " l S");
+      }
+
+      function drawCheck(cx, cy, sz, hex) {
+        setStroke(hex || "#15803D", 0.95);
+        ops.push(
+          n(cx - sz * 0.48) + " " + n(cy - sz * 0.05) + " m " +
+          n(cx - sz * 0.12) + " " + n(cy - sz * 0.42) + " l " +
+          n(cx + sz * 0.52) + " " + n(cy + sz * 0.42) + " l S"
+        );
+      }
+
+      function drawXMark(cx, cy, sz, hex) {
+        setStroke(hex || "#B91C1C", 0.9);
+        const r = sz * 0.4;
+        ops.push(
+          n(cx - r) + " " + n(cy - r) + " m " + n(cx + r) + " " + n(cy + r) + " l " +
+          n(cx - r) + " " + n(cy + r) + " m " + n(cx + r) + " " + n(cy - r) + " l S"
+        );
+      }
+
+      function clipToWidth(str, maxW, font, size) {
+        let s = sanitizePdfText(str);
+        if (!maxW || measurePdfText(s, font, size) <= maxW) return s;
+        while (s.length > 2 && measurePdfText(s + "..", font, size) > maxW) {
+          s = s.slice(0, -1);
+        }
+        return s.trim() + "..";
+      }
+
+      function fitText(str, x, y, maxW, font, size, minSize, hex, align) {
+        let s = sanitizePdfText(str);
+        let sz = size;
+        const floor = minSize || 4.8;
+        while (sz > floor && measurePdfText(s, font, sz) > maxW) {
+          sz -= 0.25;
+        }
+        s = clipToWidth(s, maxW, font, sz);
+        const tw = measurePdfText(s, font, sz);
+        let tx = x;
+        if (align === "center") tx = x + (maxW - tw) / 2;
+        else if (align === "right") tx = x + maxW - tw;
+        setFill(hex || "#0F1E33");
+        ops.push("BT /" + (font === "B" ? "F2" : "F1") + " " + n(sz) + " Tf " + n(tx) + " " + n(y) + " Td (" + pdfEsc(s) + ") Tj ET");
+      }
+
+      // 90-degree vertical rotated text (bottom-to-top) for ultra-clean dense player columns
+      function fitTextVertical(str, colCenterX, baseY, maxH, font, size, minSize, hex) {
+        let s = sanitizePdfText(str);
+        let sz = size;
+        const floor = minSize || 5.2;
+        while (sz > floor && measurePdfText(s, font, sz) > maxH) {
+          sz -= 0.25;
+        }
+        s = clipToWidth(s, maxH, font, sz);
+        const tx = colCenterX + sz * 0.34;
+        setFill(hex || "#FFFFFF");
+        ops.push(
+          "BT /" + (font === "B" ? "F2" : "F1") + " " + n(sz) + " Tf 0 1 -1 0 " +
+          n(tx) + " " + n(baseY) + " Tm (" + pdfEsc(s) + ") Tj ET"
+        );
+      }
+
+      function buildBytes() {
+        if (!pages.length) newPage();
+        const enc = new TextEncoder();
+        const pageRefs = pages.map((_, idx) => (6 + idx * 2) + " 0 R").join(" ");
+
+        const objByteChunks = [
+          [enc.encode("1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n")],
+          [enc.encode("2 0 obj\n<< /Type /Pages /Kids [" + pageRefs + "] /Count " + pages.length + " >>\nendobj\n")],
+          [enc.encode("3 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>\nendobj\n")],
+          [enc.encode("4 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>\nendobj\n")],
+          [enc.encode("5 0 obj\n<< /Title (" + pdfEsc(title || "Dapper Dan 2026 Master Picks Matrix") + ") /Producer (Dapper Dan 2026 Multi-Page Vector PDF Engine) >>\nendobj\n")]
+        ];
+
+        pages.forEach((pOps, idx) => {
+          const pageObjNum = 6 + idx * 2;
+          const contentObjNum = 7 + idx * 2;
+          const streamBytes = enc.encode(pOps.join("\n") + "\n");
+          objByteChunks.push([
+            enc.encode(
+              pageObjNum + " 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 " + width + " " + height +
+              "] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents " + contentObjNum + " 0 R >>\nendobj\n"
+            )
+          ]);
+          objByteChunks.push([
+            enc.encode(contentObjNum + " 0 obj\n<< /Length " + streamBytes.length + " >>\nstream\n"),
+            streamBytes,
+            enc.encode("endstream\nendobj\n")
+          ]);
+        });
+
+        const header = "%PDF-1.4\n%\xE2\xE3\xCF\xD3\n";
+        const chunks = [enc.encode(header)];
+        const offsets = [0];
+        let pos = chunks[0].length;
+
+        for (let i = 0; i < objByteChunks.length; i++) {
+          offsets.push(pos);
+          const parts = objByteChunks[i];
+          for (let j = 0; j < parts.length; j++) {
+            chunks.push(parts[j]);
+            pos += parts[j].length;
+          }
+        }
+
+        const totalObjs = objByteChunks.length;
+        let xref = "xref\n0 " + (totalObjs + 1) + "\n0000000000 65535 f \r\n";
+        for (let i = 1; i <= totalObjs; i++) {
+          xref += String(offsets[i]).padStart(10, "0") + " 00000 n \r\n";
+        }
+        xref += "trailer\n<< /Size " + (totalObjs + 1) + " /Root 1 0 R /Info 5 0 R >>\nstartxref\n" + pos + "\n%%EOF\n";
+        chunks.push(enc.encode(xref));
+
+        let total = 0;
+        for (let i = 0; i < chunks.length; i++) total += chunks[i].length;
+        const out = new Uint8Array(total);
+        let off = 0;
+        for (let i = 0; i < chunks.length; i++) {
+          out.set(chunks[i], off);
+          off += chunks[i].length;
+        }
+        return out;
+      }
+
+      return { newPage, fillRect, strokeRect, roundRect, line, drawCheck, drawXMark, fitText, fitTextVertical, buildBytes };
+    }
+
+    // Crisp 2-4 char scoreboard ticker codes for all 86 schools (100% unique, zero Miami FL/OH collision!)
+    const TEAM_SHORT_CODES = {
+      "airforce": "AF", "alabama": "BAMA", "appstate": "APP", "arizona": "ARIZ", "arizonastate": "ASU",
+      "army": "ARMY", "auburn": "AUB", "baylor": "BAY", "boisestate": "BOIS", "buffalo": "BUFF",
+      "byu": "BYU", "centralmichigan": "CMU", "cincinnati": "CIN", "clemson": "CLEM", "delaware": "DEL",
+      "duke": "DUKE", "eastcarolina": "ECU", "florida": "UF", "floridaatlantic": "FAU", "fresnostate": "FRES",
+      "georgia": "UGA", "georgiasouthern": "GASO", "houston": "HOU", "illinois": "ILL", "indiana": "IU",
+      "iowa": "IOWA", "iowastate": "ISU", "jacksonvillestate": "JSU", "jamesmadison": "JMU", "kennesawstate": "KENN",
+      "kentucky": "UK", "liberty": "LIB", "louisiana": "UL", "louisianatech": "LT", "louisville": "LOU",
+      "lsu": "LSU", "marshall": "MAR", "memphis": "MEM", "miamifl": "MIA", "miamioh": "MIOH",
+      "middletennessee": "MTSU", "minnesota": "MINN", "missouri": "MIZZ", "nebraska": "NEB", "newmexico": "UNM",
+      "northcarolina": "UNC", "northdakotastate": "NDSU", "northtexas": "UNT", "northwestern": "NW", "notredame": "ND",
+      "ohio": "OHIO", "oklahoma": "OU", "oklahomastate": "OKST", "olemiss": "MISS", "oregon": "ORE",
+      "oregonstate": "ORST", "pennstate": "PSU", "pitt": "PITT", "prairieviewam": "PVAM", "sandiegostate": "SDSU",
+      "scstate": "SCST", "smu": "SMU", "southalabama": "USA", "southcarolina": "SCAR", "stanford": "STAN",
+      "tennessee": "TENN", "texas": "TEX", "texasstate": "TXST", "texastech": "TTU", "toledo": "TOL",
+      "tulane": "TUL", "tulsa": "TLSA", "ucf": "UCF", "ucla": "UCLA", "uconn": "UCON",
+      "unlv": "UNLV", "usc": "USC", "utah": "UTAH", "utsa": "UTSA", "virginia": "UVA",
+      "virginiatech": "VT", "wakeforest": "WAKE", "washington": "WASH", "westernmichigan": "WMU",
+      "wisconsin": "WIS", "wyoming": "WYO"
+    };
+
+    function abbreviateTeamForMatrix(teamName) {
+      if (!teamName) return "-";
+      const ck = canonicalTeam(teamName);
+      if (ck && TEAM_SHORT_CODES[ck]) return TEAM_SHORT_CODES[ck];
+      const cleaned = sanitizePdfText(String(teamName)).replace(/^\(\d+\)\s*/, "").trim();
+      if (!cleaned) return "-";
+      const words = cleaned.split(/\s+/);
+      if (words.length === 1) return words[0].slice(0, 4).toUpperCase();
+      return words.map(w => w[0]).join("").slice(0, 4).toUpperCase();
     }
 
     // Official ESPN Logo JPEG Cache & Preloader for Strict 1-Page PDFs (ZERO fake logos!)
@@ -8075,6 +8318,393 @@
       }
     }
 
+    // -------------------------------------------------------------------------
+    // PDF #4: MASTER ALL 48 GAMES & ALL PICKS MATRIX (MULTI-PAGE US LETTER LANDSCAPE 792 x 612 pt)
+    // Page 1: Games 1-24 | Page 2: Games 25-48 (Bowls + 11 CFP Playoff Games) + Tiebreaker & Totals
+    // Auto-splits cleanly into additional player groups if a pool exceeds 24 players!
+    // -------------------------------------------------------------------------
+    function buildAllGamesPicksMatrixPdf() {
+      const W = 792;
+      const H = 612;
+      const pdf = createMultiPagePdf(W, H, "6th Annual Dapper Dan 2026-2027 - All 48 Games & All Picks");
+      const { rows, official } = computeStandings();
+      const pool = activePool();
+      const sc = pool.scoring || DEFAULT_POOL.scoring;
+      const mw = pool.manualWinners || {};
+
+      // Build unified 48-game list (37 Bowls #1-#37 + 11 CFP Playoff Games #38-#48)
+      const roundTagMap = { r1: "CFP R1", qf: "CFP QF", sf: "CFP SF", champ: "CHAMP" };
+      const allGames = [];
+      BOWL_GAMES.forEach(g => {
+        const lr = liveResults[g.id] || {};
+        const isOv = mw[g.id] === 1 || mw[g.id] === 2;
+        const winSide = official.bowlWinners[g.id];
+        const state = isOv ? "post" : (lr.state || "pre");
+        const shortDt = g.dt.split("·")[0].replace(/^[A-Za-z]+\.,?\s*/, "").replace(/\./g, "").trim();
+        allGames.push({
+          id: g.id, num: g.num, isCfp: false, roundTag: "", pts: sc.bowl,
+          shortDate: shortDt,
+          name: g.name,
+          t1: g.t1, t2: g.t2,
+          s1: lr.s1, s2: lr.s2,
+          state: state,
+          winSide: winSide,
+          winName: winSide === 1 ? g.t1 : winSide === 2 ? g.t2 : null
+        });
+      });
+      CFP_GAMES.forEach(g => {
+        const m = official.cfpMatchups[g.id];
+        const shortDt = g.dt.split("·")[0].replace(/^[A-Za-z]+\.,?\s*/, "").replace(/\./g, "").trim();
+        allGames.push({
+          id: g.id, num: g.num, isCfp: true, roundTag: roundTagMap[g.round] || "CFP", pts: sc[g.round],
+          shortDate: shortDt,
+          name: g.shortName,
+          t1: m.t1 || null, t2: m.t2 || null,
+          s1: m.s1, s2: m.s2,
+          state: m.state,
+          winSide: m.winner && m.t1 === m.winner ? 1 : m.winner && m.t2 === m.winner ? 2 : null,
+          winName: m.winner || null
+        });
+      });
+
+      // Split players cleanly into groups of up to 24 columns so 1-24 players = EXACTLY 2 PAGES
+      const MAX_PLAYERS_PER_SHEET = 24;
+      const playerGroups = [];
+      if (!rows.length) {
+        playerGroups.push([]);
+      } else {
+        for (let i = 0; i < rows.length; i += MAX_PLAYERS_PER_SHEET) {
+          playerGroups.push(rows.slice(i, i + MAX_PLAYERS_PER_SHEET));
+        }
+      }
+
+      const gameChunks = [
+        { games: allGames.slice(0, 24), label: "Bowls #1-#24", isSecondHalf: false },
+        { games: allGames.slice(24, 48), label: "Bowls #25-#37 + 12-Team CFP (#38-#48) & Totals", isSecondHalf: true }
+      ];
+
+      const totalPages = playerGroups.length * gameChunks.length;
+      const marginX = 16;
+      const fullW = W - marginX * 2; // 760 pt
+      const colNumW = 40;
+      const colMatchW = 176;
+      const colSplitW = 34;
+      const leftBlockW = colNumW + colMatchW + colSplitW; // 250 pt
+      const playersAreaW = fullW - leftBlockW; // 510 pt
+      const syncedStr = lastSyncTime ? lastSyncTime.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : "Local";
+
+      let pageNum = 0;
+
+      playerGroups.forEach((pGroup, gIdx) => {
+        const pCount = Math.max(1, pGroup.length);
+        const colW = playersAreaW / pCount;
+        const firstRank = pGroup.length ? ("#" + pGroup[0].rank) : "—";
+        const lastRank = pGroup.length ? ("#" + pGroup[pGroup.length - 1].rank) : "—";
+
+        gameChunks.forEach(chunk => {
+          pageNum++;
+          pdf.newPage();
+
+          // Page background
+          pdf.fillRect(0, 0, W, H, "#FFFFFF");
+
+          // Masthead Banner (y = 564..602, 38 pt)
+          pdf.roundRect(marginX, 564, fullW, 38, 5, "#0B1F3A", "#D4AF37", 1.1);
+          pdf.fillRect(marginX, 564, 5, 38, "#D4AF37");
+          pdf.fitText("6TH ANNUAL DAPPER DAN 2026-2027  |  ALL 48 GAMES & ALL PICKS", marginX + 12, 585.5, 515, "B", 11.2, 8.2, "#FFFFFF", "left");
+          const subStr = chunk.label + "  |  " + rows.length + " Players (Showing " + firstRank + " to " + lastRank + ")  |  Decided: " + official.decidedCount + "/48  |  Synced: " + syncedStr;
+          pdf.fitText(subStr, marginX + 12, 571.5, 540, "R", 7.3, 5.8, "#F2C94C", "left");
+
+          // Right page pill
+          pdf.roundRect(W - marginX - 118, 573, 108, 20, 4, "#143056", "#D4AF37", 0.8);
+          pdf.fitText("PAGE " + pageNum + " OF " + totalPages, W - marginX - 114, 580, 100, "B", 8.2, 6.5, "#F2C94C", "center");
+
+          // Table Header Band (y = 492..560: 54 pt rotated player names + 14 pt live points bar)
+          const hdrTop = 560;
+          const nameBandH = 54;
+          const ptsBandH = 14;
+          const nameBandBot = hdrTop - nameBandH; // 506
+          const hdrBot = nameBandBot - ptsBandH;  // 492
+
+          // Left header block
+          pdf.fillRect(marginX, hdrBot, leftBlockW, nameBandH + ptsBandH, "#0B1F3A");
+          pdf.strokeRect(marginX, hdrBot, leftBlockW, nameBandH + ptsBandH, "#1E3A5F", 0.7);
+          pdf.line(marginX + colNumW, hdrBot, marginX + colNumW, hdrTop, "#2B4C7E", 0.5);
+          pdf.line(marginX + colNumW + colMatchW, hdrBot, marginX + colNumW + colMatchW, hdrTop, "#2B4C7E", 0.5);
+          pdf.line(marginX, nameBandBot, marginX + leftBlockW, nameBandBot, "#D4AF37", 0.8);
+
+          pdf.fitText("# / DATE", marginX + 2, nameBandBot + 24, colNumW - 4, "B", 6.8, 5.2, "#F2C94C", "center");
+          pdf.fitText("BOWL / CFP MATCHUP", marginX + colNumW + 5, nameBandBot + 28, colMatchW - 10, "B", 7.8, 6.0, "#FFFFFF", "left");
+          pdf.fitText("Blue = Team 1  |  Orange = Team 2", marginX + colNumW + 5, nameBandBot + 16, colMatchW - 10, "R", 6.3, 5.2, "#CBD5E1", "left");
+          pdf.fitText("SPLIT", marginX + colNumW + colMatchW + 2, nameBandBot + 24, colSplitW - 4, "B", 6.8, 5.2, "#F2C94C", "center");
+
+          pdf.fitText("RANKED BY LIVE STANDINGS ->", marginX + 5, hdrBot + 4, leftBlockW - 10, "B", 6.2, 5.0, "#F2C94C", "right");
+
+          // Player column headers (Rotated 90° Names + Horizontal Points)
+          if (!pGroup.length) {
+            pdf.fillRect(marginX + leftBlockW, hdrBot, playersAreaW, nameBandH + ptsBandH, "#143056");
+            pdf.fitText("No players in pool yet", marginX + leftBlockW, hdrBot + 28, playersAreaW, "B", 9, 7, "#FFFFFF", "center");
+          } else {
+            pGroup.forEach((r, pIdx) => {
+              const cx = marginX + leftBlockW + pIdx * colW;
+              const isLeader = r.rank === 1;
+              pdf.fillRect(cx, nameBandBot, colW, nameBandH, isLeader ? "#1A365D" : (pIdx % 2 === 0 ? "#0B1F3A" : "#112848"));
+              pdf.strokeRect(cx, nameBandBot, colW, nameBandH, "#2B4C7E", 0.45);
+              const nameLabel = "#" + r.rank + " " + r.player.name;
+              pdf.fitTextVertical(nameLabel, cx + colW / 2, nameBandBot + 3.5, nameBandH - 6.5, "B", Math.min(7.5, colW * 0.34 + 0.6), 5.0, isLeader ? "#F6D672" : "#FFFFFF");
+
+              // Live Points sub-row
+              pdf.fillRect(cx, hdrBot, colW, ptsBandH, isLeader ? "#FEF3C7" : (pIdx % 2 === 0 ? "#F8FAFC" : "#EEF2F7"));
+              pdf.strokeRect(cx, hdrBot, colW, ptsBandH, "#CBD5E1", 0.45);
+              pdf.fitText(String(r.points) + "p", cx + 1, hdrBot + 4.2, colW - 2, "B", Math.min(6.9, colW * 0.30 + 0.8), 4.8, "#0B1F3A", "center");
+            });
+          }
+
+          // Rows layout math
+          const gridTop = hdrBot; // 492
+          const gridBottomLimit = 30;
+          const summaryBlockH = chunk.isSecondHalf ? 42 : 0; // Tiebreaker (18) + Totals (20) + 4pt gap
+          const availGamesH = (gridTop - gridBottomLimit) - summaryBlockH; // 462 on P1, 420 on P2
+          const rowH = availGamesH / chunk.games.length; // 19.25 pt on P1, 17.5 pt on P2
+
+          // Pre-compute split tallies and draw every game row
+          chunk.games.forEach((g, rIdx) => {
+            const rowTop = gridTop - rIdx * rowH;
+            const rowBot = rowTop - rowH;
+            const isCfp = g.isCfp;
+            const isFinal = g.state === "post" && Boolean(g.winName);
+            const isLive = g.state === "in";
+            const rowBg = isCfp
+              ? (rIdx % 2 === 0 ? "#FFFBEB" : "#FEF9E7")
+              : (rIdx % 2 === 0 ? "#FFFFFF" : "#F8FAFC");
+
+            // Compute Pool Split across ALL players in pool (not just current slice!)
+            let c1 = 0, c2 = 0, cOther = 0;
+            rows.forEach(r => {
+              const p = r.player;
+              let pickTeam = null;
+              if (!isCfp) {
+                const side = p.bowls && p.bowls[g.id];
+                if (side === 1) { c1++; pickTeam = g.t1; }
+                else if (side === 2) { c2++; pickTeam = g.t2; }
+              } else {
+                pickTeam = p.cfp && p.cfp[g.id];
+                if (pickTeam) {
+                  if (g.t1 && pickTeam === g.t1) c1++;
+                  else if (g.t2 && pickTeam === g.t2) c2++;
+                  else cOther++;
+                }
+              }
+            });
+
+            // Left Block Cell Background
+            pdf.fillRect(marginX, rowBot, leftBlockW, rowH, rowBg);
+            pdf.strokeRect(marginX, rowBot, leftBlockW, rowH, isCfp ? "#D4AF37" : "#CBD5E1", 0.45);
+            pdf.line(marginX + colNumW, rowBot, marginX + colNumW, rowTop, "#CBD5E1", 0.4);
+            pdf.line(marginX + colNumW + colMatchW, rowBot, marginX + colNumW + colMatchW, rowTop, "#CBD5E1", 0.4);
+
+            // Col 1: # & Date / CFP Round badge
+            if (isCfp) {
+              pdf.fillRect(marginX + 1.5, rowBot + 1.5, colNumW - 3, rowH - 3, g.roundTag === "CHAMP" ? "#0B1F3A" : "#FEF3C7");
+              pdf.fitText(g.roundTag, marginX + 2, rowTop - rowH * 0.44, colNumW - 4, "B", 6.0, 4.8, g.roundTag === "CHAMP" ? "#F6D672" : "#92400E", "center");
+              pdf.fitText("#" + g.num + " " + g.shortDate, marginX + 2, rowBot + 2.4, colNumW - 4, "R", 5.2, 4.4, g.roundTag === "CHAMP" ? "#E2E8F0" : "#78350F", "center");
+            } else {
+              pdf.fitText("#" + g.num, marginX + 2, rowTop - rowH * 0.44, colNumW - 4, "B", 6.3, 5.0, "#0B1F3A", "center");
+              pdf.fitText(g.shortDate, marginX + 2, rowBot + 2.4, colNumW - 4, "R", 5.4, 4.5, "#64748B", "center");
+            }
+
+            // Col 2: Bowl/CFP Name + Score (Top line) & Color-coded Team 1 vs Team 2 (Bottom line)
+            const mX = marginX + colNumW + 3;
+            const mW = colMatchW - 6;
+            const scoreStr = (g.s1 != null && g.s2 != null)
+              ? (isFinal ? ("F " + g.s1 + "-" + g.s2) : isLive ? ("LIVE " + g.s1 + "-" + g.s2) : "")
+              : (isFinal ? "FINAL" : "");
+            const titleMaxW = scoreStr ? (mW - 38) : mW;
+            pdf.fitText(g.name, mX, rowTop - rowH * 0.42, titleMaxW, "B", 6.2, 4.8, "#0B1F3A", "left");
+            if (scoreStr) {
+              pdf.fitText(scoreStr, mX + mW - 38, rowTop - rowH * 0.42, 38, "B", 5.7, 4.6, isLive ? "#DC2626" : "#15803D", "right");
+            }
+
+            // Bottom line: Team 1 (Blue dot) vs Team 2 (Orange dot)
+            const t1Short = g.t1 ? sanitizePdfText(g.t1) : "TBD";
+            const t2Short = g.t2 ? sanitizePdfText(g.t2) : "TBD";
+            const halfW = (mW - 14) / 2;
+            const bLineY = rowBot + 2.6;
+
+            // Blue swatch for Team 1
+            pdf.fillRect(mX, bLineY + 0.6, 4, 4.4, g.winSide === 1 ? "#15803D" : "#2563EB");
+            pdf.fitText(t1Short, mX + 5.5, bLineY, halfW - 5.5, g.winSide === 1 ? "B" : "R", 5.8, 4.5, g.winSide === 1 ? "#15803D" : "#1E3A8A", "left");
+
+            pdf.fitText("v", mX + halfW, bLineY, 10, "R", 5.2, 4.4, "#94A3B8", "center");
+
+            // Orange swatch for Team 2
+            const t2X = mX + halfW + 10;
+            pdf.fillRect(t2X, bLineY + 0.6, 4, 4.4, g.winSide === 2 ? "#15803D" : "#EA580C");
+            pdf.fitText(t2Short, t2X + 5.5, bLineY, halfW - 1.5, g.winSide === 2 ? "B" : "R", 5.8, 4.5, g.winSide === 2 ? "#15803D" : "#9A3412", "left");
+
+            // Col 3: Split Tally (Blue - Orange or TBD CFP consensus)
+            const splitX = marginX + colNumW + colMatchW;
+            if (c1 + c2 > 0 && cOther === 0) {
+              pdf.fitText(c1 + "-" + c2, splitX + 1, rowTop - rowH * 0.44, colSplitW - 2, "B", 6.2, 4.8, "#0B1F3A", "center");
+              pdf.fitText(isFinal ? (g.winSide === 1 ? (c1 + "W") : (c2 + "W")) : "B / O", splitX + 1, rowBot + 2.4, colSplitW - 2, "R", 4.9, 4.2, isFinal ? "#15803D" : "#64748B", "center");
+            } else if (c1 + c2 + cOther > 0) {
+              // CFP multi-team picks before matchup is set: show top picked code & count
+              const freq = {};
+              rows.forEach(r => {
+                const pk = r.player.cfp && r.player.cfp[g.id];
+                if (pk) freq[pk] = (freq[pk] || 0) + 1;
+              });
+              const topEntry = Object.entries(freq).sort((a, b) => b[1] - a[1])[0];
+              pdf.fitText(topEntry ? abbreviateTeamForMatrix(topEntry[0]) : "CFP", splitX + 1, rowTop - rowH * 0.44, colSplitW - 2, "B", 5.6, 4.5, "#92400E", "center");
+              pdf.fitText(topEntry ? (topEntry[1] + "/" + rows.length) : "", splitX + 1, rowBot + 2.4, colSplitW - 2, "R", 4.9, 4.2, "#78350F", "center");
+            } else {
+              pdf.fitText("-", splitX + 1, rowBot + rowH * 0.36, colSplitW - 2, "R", 5.8, 4.8, "#94A3B8", "center");
+            }
+
+            // Player Pick Cells across the row
+            pGroup.forEach((r, pIdx) => {
+              const cx = marginX + leftBlockW + pIdx * colW;
+              const p = r.player;
+              let pickTeam = null;
+              let pickSide = null;
+              let resultState = "pre"; // 'won' | 'lost' | 't1' | 't2' | 'cfp' | 'blank'
+
+              if (!isCfp) {
+                const s = p.bowls && p.bowls[g.id];
+                if (s === 1) { pickSide = 1; pickTeam = g.t1; }
+                else if (s === 2) { pickSide = 2; pickTeam = g.t2; }
+                if (!pickTeam) {
+                  resultState = "blank";
+                } else if (isFinal) {
+                  resultState = (pickSide === g.winSide) ? "won" : "lost";
+                } else {
+                  resultState = (pickSide === 1) ? "t1" : "t2";
+                }
+              } else {
+                pickTeam = p.cfp && p.cfp[g.id];
+                if (!pickTeam) {
+                  resultState = "blank";
+                } else if (isFinal) {
+                  resultState = (pickTeam === g.winName) ? "won" : "lost";
+                } else if (g.t1 && pickTeam === g.t1) {
+                  resultState = "t1";
+                } else if (g.t2 && pickTeam === g.t2) {
+                  resultState = "t2";
+                } else if (official.eliminatedCfp.has(pickTeam)) {
+                  resultState = "lost";
+                } else {
+                  resultState = "cfp";
+                }
+              }
+
+              let fillHex = "#F8FAFC", strokeHex = "#CBD5E1", txtHex = "#94A3B8";
+              if (resultState === "won") {
+                fillHex = "#DCFCE7"; strokeHex = "#16A34A"; txtHex = "#14532D";
+              } else if (resultState === "lost") {
+                fillHex = "#FEE2E2"; strokeHex = "#DC2626"; txtHex = "#991B1B";
+              } else if (resultState === "t1") {
+                fillHex = "#DBEAFE"; strokeHex = "#2563EB"; txtHex = "#1E3A8A";
+              } else if (resultState === "t2") {
+                fillHex = "#FFEDD5"; strokeHex = "#EA580C"; txtHex = "#7C2D12";
+              } else if (resultState === "cfp") {
+                fillHex = "#FEF3C7"; strokeHex = "#D97706"; txtHex = "#78350F";
+              }
+
+              pdf.fillRect(cx + 0.6, rowBot + 0.6, colW - 1.2, rowH - 1.2, fillHex);
+              pdf.strokeRect(cx + 0.6, rowBot + 0.6, colW - 1.2, rowH - 1.2, strokeHex, 0.45);
+
+              const code = pickTeam ? abbreviateTeamForMatrix(pickTeam) : "-";
+              const fontSz = Math.min(6.4, colW * 0.27 + 0.4);
+              const textY = rowBot + (rowH - fontSz) / 2 + 0.8;
+              pdf.fitText(code, cx + 1.2, textY, colW - 2.4, resultState === "blank" ? "R" : "B", fontSz, 4.3, txtHex, "center");
+
+              // Tiny crisp vector checkmark / X indicator in top-right corner of decided cells
+              if (resultState === "won") {
+                pdf.drawCheck(cx + colW - 4.2, rowTop - 4.0, 4.2, "#15803D");
+              } else if (resultState === "lost") {
+                pdf.drawXMark(cx + colW - 4.0, rowTop - 4.0, 3.8, "#B91C1C");
+              }
+            });
+          });
+
+          // Page 2 Summary Footer Rows: CHAMPIONSHIP TIEBREAKER + CURRENT STANDINGS TOTALS
+          if (chunk.isSecondHalf) {
+            const tbTop = gridTop - availGamesH - 4;
+            const tbH = 18;
+            const tbBot = tbTop - tbH;
+            const totTop = tbBot;
+            const totH = 20;
+            const totBot = totTop - totH;
+
+            // Tiebreaker Row
+            pdf.fillRect(marginX, tbBot, leftBlockW, tbH, "#EFF6FF");
+            pdf.strokeRect(marginX, tbBot, leftBlockW, tbH, "#1D4ED8", 0.6);
+            pdf.fitText("CHAMPIONSHIP TIEBREAKER (TOTAL PTS)", marginX + 6, tbBot + 6, leftBlockW - 12, "B", 6.8, 5.2, "#0B1F3A", "right");
+
+            // Standings Totals Row
+            pdf.fillRect(marginX, totBot, leftBlockW, totH, "#0B1F3A");
+            pdf.strokeRect(marginX, totBot, leftBlockW, totH, "#D4AF37", 0.8);
+            pdf.fitText("CURRENT STANDINGS (PTS / W-L)", marginX + 6, totBot + 7, leftBlockW - 12, "B", 7.0, 5.4, "#F6D672", "right");
+
+            pGroup.forEach((r, pIdx) => {
+              const cx = marginX + leftBlockW + pIdx * colW;
+              // Tiebreaker Cell
+              pdf.fillRect(cx + 0.6, tbBot + 0.6, colW - 1.2, tbH - 1.2, pIdx % 2 === 0 ? "#F8FAFC" : "#EFF6FF");
+              pdf.strokeRect(cx + 0.6, tbBot + 0.6, colW - 1.2, tbH - 1.2, "#94A3B8", 0.45);
+              pdf.fitText(r.tbDisplay ? String(r.tbDisplay) : "-", cx + 1, tbBot + 6, colW - 2, "B", Math.min(6.8, colW * 0.28 + 0.5), 4.6, "#0B1F3A", "center");
+
+              // Totals Cell (Pts on top, W-L on bottom)
+              const isLeader = r.rank === 1;
+              pdf.fillRect(cx + 0.6, totBot + 0.6, colW - 1.2, totH - 1.2, isLeader ? "#D4AF37" : "#143056");
+              pdf.strokeRect(cx + 0.6, totBot + 0.6, colW - 1.2, totH - 1.2, "#D4AF37", 0.5);
+              pdf.fitText(String(r.points) + "p", cx + 1, totBot + 10.6, colW - 2, "B", Math.min(6.8, colW * 0.28 + 0.5), 4.6, isLeader ? "#0B1F3A" : "#FFFFFF", "center");
+              pdf.fitText(r.correct + "-" + r.wrong, cx + 1, totBot + 2.8, colW - 2, "R", Math.min(5.6, colW * 0.24 + 0.4), 4.2, isLeader ? "#1E293B" : "#F6D672", "center");
+            });
+          }
+
+          // Footer Color Legend + Timestamp + Page X of Y (y = 7..26)
+          pdf.line(marginX, 24, W - marginX, 24, "#D4AF37", 0.8);
+          let lx = marginX;
+          const legItems = [
+            { fill: "#DBEAFE", stroke: "#2563EB", label: "Team 1" },
+            { fill: "#FFEDD5", stroke: "#EA580C", label: "Team 2" },
+            { fill: "#FEF3C7", stroke: "#D97706", label: "CFP (TBD)" },
+            { fill: "#DCFCE7", stroke: "#16A34A", label: "Won", mark: "check" },
+            { fill: "#FEE2E2", stroke: "#DC2626", label: "Lost", mark: "x" }
+          ];
+          legItems.forEach(it => {
+            pdf.fillRect(lx, 10.5, 9, 8.5, it.fill);
+            pdf.strokeRect(lx, 10.5, 9, 8.5, it.stroke, 0.55);
+            if (it.mark === "check") pdf.drawCheck(lx + 4.5, 14.8, 5.2, "#15803D");
+            if (it.mark === "x") pdf.drawXMark(lx + 4.5, 14.8, 4.8, "#B91C1C");
+            const tw = measurePdfText(it.label, "B", 6.6) + 8;
+            pdf.fitText(it.label, lx + 11.5, 12.2, tw, "B", 6.6, 5.4, "#334155", "left");
+            lx += 11.5 + tw + 4;
+          });
+
+          const stamp = new Date().toLocaleDateString() + " " + new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+          pdf.fitText(
+            "6th Annual Dapper Dan 2026-2027  |  All 48 Games & All Picks  |  Printed " + stamp + "  |  Page " + pageNum + " of " + totalPages,
+            lx + 8, 12.2, (W - marginX) - (lx + 8), "B", 6.7, 5.4, "#143056", "right"
+          );
+        });
+      });
+
+      return pdf.buildBytes();
+    }
+
+    function triggerAllPicksMatrixPdf(printNow) {
+      const bytes = buildAllGamesPicksMatrixPdf();
+      const fname = "Dapper_Dan_2026_All_Games_All_Picks.pdf";
+      if (printNow) {
+        printPdfBytes(bytes, fname);
+        showToast("Opened Master All 48 Games & Picks PDF for printing!");
+      } else {
+        downloadPdfBytes(bytes, fname);
+        showToast("Downloaded " + fname + "!");
+      }
+    }
+
     function downloadPdfBytes(bytes, filename) {
       const blob = new Blob([bytes], { type: "application/pdf" });
       const url = URL.createObjectURL(blob);
@@ -8189,6 +8819,12 @@
       const lbMeta = document.getElementById("pdfLeaderboardMeta");
       if (lbMeta) {
         lbMeta.textContent = players.length + " player" + (players.length === 1 ? "" : "s") + " in pool · Auto-scales cleanly for 1 to 30+ players on 1 page.";
+      }
+      const matMeta = document.getElementById("pdfMatrixMeta");
+      if (matMeta) {
+        const groups = Math.max(1, Math.ceil(players.length / 24));
+        const pagesEst = groups * 2;
+        matMeta.textContent = players.length + " player" + (players.length === 1 ? "" : "s") + " × 48 games · " + pagesEst + " crisp Landscape pages (Games 1–24 & Games 25–48 + CFP + Totals).";
       }
 
       document.getElementById("pdfModal").classList.remove("hidden");
@@ -8426,6 +9062,7 @@
       const incBr = document.getElementById("emailIncBracketCheck");
       const incLb = document.getElementById("emailIncLbCheck");
       const incDay = document.getElementById("emailIncDayCheck");
+      const incMatrix = document.getElementById("emailIncMatrixCheck");
 
       incBr.disabled = !isPlayer;
       if (!isPlayer) incBr.checked = false;
@@ -8433,6 +9070,7 @@
       document.getElementById("emailIncBracketCard").classList.toggle("is-on", isPlayer && incBr.checked);
       document.getElementById("emailIncLbCard").classList.toggle("is-on", incLb.checked);
       document.getElementById("emailIncDayCard").classList.toggle("is-on", incDay.checked);
+      if (incMatrix) document.getElementById("emailIncMatrixCard").classList.toggle("is-on", incMatrix.checked);
       document.getElementById("emailDateGroup").classList.toggle("hidden", !(isDay || incDay.checked));
 
       const claimCode = getUnclaimedCodeForShare(playerId);
@@ -8452,12 +9090,12 @@
       const selDate = document.getElementById("emailDateSelect").value || getDefaultScheduleDate();
       const dateOpt = getScheduleDateOptions().find(o => o.date === selDate) || { shortDate: selDate };
 
-      const checkedCount = (incBr.checked ? 1 : 0) + (incLb.checked ? 1 : 0) + (incDay.checked ? 1 : 0);
+      const checkedCount = (incBr.checked ? 1 : 0) + (incLb.checked ? 1 : 0) + (incDay.checked ? 1 : 0) + (incMatrix && incMatrix.checked ? 1 : 0);
       const primaryBtn = document.getElementById("emailPrimarySendBtn");
       const linkOnlyBtn = document.getElementById("emailLinkOnlyBtn");
 
       if (checkedCount > 0) {
-        primaryBtn.innerHTML = "&#9993;&#65039; Email + Attach " + checkedCount + " 1-Page PDF" + (checkedCount === 1 ? "" : "s");
+        primaryBtn.innerHTML = "&#9993;&#65039; Email + Attach " + checkedCount + " PDF" + (checkedCount === 1 ? "" : "s");
         linkOnlyBtn.classList.remove("hidden");
       } else {
         primaryBtn.innerHTML = "&#9993;&#65039; Open Email App";
@@ -8516,6 +9154,7 @@
         document.getElementById("emailIncBracketCheck").checked = true;
         document.getElementById("emailIncLbCheck").checked = false;
         document.getElementById("emailIncDayCheck").checked = false;
+        document.getElementById("emailIncMatrixCheck").checked = false;
         const hasClaim = Boolean(getUnclaimedCodeForShare(preselectPlayerId));
         document.getElementById("smsIncludeClaimCheck").checked = hasClaim;
         document.getElementById("emailIncClaimCheck").checked = hasClaim;
@@ -8527,6 +9166,7 @@
         document.getElementById("emailIncBracketCheck").checked = false;
         document.getElementById("emailIncLbCheck").checked = false;
         document.getElementById("emailIncDayCheck").checked = false;
+        document.getElementById("emailIncMatrixCheck").checked = false;
         document.getElementById("smsIncludeClaimCheck").checked = false;
         document.getElementById("emailIncClaimCheck").checked = false;
       }
@@ -8585,6 +9225,7 @@
       const incBr = document.getElementById("emailIncBracketCheck").checked && isPlayer && p;
       const incLb = document.getElementById("emailIncLbCheck").checked;
       const incDay = document.getElementById("emailIncDayCheck").checked;
+      const incMatrix = document.getElementById("emailIncMatrixCheck") && document.getElementById("emailIncMatrixCheck").checked;
 
       const attachments = [];
       if (incBr) {
@@ -8600,6 +9241,9 @@
         const d = document.getElementById("emailDateSelect").value || getDefaultScheduleDate();
         await preloadLogosForPdf(collectDayPdfLogoItems(d));
         attachments.push({ bytes: buildGamesOfDayPdf(d), name: "Dapper_Dan_2026_Games_" + d + ".pdf" });
+      }
+      if (incMatrix) {
+        attachments.push({ bytes: buildAllGamesPicksMatrixPdf(), name: "Dapper_Dan_2026_All_Games_All_Picks.pdf" });
       }
 
       if (!attachments.length) {
@@ -9528,6 +10172,8 @@
         buildGamesOfDayPdf,
         buildLeaderboardPdf,
         buildPlayerBracketPdf,
+        buildAllGamesPicksMatrixPdf,
+        abbreviateTeamForMatrix,
         getScheduleDateOptions,
         getDefaultScheduleDate,
         parseHashParams,
