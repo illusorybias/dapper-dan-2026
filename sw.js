@@ -1,4 +1,4 @@
-const CACHE_NAME = 'dapper-dan-2026-v7-2';
+const CACHE_NAME = 'dapper-dan-2026-v7-3';
 const APP_SHELL = [
   './',
   './index.html',
@@ -9,7 +9,8 @@ const APP_SHELL = [
   './assets/winner-trophy.png',
   './assets/winner-trophy-icon.png',
   './assets/loser-trophy.png',
-  './assets/loser-trophy-icon.png'
+  './assets/loser-trophy-icon.png',
+  './assets/champ-2025-alan-epic.jpg'
 ];
 
 self.addEventListener('install', (event) => {

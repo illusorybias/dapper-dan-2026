@@ -1847,6 +1847,259 @@
       .hof-trophy-art { width: 105px; height: 145px; }
     }
 
+    /* ================= 2025 DEFENDING CHAMPION SPOTLIGHT BANNER ================= */
+    .champ-spotlight-banner {
+      position: relative;
+      display: grid;
+      grid-template-columns: minmax(250px, 43%) 1fr;
+      gap: 1.25rem;
+      align-items: center;
+      margin-bottom: 1.15rem;
+      padding: 1.05rem 1.2rem;
+      border-radius: 16px;
+      border: 2px solid var(--gold);
+      background:
+        radial-gradient(circle at 86% 18%, rgba(212, 175, 55, 0.24), transparent 44%),
+        radial-gradient(circle at 12% 85%, rgba(153, 27, 27, 0.24), transparent 45%),
+        linear-gradient(132deg, #071529 0%, #0B1F3A 48%, #162E52 82%, #29131C 100%);
+      color: #fff;
+      box-shadow: 0 12px 30px rgba(7, 21, 41, 0.28), inset 0 1px 0 rgba(246, 214, 114, 0.3);
+      overflow: hidden;
+    }
+    .champ-spotlight-visual {
+      position: relative;
+      z-index: 2;
+    }
+    .champ-photo-btn {
+      position: relative;
+      display: block;
+      width: 100%;
+      padding: 0;
+      border: 2.5px solid var(--gold);
+      border-radius: 12px;
+      overflow: hidden;
+      background: #061224;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45), 0 0 0 3px rgba(212, 175, 55, 0.16);
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    .champ-photo-btn:hover {
+      transform: translateY(-2px) scale(1.01);
+      border-color: var(--gold-bright);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.55), 0 0 0 4px rgba(246, 214, 114, 0.28);
+    }
+    .champ-photo-img {
+      display: block;
+      width: 100%;
+      aspect-ratio: 3 / 2;
+      object-fit: cover;
+      object-position: center center;
+    }
+    .champ-ribbon {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      padding: 0.28rem 0.62rem;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #F6D672 0%, #D4AF37 60%, #B48A18 100%);
+      color: #0B1F3A;
+      font-size: 0.7rem;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+    }
+    .champ-expand-hint {
+      position: absolute;
+      right: 10px;
+      bottom: 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.28rem;
+      padding: 0.24rem 0.56rem;
+      border-radius: 999px;
+      background: rgba(7, 21, 41, 0.82);
+      border: 1px solid rgba(246, 214, 114, 0.55);
+      color: #FEF3C7;
+      font-size: 0.7rem;
+      font-weight: 800;
+      backdrop-filter: blur(4px);
+    }
+    .champ-spotlight-content {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+      padding-right: 4.8rem;
+    }
+    .champ-eyebrow {
+      font-size: 0.72rem;
+      font-weight: 900;
+      letter-spacing: 0.11em;
+      text-transform: uppercase;
+      color: var(--gold-bright);
+    }
+    .champ-headline-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.55rem;
+    }
+    .champ-headline-name {
+      margin: 0;
+      font-size: 2rem;
+      line-height: 1;
+      font-weight: 900;
+      letter-spacing: 0.03em;
+      color: #fff;
+      text-shadow: 0 3px 14px rgba(0, 0, 0, 0.45);
+    }
+    .champ-dynasty-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.34rem;
+      padding: 0.28rem 0.65rem;
+      border-radius: 999px;
+      background: rgba(212, 175, 55, 0.2);
+      border: 1.5px solid var(--gold);
+      color: #FEF3C7;
+      font-size: 0.75rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+    }
+    .champ-defense-box {
+      display: inline-flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.42rem;
+      padding: 0.5rem 0.78rem;
+      border-radius: 10px;
+      background: rgba(7, 21, 41, 0.62);
+      border: 1px solid rgba(246, 214, 114, 0.32);
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #E2E8F0;
+    }
+    .champ-defense-box strong { color: var(--gold-bright); }
+    .champ-actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.48rem;
+      margin-top: 0.15rem;
+    }
+    .champ-trophy-watermark {
+      position: absolute;
+      right: 14px;
+      bottom: -8px;
+      width: 108px;
+      height: 152px;
+      object-fit: contain;
+      opacity: 0.88;
+      pointer-events: none;
+      z-index: 1;
+      filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.55));
+    }
+
+    /* History Card Dual Media (Epic Photo + Trophy) */
+    .hof-champ-media {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-shrink: 0;
+    }
+    .hof-epic-thumb-btn {
+      position: relative;
+      display: block;
+      width: 150px;
+      padding: 0;
+      border: 2px solid var(--gold);
+      border-radius: 10px;
+      overflow: hidden;
+      background: #061224;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.42);
+      transition: transform 0.18s ease, border-color 0.18s ease;
+    }
+    .hof-epic-thumb-btn:hover {
+      transform: scale(1.03);
+      border-color: var(--gold-bright);
+    }
+    .hof-epic-thumb-btn img {
+      display: block;
+      width: 100%;
+      aspect-ratio: 3 / 2;
+      object-fit: cover;
+      object-position: center center;
+    }
+    .hof-epic-thumb-tag {
+      position: absolute;
+      right: 5px;
+      bottom: 5px;
+      padding: 0.14rem 0.38rem;
+      border-radius: 999px;
+      background: rgba(7, 21, 41, 0.84);
+      border: 1px solid rgba(246, 214, 114, 0.55);
+      color: #FEF3C7;
+      font-size: 0.62rem;
+      font-weight: 800;
+    }
+
+    /* Full-Screen Champion Lightbox */
+    .lightbox-dialog {
+      width: min(920px, 96vw);
+      max-height: 92vh;
+      background: linear-gradient(155deg, #071529 0%, #0B1F3A 60%, #1C1018 100%);
+      border: 2px solid var(--gold);
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+    .lightbox-body {
+      padding: 0.85rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.7rem;
+      overflow: auto;
+    }
+    .lightbox-img {
+      display: block;
+      max-width: 100%;
+      max-height: 70vh;
+      width: auto;
+      height: auto;
+      border-radius: 10px;
+      border: 2px solid rgba(246, 214, 114, 0.7);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+    }
+    .lightbox-caption {
+      text-align: center;
+      color: #FEF3C7;
+      font-size: 0.92rem;
+      font-weight: 800;
+      padding: 0 0.5rem 0.25rem;
+    }
+
+    @media (max-width: 960px) {
+      .champ-spotlight-content { padding-right: 0; }
+      .champ-trophy-watermark { display: none; }
+    }
+    @media (max-width: 780px) {
+      .champ-spotlight-banner {
+        grid-template-columns: 1fr;
+        padding: 0.9rem;
+        gap: 0.85rem;
+      }
+      .champ-headline-name { font-size: 1.6rem; }
+      .hof-champ-media { justify-content: center; flex-wrap: wrap; }
+    }
+
     /* ================= CLEAN PRINT STANDINGS ================= */
     @media print {
       body { background: #fff !important; color: #000 !important; }
@@ -1960,6 +2213,8 @@
     <!-- TAB 1: LEADERBOARD -->
     <section id="tab-leaderboard">
       <div class="kpi-grid" id="kpiGrid"></div>
+
+      <div id="defendingChampBanner" class="no-print"></div>
 
       <div class="card">
         <div class="card-header">
@@ -2806,6 +3061,20 @@
     </div>
   </div>
 
+  <!-- 2025 DEFENDING CHAMPION FULL-SCREEN LIGHTBOX MODAL -->
+  <div class="modal-backdrop hidden" id="champLightboxModal" role="dialog" aria-modal="true" aria-labelledby="champLightboxTitle">
+    <div class="lightbox-dialog">
+      <div class="modal-header">
+        <h2 id="champLightboxTitle">&#128081; 2025 Defending Bonified Champion</h2>
+        <button type="button" class="btn btn-ghost-light btn-sm" id="closeChampLightboxBtn">&times; Close</button>
+      </div>
+      <div class="lightbox-body">
+        <img class="lightbox-img" src="./assets/champ-2025-alan-epic.jpg" alt="Alan — 2025 Dapper Dan Bonified Champion Stadium Poster" />
+        <div class="lightbox-caption">Alan &mdash; 2025 Dapper Dan Bonified Champion (2&times; Dynasty: 2022 &amp; 2025)</div>
+      </div>
+    </div>
+  </div>
+
   <footer>
     6th Annual Dapper Dan 2026–2027 Bowl Pick'em &amp; CFP Tracker &middot; Live scores powered by ESPN public College Football API &middot; All times Eastern (ET)
   </footer>
@@ -3577,7 +3846,13 @@
       box.innerHTML =
         '<div class="hof-hero-grid">' +
           '<div class="hof-hero-card champ">' +
-            '<img class="hof-trophy-art" src="./assets/winner-trophy.png" alt="Bonified Champion Armchair QB Trophy" onerror="this.style.display=\'none\'" />' +
+            '<div class="hof-champ-media">' +
+              '<button type="button" class="hof-epic-thumb-btn" data-open-champ-lightbox="1" title="Tap to view Alan\'s full-size 2025 Champion poster">' +
+                '<img src="./assets/champ-2025-alan-epic.jpg" alt="Alan — 2025 Dapper Dan Bonified Champion" onerror="this.closest(\'.hof-epic-thumb-btn\').style.display=\'none\'" />' +
+                '<span class="hof-epic-thumb-tag">&#128269; Expand</span>' +
+              '</button>' +
+              '<img class="hof-trophy-art" src="./assets/winner-trophy.png" alt="Bonified Champion Armchair QB Trophy" onerror="this.style.display=\'none\'" />' +
+            '</div>' +
             '<div class="hof-hero-meta">' +
               '<span class="hof-kicker">&#127942; Current Defending Bonified Champion (2025)</span>' +
               '<div class="hof-holder-name">ALAN</div>' +
@@ -4296,10 +4571,77 @@
       }
     }
 
+    function openChampLightbox() {
+      const m = document.getElementById("champLightboxModal");
+      if (m) m.classList.remove("hidden");
+    }
+
+    function closeChampLightbox() {
+      const m = document.getElementById("champLightboxModal");
+      if (m) m.classList.add("hidden");
+    }
+
+    function renderDefendingChampBanner(rows, myClaimed) {
+      const mount = document.getElementById("defendingChampBanner");
+      if (!mount) return;
+      const alanRow = (rows || []).find(r => {
+        const first = String((r.player && r.player.name) || "").trim().split(/\s+/)[0];
+        return cleanKey(first) === "alan";
+      });
+
+      let defenseHtml = '<span><strong>2026 Title Defense:</strong> Defending his 2022 &amp; 2025 Bonified Champion crown!</span>';
+      if (alanRow) {
+        const champTxt = alanRow.champPick ? formatCfpTeam(alanRow.champPick) : "TBD";
+        const champLogo = alanRow.champPick ? teamLogoImgHtml(alanRow.champPick, 18) : "";
+        defenseHtml =
+          '<span><strong>2026 Title Defense:</strong> Rank <strong>#' + alanRow.rank + '</strong> &middot; ' +
+          '<strong>' + alanRow.points + ' pts</strong> (' + alanRow.correct + '&ndash;' + alanRow.wrong + ') &middot; Champion Pick:</span>' +
+          '<span style="display:inline-flex;align-items:center;gap:0.3rem;color:#FEF3C7;font-weight:800;">' +
+            champLogo + '<span>' + esc(champTxt) + '</span>' +
+          '</span>';
+      }
+
+      const viewBracketBtn = alanRow
+        ? '<button type="button" class="btn btn-gold btn-sm" data-champ-view-bracket="' + esc(alanRow.player.id) + '">&#127919; View Alan\'s 2026 Bracket</button>'
+        : '';
+      const compareBtn = (alanRow && myClaimed && myClaimed.is_claimed === true && myClaimed.id !== alanRow.player.id)
+        ? '<button type="button" class="btn btn-ghost-light btn-sm" style="border-color:rgba(246,214,114,0.65);color:#FEF3C7;" data-champ-compare="' + esc(alanRow.player.id) + '">&#9889; Compare vs. Alan</button>'
+        : '';
+
+      mount.innerHTML =
+        '<div class="champ-spotlight-banner" role="region" aria-label="Reigning 2025 Bonified Champion Alan">' +
+          '<div class="champ-spotlight-visual">' +
+            '<button type="button" class="champ-photo-btn" data-open-champ-lightbox="1" title="Tap to view full-resolution 2025 Champion poster">' +
+              '<img class="champ-photo-img" src="./assets/champ-2025-alan-epic.jpg" alt="Alan — 2025 Dapper Dan Bonified Champion" onerror="this.closest(\'.champ-spotlight-visual\').style.display=\'none\'" />' +
+              '<span class="champ-ribbon">&#128081; 2025 CHAMP</span>' +
+              '<span class="champ-expand-hint">&#128269; Tap to Expand</span>' +
+            '</button>' +
+          '</div>' +
+          '<div class="champ-spotlight-content">' +
+            '<div class="champ-eyebrow">&#128081; Reigning Bonified Champion &middot; 2025 Winner</div>' +
+            '<div class="champ-headline-row">' +
+              '<h2 class="champ-headline-name">ALAN</h2>' +
+              '<span class="champ-dynasty-badge">' +
+                '<img src="./assets/winner-trophy-icon.png" alt="" width="18" height="18" style="object-fit:contain;" onerror="this.style.display=\'none\'" />' +
+                '<span>2&times; DYNASTY (2022 &middot; 2025)</span>' +
+              '</span>' +
+            '</div>' +
+            '<div class="champ-defense-box">' + defenseHtml + '</div>' +
+            '<div class="champ-actions-row">' +
+              viewBracketBtn +
+              compareBtn +
+              '<button type="button" class="btn btn-ghost-light btn-sm" data-champ-open-history="1">&#127963;&#65039; Hall of Fame</button>' +
+            '</div>' +
+          '</div>' +
+          '<img class="champ-trophy-watermark" src="./assets/winner-trophy.png" alt="" aria-hidden="true" onerror="this.style.display=\'none\'" />' +
+        '</div>';
+    }
+
     function renderLeaderboard() {
       renderMySignedInPill();
       const myClaimed = getActiveClaimedPlayer();
       const { rows, official } = computeStandings();
+      renderDefendingChampBanner(rows, myClaimed);
       const pool = activePool();
       const sc = pool.scoring || DEFAULT_POOL.scoring;
       const maxPoolPts = 37 * sc.bowl + 4 * sc.r1 + 4 * sc.qf + 2 * sc.sf + 1 * sc.champ;
@@ -6337,6 +6679,40 @@
       document.getElementById("closeCompareModalBtn").addEventListener("click", closeCompareModal);
       document.getElementById("compareModal").addEventListener("click", e => {
         if (e.target.id === "compareModal") closeCompareModal();
+      });
+      document.getElementById("closeChampLightboxBtn").addEventListener("click", closeChampLightbox);
+      document.getElementById("champLightboxModal").addEventListener("click", e => {
+        if (e.target.id === "champLightboxModal") closeChampLightbox();
+      });
+      document.addEventListener("keydown", e => {
+        if (e.key === "Escape") {
+          const lb = document.getElementById("champLightboxModal");
+          if (lb && !lb.classList.contains("hidden")) closeChampLightbox();
+        }
+      });
+      document.addEventListener("click", e => {
+        const lbTrigger = e.target.closest("[data-open-champ-lightbox]");
+        if (lbTrigger) {
+          openChampLightbox();
+          return;
+        }
+        const champViewBtn = e.target.closest("[data-champ-view-bracket]");
+        if (champViewBtn) {
+          userChoseBracketView = true;
+          bracketView = champViewBtn.dataset.champViewBracket;
+          renderBracket();
+          switchTab("bracket");
+          return;
+        }
+        const champCmpBtn = e.target.closest("[data-champ-compare]");
+        if (champCmpBtn) {
+          openCompareModal(champCmpBtn.dataset.champCompare);
+          return;
+        }
+        const champHistBtn = e.target.closest("[data-champ-open-history]");
+        if (champHistBtn) {
+          switchTab("history");
+        }
       });
       document.getElementById("compareRivalSelect").addEventListener("change", e => {
         compareRivalId = e.target.value;
